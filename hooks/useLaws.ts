@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 import type { LawSource, LegalDomain } from '@/lib/types';
 
 export function useLaws() {
@@ -15,6 +15,8 @@ export function useLaws() {
       try {
         setLoading(true);
         setError(null);
+
+        const supabase = getSupabase();
 
         const { data, error: sbError } = await supabase
           .from('legal_chunks')

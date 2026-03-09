@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 import type { CaseLog, LegalDomain } from '@/lib/types';
 
 const PAGE_SIZE = 20;
@@ -17,6 +17,8 @@ export function useHistory() {
     try {
       setLoading(true);
       setError(null);
+
+      const supabase = getSupabase();
 
       let query = supabase
         .from('case_logs')

@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
+import { getSupabase } from '@/lib/supabase';
 import type { DashboardStats, LegalDomain } from '@/lib/types';
 
 const CONFIDENCE_MAP: Record<string, number> = {
@@ -22,6 +22,8 @@ export function useDashboard() {
       try {
         setLoading(true);
         setError(null);
+
+        const supabase = getSupabase();
 
         const todayStart = new Date();
         todayStart.setHours(0, 0, 0, 0);
