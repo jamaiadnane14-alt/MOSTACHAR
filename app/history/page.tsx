@@ -2,23 +2,25 @@
 import { useState } from 'react';
 import AppShell from '@/components/layout/AppShell';
 import { DOMAIN_CONFIG, CONFIDENCE_CONFIG } from '@/lib/api';
-import type { CaseLog, LegalDomain } from '@/lib/types';
-
-// Mock history data
-const MOCK_HISTORY: CaseLog[] = [
-  { id:'1', session_id:'sess_001', user_id:'anon', channel:'chat', question:'Quelles sont les conditions de licenciement selon le Code du Travail?', detected_lang:'fr', domain:'labor', intent:'Comprendre les conditions légales de licenciement', urgency:'medium', final_response:'Selon l\'Article 35 du Code du Travail...', confidence:'high', escalation_flag:false, rag_used:true, created_at:'2026-03-08T10:23:00Z' },
-  { id:'2', session_id:'sess_002', user_id:'anon', channel:'web',  question:'Droits de la femme en cas de divorce selon la Moudawwana', detected_lang:'fr', domain:'family', intent:'Droits au divorce', urgency:'high', final_response:'La Moudawwana, Article 97, stipule...', confidence:'high', escalation_flag:true, rag_used:true, created_at:'2026-03-08T09:15:00Z' },
-  { id:'3', session_id:'sess_003', user_id:'anon', channel:'chat', question:'Comment créer une SARL au Maroc?', detected_lang:'fr', domain:'commercial', intent:'Procédure de création SARL', urgency:'low', final_response:'Selon le Code de Commerce Article 44...', confidence:'medium', escalation_flag:false, rag_used:true, created_at:'2026-03-07T16:42:00Z' },
-  { id:'4', session_id:'sess_004', user_id:'anon', channel:'chat', question:'Délai de préavis pour CDI', detected_lang:'fr', domain:'labor', intent:'Délai légal de préavis', urgency:'low', final_response:'L\'Article 43 du Code du Travail précise...', confidence:'high', escalation_flag:false, rag_used:true, created_at:'2026-03-07T14:30:00Z' },
-  { id:'5', session_id:'sess_005', user_id:'anon', channel:'web',  question:'أحكام الإرث في القانون المغربي', detected_lang:'ar', domain:'family', intent:'قانون الإرث', urgency:'medium', final_response:'وفقاً للمادة 329 من مدونة الأسرة...', confidence:'medium', escalation_flag:false, rag_used:true, created_at:'2026-03-07T11:20:00Z' },
-  { id:'6', session_id:'sess_006', user_id:'anon', channel:'chat', question:'Bail commercial — obligations du propriétaire', detected_lang:'fr', domain:'real_estate', intent:'Obligations bail commercial', urgency:'low', final_response:'Le D.O.C Article 627 définit...', confidence:'low', escalation_flag:false, rag_used:false, created_at:'2026-03-06T09:00:00Z' },
-];
+import { useHistory } from '@/hooks/useHistory';
+import type { CaseLog } from '@/lib/types';
 
 export default function HistoryPage() {
-  const [selected, setSelected]   = useState<CaseLog | null>(null);
-  const [domainFilter, setDomain] = useState<LegalDomain | 'all'>('all');
-
-  const filtered = MOCK_HISTORY.filter(c => domainFilter === 'all' || c.domain === domainFilter);
+  const [selected, setSelected] = useState<CaseLog | null>(null);
+  const {
+    cases: filtered,
+    loading,
+    error,
+    total,
+    page,
+    totalPages,
+    hasNext,
+    hasPrev,
+    domainFilter,
+    setDomainFilter: setDomain,
+    nextPage,
+    prevPage,
+  } = useHistory();
 
   return (
     <AppShell>
@@ -31,7 +33,7 @@ export default function HistoryPage() {
             <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 400, color: 'var(--white)', marginBottom: '4px' }}>
               Historique
             </h1>
-            <p style={{ fontSize: '12px', color: 'rgba(240,238,232,0.4)' }}>{MOCK_HISTORY.length} cas enregistrés</p>
+            <p style={{ fontSize: '12px', color: 'rgba(240,238,232,0.4)' }}>{total} cas enregistrés</p>
 
             {/* Domain filter */}
             <div style={{ display: 'flex', gap: '6px', marginTop: '16px', flexWrap: 'wrap' }}>
@@ -53,9 +55,15 @@ export default function HistoryPage() {
 
           {/* Cases */}
           <div style={{ overflowY: 'auto', flex: 1 }}>
+            {loading && (
+              <div style={{ padding: '32px', textAlign: 'center', color: 'rgba(240,238,232,0.4)', fontSize: '13px' }}>Chargement...</div>
+            )}
+            {error && (
+              <div style={{ padding: '20px 24px', color: '#EF4444', fontSize: '13px' }}>Erreur: {error}</div>
+            )}
             {filtered.map(c => {
-              const cfg = DOMAIN_CONFIG[c.domain];
-              const confCfg = CONFIDENCE_CONFIG[c.confidence];
+              const cfg = DOMAIN_CONFIG[c.domain] ?? { label: c.domain, emoji: '📄', color: '#6B7280' };
+              const confCfg = CONFIDENCE_CONFIG[c.confidence] ?? { label: c.confidence, color: '#6B7280', bg: 'rgba(107,114,128,0.12)' };
               const isActive = selected?.id === c.id;
               return (
                 <div key={c.id} onClick={() => setSelected(isActive ? null : c)} style={{
@@ -88,6 +96,29 @@ export default function HistoryPage() {
               );
             })}
           </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div style={{ padding: '12px 24px', borderTop: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <button onClick={prevPage} disabled={!hasPrev} style={{
+                padding: '6px 14px', borderRadius: '6px', cursor: hasPrev ? 'pointer' : 'default',
+                fontSize: '12px', background: 'rgba(255,255,255,0.04)',
+                border: '1px solid rgba(255,255,255,0.08)',
+                color: hasPrev ? 'rgba(240,238,232,0.7)' : 'rgba(240,238,232,0.2)',
+                opacity: hasPrev ? 1 : 0.5,
+              }}>← Précédent</button>
+              <span style={{ fontSize: '11px', color: 'rgba(240,238,232,0.4)' }}>
+                Page {page + 1} / {totalPages}
+              </span>
+              <button onClick={nextPage} disabled={!hasNext} style={{
+                padding: '6px 14px', borderRadius: '6px', cursor: hasNext ? 'pointer' : 'default',
+                fontSize: '12px', background: 'rgba(255,255,255,0.04)',
+                border: '1px solid rgba(255,255,255,0.08)',
+                color: hasNext ? 'rgba(240,238,232,0.7)' : 'rgba(240,238,232,0.2)',
+                opacity: hasNext ? 1 : 0.5,
+              }}>Suivant →</button>
+            </div>
+          )}
         </div>
 
         {/* Right — case detail */}

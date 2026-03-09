@@ -1,6 +1,7 @@
 'use client';
 import AppShell from '@/components/layout/AppShell';
-import { MOCK_STATS, DOMAIN_CONFIG, CONFIDENCE_CONFIG } from '@/lib/api';
+import { DOMAIN_CONFIG, CONFIDENCE_CONFIG } from '@/lib/api';
+import { useDashboard } from '@/hooks/useDashboard';
 import { RadialBarChart, RadialBar, ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 
 function StatCard({ value, label, sub, color, icon }: { value: string | number; label: string; sub?: string; color: string; icon: string }) {
@@ -37,13 +38,32 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   );
 };
 
+function DashboardSkeleton() {
+  return (
+    <div style={{ padding: '32px', overflowY: 'auto', height: '100vh' }}>
+      <div style={{ marginBottom: '32px' }}>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 400, color: 'var(--white)' }}>Tableau de Bord</h1>
+        <p style={{ fontSize: '13px', color: 'rgba(240,238,232,0.4)', marginTop: '4px' }}>Chargement des données...</p>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '24px' }}>
+        {[1,2,3,4].map(i => (
+          <div key={i} style={{ background: 'rgba(255,255,255,0.04)', borderRadius: '16px', padding: '24px', height: '120px', animation: 'pulseGold 2s ease-in-out infinite', border: '1px solid rgba(255,255,255,0.08)' }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function DashboardPage() {
-  const stats = MOCK_STATS;
+  const { stats, loading, error } = useDashboard();
+
+  if (loading || !stats) return <AppShell><DashboardSkeleton /></AppShell>;
+  if (error) return <AppShell><div style={{ padding: '32px', color: '#EF4444' }}>Erreur: {error}</div></AppShell>;
 
   const radialData = stats.domain_breakdown.map(d => ({
-    name: DOMAIN_CONFIG[d.domain].label,
+    name: DOMAIN_CONFIG[d.domain]?.label ?? d.domain,
     value: d.count,
-    fill: DOMAIN_CONFIG[d.domain].color,
+    fill: DOMAIN_CONFIG[d.domain]?.color ?? '#6B7280',
   }));
 
   return (
@@ -78,8 +98,8 @@ export default function DashboardPage() {
             <h3 style={{ fontSize: '14px', fontWeight: 500, color: 'var(--white)', marginBottom: '20px' }}>Répartition par domaine</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {stats.domain_breakdown.map(d => {
-                const cfg = DOMAIN_CONFIG[d.domain];
-                const pct = Math.round((d.count / stats.total_cases) * 100);
+                const cfg = DOMAIN_CONFIG[d.domain] ?? { label: d.domain, emoji: '📄', color: '#6B7280' };
+                const pct = stats.total_cases > 0 ? Math.round((d.count / stats.total_cases) * 100) : 0;
                 return (
                   <div key={d.domain}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '5px' }}>

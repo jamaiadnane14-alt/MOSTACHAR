@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
 import AppShell from '@/components/layout/AppShell';
-import { MOCK_LAWS, DOMAIN_CONFIG } from '@/lib/api';
+import { DOMAIN_CONFIG } from '@/lib/api';
+import { useLaws } from '@/hooks/useLaws';
 import type { LegalDomain } from '@/lib/types';
 
 const ALL_DOMAINS: (LegalDomain | 'all')[] = ['all', 'labor', 'family', 'criminal', 'commercial', 'real_estate', 'administrative'];
@@ -10,13 +11,15 @@ export default function LawsPage() {
   const [filter, setFilter]   = useState<LegalDomain | 'all'>('all');
   const [search, setSearch]   = useState('');
 
-  const filtered = MOCK_LAWS.filter(l => {
+  const { laws, loading: lawsLoading, error } = useLaws();
+
+  const filtered = laws.filter(l => {
     const matchDomain = filter === 'all' || l.domain === filter;
     const matchSearch = l.law_name.toLowerCase().includes(search.toLowerCase());
     return matchDomain && matchSearch;
   });
 
-  const totalChunks = MOCK_LAWS.reduce((a, l) => a + l.chunk_count, 0);
+  const totalChunks = laws.reduce((a, l) => a + l.chunk_count, 0);
 
   return (
     <AppShell>
@@ -28,7 +31,7 @@ export default function LawsPage() {
             Sources Juridiques
           </h1>
           <p style={{ fontSize: '13px', color: 'rgba(240,238,232,0.4)', marginTop: '4px' }}>
-            {MOCK_LAWS.length} lois indexées · {totalChunks.toLocaleString()} chunks vectorisés
+            {laws.length} lois indexées · {totalChunks.toLocaleString()} chunks vectorisés
           </p>
         </div>
 
@@ -63,6 +66,18 @@ export default function LawsPage() {
             })}
           </div>
         </div>
+
+        {/* Loading / Error */}
+        {lawsLoading && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px', marginBottom: '16px' }}>
+            {[1,2,3,4,5,6].map(i => (
+              <div key={i} style={{ background: 'rgba(255,255,255,0.04)', borderRadius: '16px', padding: '20px', height: '180px', animation: 'pulseGold 2s ease-in-out infinite', border: '1px solid rgba(255,255,255,0.08)' }} />
+            ))}
+          </div>
+        )}
+        {error && (
+          <div style={{ padding: '20px', color: '#EF4444', fontSize: '13px', marginBottom: '16px' }}>Erreur: {error}</div>
+        )}
 
         {/* Law cards grid */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
