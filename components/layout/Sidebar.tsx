@@ -1,0 +1,90 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+const NAV = [
+  { href: '/chat',      icon: '◈', label: 'Assistant',  labelAr: 'المساعد'   },
+  { href: '/dashboard', icon: '◉', label: 'Dashboard',  labelAr: 'لوحة القيادة' },
+  { href: '/laws',      icon: '◫', label: 'Sources',    labelAr: 'المصادر'   },
+  { href: '/history',   icon: '◷', label: 'Historique', labelAr: 'السجل'     },
+];
+
+export default function Sidebar() {
+  const path = usePathname();
+  return (
+    <aside
+      style={{
+        width: '72px',
+        height: '100vh',
+        position: 'fixed',
+        left: 0, top: 0,
+        zIndex: 50,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        paddingTop: '24px',
+        paddingBottom: '24px',
+        background: 'rgba(8,10,15,0.85)',
+        backdropFilter: 'blur(24px)',
+        borderRight: '1px solid rgba(255,255,255,0.06)',
+        gap: '8px',
+      }}
+    >
+      {/* Logo mark */}
+      <div style={{ marginBottom: '32px', textAlign: 'center' }}>
+        <div style={{
+          width: '40px', height: '40px',
+          background: 'linear-gradient(135deg, #C9A84C, #9A7535)',
+          borderRadius: '10px',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: '18px', fontFamily: 'var(--font-display)',
+          boxShadow: '0 0 24px rgba(201,168,76,0.3)',
+        }}>⚖</div>
+      </div>
+
+      {/* Nav items */}
+      {NAV.map(item => {
+        const active = path.startsWith(item.href);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            title={item.label}
+            style={{
+              width: '48px', height: '48px',
+              display: 'flex', flexDirection: 'column',
+              alignItems: 'center', justifyContent: 'center',
+              borderRadius: '12px',
+              textDecoration: 'none',
+              transition: 'all 0.2s ease',
+              background: active ? 'rgba(201,168,76,0.12)' : 'transparent',
+              border: active ? '1px solid rgba(201,168,76,0.25)' : '1px solid transparent',
+              color: active ? '#C9A84C' : 'rgba(240,238,232,0.4)',
+              fontSize: '20px',
+              gap: '3px',
+              boxShadow: active ? '0 0 16px rgba(201,168,76,0.1)' : 'none',
+            }}
+          >
+            <span>{item.icon}</span>
+            <span style={{ fontSize: '8px', fontFamily: 'var(--font-body)', fontWeight: 500, letterSpacing: '0.05em', opacity: 0.8 }}>
+              {item.label.slice(0,4).toUpperCase()}
+            </span>
+          </Link>
+        );
+      })}
+
+      {/* Bottom — user indicator */}
+      <div style={{ marginTop: 'auto' }}>
+        <div style={{
+          width: '36px', height: '36px',
+          borderRadius: '50%',
+          background: 'rgba(255,255,255,0.06)',
+          border: '1px solid rgba(255,255,255,0.1)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: '14px', color: 'rgba(240,238,232,0.5)',
+          cursor: 'pointer',
+        }}>⊙</div>
+      </div>
+    </aside>
+  );
+}
