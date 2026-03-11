@@ -11,43 +11,47 @@
   --font-arabic:  'Noto Naskh Arabic', serif;
   --font-mono:    'JetBrains Mono', monospace;
 
-  /* Core palette */
-  --bg:           #080A0F;
-  --bg-2:         #0D1117;
-  --bg-3:         #111827;
-  --gold:         #C9A84C;
-  --gold-light:   #E8C97A;
-  --gold-dim:     rgba(201,168,76,0.15);
-  --gold-border:  rgba(201,168,76,0.25);
-  --white:        #F0EEE8;
-  --muted:        rgba(240,238,232,0.45);
-  --muted-2:      rgba(240,238,232,0.25);
+  /* Core palette — Light futuristic */
+  --bg:           #F8FAFC;
+  --bg-2:         #F1F5F9;
+  --bg-3:         #E2E8F0;
+  --accent:       #2563EB;
+  --accent-light: #3B82F6;
+  --accent-dim:   rgba(37,99,235,0.10);
+  --accent-border:rgba(37,99,235,0.20);
+  --white:        #0F172A;
+  --muted:        rgba(15,23,42,0.55);
+  --muted-2:      rgba(15,23,42,0.35);
 
-  /* Glass layers */
-  --glass-1:      rgba(255,255,255,0.04);
-  --glass-2:      rgba(255,255,255,0.07);
-  --glass-3:      rgba(255,255,255,0.10);
-  --glass-border: rgba(255,255,255,0.09);
-  --glass-gold:   rgba(201,168,76,0.08);
+  /* Secondary accents */
+  --green:        #10B981;
+  --orange:       #F97316;
 
-  /* Shadows */
-  --shadow-sm:    0 2px 8px rgba(0,0,0,0.4);
-  --shadow-md:    0 8px 32px rgba(0,0,0,0.5);
-  --shadow-lg:    0 24px 64px rgba(0,0,0,0.6);
-  --shadow-gold:  0 0 40px rgba(201,168,76,0.12);
+  /* Glass layers — light */
+  --glass-1:      rgba(255,255,255,0.60);
+  --glass-2:      rgba(255,255,255,0.72);
+  --glass-3:      rgba(255,255,255,0.85);
+  --glass-border: rgba(15,23,42,0.08);
+  --glass-accent: rgba(37,99,235,0.06);
+
+  /* Shadows — soft light */
+  --shadow-sm:    0 2px 8px rgba(15,23,42,0.06);
+  --shadow-md:    0 8px 32px rgba(15,23,42,0.08);
+  --shadow-lg:    0 24px 64px rgba(15,23,42,0.10);
+  --shadow-accent:0 0 40px rgba(37,99,235,0.08);
 
   /* Status */
   --success:      #10B981;
-  --warning:      #F59E0B;
+  --warning:      #F97316;
   --danger:       #EF4444;
-  --info:         #6366F1;
+  --info:         #2563EB;
 
   /* Domains */
-  --labor:        #6366F1;
+  --labor:        #2563EB;
   --family:       #EC4899;
   --criminal:     #EF4444;
   --commercial:   #10B981;
-  --real-estate:  #F59E0B;
+  --real-estate:  #F97316;
   --admin:        #8B5CF6;
 }
 
@@ -69,10 +73,10 @@ body {
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 2px; }
-::-webkit-scrollbar-thumb:hover { background: var(--gold-border); }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-border); }
 
 /* Selection */
-::selection { background: var(--gold-dim); color: var(--gold-light); }
+::selection { background: var(--accent-dim); color: var(--accent); }
 
 /* Glass card utility */
 .glass {
@@ -82,11 +86,11 @@ body {
   border: 1px solid var(--glass-border);
 }
 
-.glass-gold {
-  background: var(--glass-gold);
+.glass-accent {
+  background: var(--glass-accent);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid var(--gold-border);
+  border: 1px solid var(--accent-border);
 }
 
 /* Noise texture overlay */

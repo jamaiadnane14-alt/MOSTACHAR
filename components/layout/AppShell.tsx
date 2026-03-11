@@ -7,12 +7,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Ambient background */}
       <div style={{
         position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none',
-        background: 'radial-gradient(ellipse at 20% 20%, rgba(201,168,76,0.06) 0%, transparent 50%), radial-gradient(ellipse at 80% 80%, rgba(99,102,241,0.05) 0%, transparent 50%), radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.3) 0%, transparent 70%)',
+        background: 'radial-gradient(ellipse at 20% 20%, rgba(37,99,235,0.05) 0%, transparent 50%), radial-gradient(ellipse at 80% 80%, rgba(16,185,129,0.04) 0%, transparent 50%), radial-gradient(ellipse at 60% 30%, rgba(249,115,22,0.03) 0%, transparent 50%)',
       }} />
-      {/* Star pattern overlay */}
+      {/* Subtle geometric overlay */}
       <div style={{
-        position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', opacity: 0.4,
-        backgroundImage: `url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23C9A84C' fill-opacity='0.03'%3E%3Cpolygon points='40,5 47,27 70,27 52,41 58,63 40,50 22,63 28,41 10,27 33,27'/%3E%3C/g%3E%3C/svg%3E")`,
+        position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', opacity: 0.3,
+        backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%232563EB' stroke-opacity='0.04' stroke-width='0.5'%3E%3Cpath d='M30 0 L60 30 L30 60 L0 30Z'/%3E%3C/g%3E%3C/svg%3E")`,
       }} />
 
       <Sidebar />

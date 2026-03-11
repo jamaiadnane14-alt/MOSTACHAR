@@ -13,11 +13,13 @@ module.exports = {
         mono:    ['var(--font-mono)'],
       },
       colors: {
-        gold:  { DEFAULT: '#C9A84C', light: '#E8C97A', dark: '#9A7535' },
-        glass: { DEFAULT: 'rgba(255,255,255,0.06)', border: 'rgba(255,255,255,0.10)', strong: 'rgba(255,255,255,0.12)' },
+        accent: { DEFAULT: '#2563EB', light: '#3B82F6', dark: '#1D4ED8' },
+        green:  { DEFAULT: '#10B981', light: '#34D399', dark: '#059669' },
+        orange: { DEFAULT: '#F97316', light: '#FB923C', dark: '#EA580C' },
+        glass:  { DEFAULT: 'rgba(255,255,255,0.60)', border: 'rgba(15,23,42,0.08)', strong: 'rgba(255,255,255,0.85)' },
       },
       backgroundImage: {
-        'mesh-dark': 'radial-gradient(ellipse at 20% 50%, rgba(201,168,76,0.08) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(99,102,241,0.06) 0%, transparent 50%), radial-gradient(ellipse at 50% 80%, rgba(16,185,129,0.04) 0%, transparent 50%)',
+        'mesh-light': 'radial-gradient(ellipse at 20% 50%, rgba(37,99,235,0.06) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(16,185,129,0.05) 0%, transparent 50%), radial-gradient(ellipse at 50% 80%, rgba(249,115,22,0.04) 0%, transparent 50%)',
       },
       animation: {
         'fade-up':    'fadeUp 0.5s ease forwards',
@@ -29,7 +31,7 @@ module.exports = {
       keyframes: {
         fadeUp:     { from: { opacity: 0, transform: 'translateY(16px)' }, to: { opacity: 1, transform: 'translateY(0)' } },
         fadeIn:     { from: { opacity: 0 }, to: { opacity: 1 } },
-        pulseGold:  { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.5 } },
+        pulseGold:  { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } },
         shimmer:    { from: { backgroundPosition: '-200% 0' }, to: { backgroundPosition: '200% 0' } },
       },
       backdropBlur: { xs: '2px' },

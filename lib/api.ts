@@ -33,7 +33,7 @@ export async function proxyToN8n(payload: QueryRequest): Promise<QueryResponse> 
 
 // ── DOMAIN CONFIG ─────────────────────────────────────────────
 export const DOMAIN_CONFIG = {
-  labor:          { label: 'Droit du Travail',   labelAr: 'قانون العمل',        color: '#6366F1', emoji: '👷' },
+  labor:          { label: 'Droit du Travail',   labelAr: 'قانون العمل',        color: '#2563EB', emoji: '👷' },
   family:         { label: 'Droit de la Famille', labelAr: 'قانون الأسرة',       color: '#EC4899', emoji: '👨‍👩‍👧' },
   criminal:       { label: 'Droit Pénal',         labelAr: 'القانون الجنائي',    color: '#EF4444', emoji: '⚖️' },
   commercial:     { label: 'Droit Commercial',    labelAr: 'القانون التجاري',    color: '#10B981', emoji: '💼' },
@@ -43,10 +43,10 @@ export const DOMAIN_CONFIG = {
 } as const;
 
 export const CONFIDENCE_CONFIG = {
-  high:      { label: 'Élevée',    color: '#10B981', bg: 'rgba(16,185,129,0.12)' },
-  medium:    { label: 'Moyenne',   color: '#F59E0B', bg: 'rgba(245,158,11,0.12)' },
-  low:       { label: 'Faible',    color: '#EF4444', bg: 'rgba(239,68,68,0.12)' },
-  uncertain: { label: 'Incertaine',color: '#6B7280', bg: 'rgba(107,114,128,0.12)' },
+  high:      { label: 'Élevée',    color: '#10B981', bg: 'rgba(16,185,129,0.08)' },
+  medium:    { label: 'Moyenne',   color: '#F97316', bg: 'rgba(249,115,22,0.08)' },
+  low:       { label: 'Faible',    color: '#EF4444', bg: 'rgba(239,68,68,0.08)' },
+  uncertain: { label: 'Incertaine',color: '#6B7280', bg: 'rgba(107,114,128,0.08)' },
 } as const;
 
 // ── MOCK DATA (replace with real Supabase calls) ──────────────

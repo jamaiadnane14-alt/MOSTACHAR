@@ -24,9 +24,9 @@ export default function Sidebar() {
         alignItems: 'center',
         paddingTop: '24px',
         paddingBottom: '24px',
-        background: 'rgba(8,10,15,0.85)',
+        background: 'rgba(255,255,255,0.80)',
         backdropFilter: 'blur(24px)',
-        borderRight: '1px solid rgba(255,255,255,0.06)',
+        borderRight: '1px solid rgba(15,23,42,0.08)',
         gap: '8px',
       }}
     >
@@ -34,11 +34,12 @@ export default function Sidebar() {
       <div style={{ marginBottom: '32px', textAlign: 'center' }}>
         <div style={{
           width: '40px', height: '40px',
-          background: 'linear-gradient(135deg, #C9A84C, #9A7535)',
+          background: 'linear-gradient(135deg, #2563EB, #06B6D4)',
           borderRadius: '10px',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: '18px', fontFamily: 'var(--font-display)',
-          boxShadow: '0 0 24px rgba(201,168,76,0.3)',
+          color: '#fff',
+          boxShadow: '0 4px 16px rgba(37,99,235,0.25)',
         }}>⚖</div>
       </div>
 
@@ -57,12 +58,12 @@ export default function Sidebar() {
               borderRadius: '12px',
               textDecoration: 'none',
               transition: 'all 0.2s ease',
-              background: active ? 'rgba(201,168,76,0.12)' : 'transparent',
-              border: active ? '1px solid rgba(201,168,76,0.25)' : '1px solid transparent',
-              color: active ? '#C9A84C' : 'rgba(240,238,232,0.4)',
+              background: active ? 'rgba(37,99,235,0.10)' : 'transparent',
+              border: active ? '1px solid rgba(37,99,235,0.20)' : '1px solid transparent',
+              color: active ? '#2563EB' : 'rgba(15,23,42,0.40)',
               fontSize: '20px',
               gap: '3px',
-              boxShadow: active ? '0 0 16px rgba(201,168,76,0.1)' : 'none',
+              boxShadow: active ? '0 0 16px rgba(37,99,235,0.08)' : 'none',
             }}
           >
             <span>{item.icon}</span>
@@ -78,10 +79,10 @@ export default function Sidebar() {
         <div style={{
           width: '36px', height: '36px',
           borderRadius: '50%',
-          background: 'rgba(255,255,255,0.06)',
-          border: '1px solid rgba(255,255,255,0.1)',
+          background: 'rgba(15,23,42,0.05)',
+          border: '1px solid rgba(15,23,42,0.10)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: '14px', color: 'rgba(240,238,232,0.5)',
+          fontSize: '14px', color: 'rgba(15,23,42,0.45)',
           cursor: 'pointer',
         }}>⊙</div>
       </div>
