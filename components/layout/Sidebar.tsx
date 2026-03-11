@@ -3,10 +3,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const NAV = [
-  { href: '/chat',      icon: '◈', label: 'Assistant',  labelAr: 'المساعد'   },
-  { href: '/dashboard', icon: '◉', label: 'Dashboard',  labelAr: 'لوحة القيادة' },
-  { href: '/laws',      icon: '◫', label: 'Sources',    labelAr: 'المصادر'   },
-  { href: '/history',   icon: '◷', label: 'Historique', labelAr: 'السجل'     },
+  { href: '/chat',         icon: '◈', label: 'Assistant',  labelAr: 'المساعد'   },
+  { href: '/dashboard',    icon: '◉', label: 'Dashboard',  labelAr: 'لوحة القيادة' },
+  { href: '/laws',         icon: '◫', label: 'Sources',    labelAr: 'المصادر'   },
+  { href: '/history',      icon: '◷', label: 'History',    labelAr: 'السجل'     },
+  { href: '/admin/upload', icon: '⬆', label: 'Upload',     labelAr: 'رفع'       },
 ];
 
 export default function Sidebar() {
@@ -74,8 +75,17 @@ export default function Sidebar() {
         );
       })}
 
-      {/* Bottom — user indicator */}
-      <div style={{ marginTop: 'auto' }}>
+      {/* Bottom — admin badge */}
+      <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+        <div style={{
+          fontSize: '8px', fontFamily: 'var(--font-mono)',
+          letterSpacing: '0.15em', color: 'var(--accent)',
+          background: 'var(--accent-dim)',
+          border: '1px solid var(--accent-border)',
+          borderRadius: '6px',
+          padding: '3px 6px',
+          fontWeight: 600,
+        }}>ADMIN</div>
         <div style={{
           width: '36px', height: '36px',
           borderRadius: '50%',

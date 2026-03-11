@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'Mizan — Assistant Juridique Marocain',
-  description: 'Système de raisonnement juridique basé sur le droit marocain',
+  title: 'Mizan Admin — Assistant Juridique Marocain',
+  description: 'Panneau d\'administration — système de raisonnement juridique basé sur le droit marocain',
   icons: { icon: '/favicon.ico' },
 };
 
