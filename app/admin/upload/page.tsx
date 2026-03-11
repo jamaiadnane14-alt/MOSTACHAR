@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useCallback } from 'react';
+import AppShell from '@/components/layout/AppShell';
 
 const DOMAINS = [
   { value: 'family', label: 'Family Law', labelAr: 'قانون الأسرة' },
@@ -95,6 +96,7 @@ export default function UploadPage() {
   const isProcessing = ['uploading', 'extracting', 'embedding', 'storing'].includes(status);
 
   return (
+    <AppShell>
     <div style={{ flex: 1, padding: '40px 48px', overflowY: 'auto' }}>
       {/* Header */}
       <div style={{ marginBottom: 40 }}>
@@ -389,5 +391,6 @@ export default function UploadPage() {
         <span style={{ color: 'var(--muted)' }}>match_legal_chunks()</span>.
       </div>
     </div>
+    </AppShell>
   );
 }
