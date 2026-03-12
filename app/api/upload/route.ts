@@ -26,7 +26,37 @@ async function getExtractor() {
 }
 
 async function extractPdfText(arrayBuffer: ArrayBuffer) {
-  // Use pdfjs-dist directly for serverless-safe text extraction without native dependencies.
+  // Polyfill DOMMatrix for pdfjs-dist in Node environment.
+  if (!globalThis.DOMMatrix) {
+    (globalThis as any).DOMMatrix = class DOMMatrix {
+      a: number = 1;
+      b: number = 0;
+      c: number = 0;
+      d: number = 1;
+      e: number = 0;
+      f: number = 0;
+      constructor(transform?: DOMMatrix | string | number[]) {
+        if (transform && Array.isArray(transform)) {
+          [this.a, this.b, this.c, this.d, this.e, this.f] = transform;
+        } else if (transform instanceof (globalThis as any).DOMMatrix) {
+          Object.assign(this, transform);
+        }
+      }
+      multiplySelf() {
+        return this;
+      }
+      preMultiplySelf() {
+        return this;
+      }
+      translateSelf() {
+        return this;
+      }
+      scaleSelf() {
+        return this;
+      }
+    };
+  }
+
   const pdfjs = await import('pdfjs-dist');
   const pdf = pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) });
   const doc = await pdf.promise;
