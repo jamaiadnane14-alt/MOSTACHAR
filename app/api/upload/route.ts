@@ -57,20 +57,29 @@ async function extractPdfText(arrayBuffer: ArrayBuffer) {
     };
   }
 
-  const pdfjs = await import('pdfjs-dist');
-  const pdf = pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) });
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  // Disable worker for serverless compatibility
+  (pdfjs.GlobalWorkerOptions as any).workerSrc = null;
+
+  const pdf = pdfjs.getDocument({
+    data: new Uint8Array(arrayBuffer),
+  } as any);
   const doc = await pdf.promise;
   const texts: string[] = [];
 
   for (let i = 1; i <= doc.numPages; i++) {
-    const page = await doc.getPage(i);
-    const content = await page.getTextContent();
-    const pageText = content.items
-      .filter((item: any) => 'str' in item)
-      .map((item: any) => item.str)
-      .join(' ');
-    if (pageText.trim()) {
-      texts.push(pageText);
+    try {
+      const page = await doc.getPage(i);
+      const content = await page.getTextContent();
+      const pageText = content.items
+        .filter((item: any) => 'str' in item)
+        .map((item: any) => item.str)
+        .join(' ');
+      if (pageText.trim()) {
+        texts.push(pageText);
+      }
+    } catch (pageErr) {
+      console.warn(`[extractPdfText] Failed to extract page ${i}:`, pageErr);
     }
   }
 
