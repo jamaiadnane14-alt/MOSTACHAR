@@ -58,8 +58,6 @@ async function extractPdfText(arrayBuffer: ArrayBuffer) {
   }
 
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-  // Disable worker for serverless compatibility
-  (pdfjs.GlobalWorkerOptions as any).workerSrc = null;
 
   const pdf = pdfjs.getDocument({
     data: new Uint8Array(arrayBuffer),
