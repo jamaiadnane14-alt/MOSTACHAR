@@ -25,8 +25,42 @@ async function getExtractor() {
   return _extractorPromise;
 }
 
+let _pdfGlobalsReady = false;
+async function ensurePdfGlobals() {
+  if (_pdfGlobalsReady) {
+    return;
+  }
+
+  const moduleFactory = process.getBuiltinModule?.('module');
+  if (!moduleFactory) {
+    throw new Error('Node module loader is unavailable in this runtime.');
+  }
+
+  const require = moduleFactory.createRequire(import.meta.url);
+  const canvasModule = require('@napi-rs/canvas') as {
+    DOMMatrix?: typeof globalThis.DOMMatrix;
+    ImageData?: typeof globalThis.ImageData;
+    Path2D?: typeof globalThis.Path2D;
+  };
+
+  if (!globalThis.DOMMatrix && canvasModule.DOMMatrix) {
+    (globalThis as typeof globalThis & { DOMMatrix: typeof canvasModule.DOMMatrix }).DOMMatrix = canvasModule.DOMMatrix;
+  }
+
+  if (!globalThis.ImageData && canvasModule.ImageData) {
+    (globalThis as typeof globalThis & { ImageData: typeof canvasModule.ImageData }).ImageData = canvasModule.ImageData;
+  }
+
+  if (!globalThis.Path2D && canvasModule.Path2D) {
+    (globalThis as typeof globalThis & { Path2D: typeof canvasModule.Path2D }).Path2D = canvasModule.Path2D;
+  }
+
+  _pdfGlobalsReady = true;
+}
+
 async function extractPdfText(arrayBuffer: ArrayBuffer) {
   // Lazy import prevents module-load failures from crashing route initialization.
+  await ensurePdfGlobals();
   const { PDFParse } = await import('pdf-parse');
   const pdf = new PDFParse({ data: new Uint8Array(arrayBuffer) });
   const textResult = await pdf.getText();
