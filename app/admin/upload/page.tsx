@@ -71,10 +71,23 @@ export default function UploadPage() {
 
     try {
       const res = await fetch('/api/upload', { method: 'POST', body: formData });
-      const data = await res.json();
+      const raw = await res.text();
+      let data: any = null;
+
+      try {
+        data = raw ? JSON.parse(raw) : null;
+      } catch {
+        const snippet = raw.slice(0, 160).replace(/\s+/g, ' ').trim();
+        throw new Error(
+          `Upload API returned non-JSON response (status ${res.status}). ${snippet || 'Empty response.'}`
+        );
+      }
+
       clearInterval(progressInterval);
 
-      if (!res.ok) throw new Error(data.error);
+      if (!res.ok) {
+        throw new Error(data?.error || `Upload failed with status ${res.status}`);
+      }
 
       setProgress(100);
       setStatus('success');

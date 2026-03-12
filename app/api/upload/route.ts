@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { PDFParse } from 'pdf-parse';
+
+export const runtime = 'nodejs';
+export const maxDuration = 300;
 
 let _supabase: SupabaseClient | null = null;
 function getSupabase() {
@@ -11,6 +13,24 @@ function getSupabase() {
     );
   }
   return _supabase;
+}
+
+let _extractorPromise: Promise<any> | null = null;
+async function getExtractor() {
+  if (!_extractorPromise) {
+    _extractorPromise = import('@xenova/transformers').then(({ pipeline }) =>
+      pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2')
+    );
+  }
+  return _extractorPromise;
+}
+
+async function extractPdfText(arrayBuffer: ArrayBuffer) {
+  // Lazy import prevents module-load failures from crashing route initialization.
+  const { PDFParse } = await import('pdf-parse');
+  const pdf = new PDFParse({ data: new Uint8Array(arrayBuffer) });
+  const textResult = await pdf.getText();
+  return textResult.text?.trim() ?? '';
 }
 
 // ─── Chunk text into overlapping windows ────────────────────────────────────
@@ -49,9 +69,7 @@ export async function POST(req: NextRequest) {
 
     // ── 1. Extract text from PDF ──────────────────────────────────────────────
     const arrayBuffer = await file.arrayBuffer();
-    const pdf         = new PDFParse({ data: new Uint8Array(arrayBuffer) });
-    const textResult  = await pdf.getText();
-    const fullText    = textResult.text?.trim();
+    const fullText    = await extractPdfText(arrayBuffer);
 
     if (!fullText || fullText.length < 50)
       return NextResponse.json({ error: 'PDF appears to be empty or unreadable (scanned image PDFs are not supported yet).' }, { status: 422 });
@@ -63,8 +81,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No text chunks could be created from this PDF.' }, { status: 422 });
 
     // ── 3. Load local embedding model (Xenova/all-MiniLM-L6-v2, 384-dim) ─────
-    const { pipeline } = await import('@xenova/transformers');
-    const extractor    = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2');
+    const extractor = await getExtractor();
 
     // ── 4. Embed each chunk ───────────────────────────────────────────────────
     const rows: {
@@ -110,8 +127,12 @@ export async function POST(req: NextRequest) {
 
   } catch (err: any) {
     console.error('[/api/upload] Error:', err);
+    const message = err?.message || 'An unexpected error occurred.';
     return NextResponse.json(
-      { error: err?.message || 'An unexpected error occurred.' },
+      {
+        error: message,
+        hint: 'If this happens in production, check function logs and increase timeout/resources for embedding-heavy uploads.',
+      },
       { status: 500 }
     );
   }
