@@ -61,6 +61,7 @@ async function extractPdfText(arrayBuffer: ArrayBuffer) {
 
   const pdf = pdfjs.getDocument({
     data: new Uint8Array(arrayBuffer),
+    disableWorker: true,
   } as any);
   const doc = await pdf.promise;
   const texts: string[] = [];
