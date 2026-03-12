@@ -26,11 +26,25 @@ async function getExtractor() {
 }
 
 async function extractPdfText(arrayBuffer: ArrayBuffer) {
-  // Use runtime import to avoid module initialization issues during build/deploy.
-  const pdfParseModule = (await import('pdf-parse')) as any;
-  const pdfParse = pdfParseModule.default ?? pdfParseModule;
-  const parsed = await pdfParse(Buffer.from(arrayBuffer));
-  return parsed?.text?.trim() ?? '';
+  // Use pdfjs-dist directly for serverless-safe text extraction without native dependencies.
+  const pdfjs = await import('pdfjs-dist');
+  const pdf = pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) });
+  const doc = await pdf.promise;
+  const texts: string[] = [];
+
+  for (let i = 1; i <= doc.numPages; i++) {
+    const page = await doc.getPage(i);
+    const content = await page.getTextContent();
+    const pageText = content.items
+      .filter((item: any) => 'str' in item)
+      .map((item: any) => item.str)
+      .join(' ');
+    if (pageText.trim()) {
+      texts.push(pageText);
+    }
+  }
+
+  return texts.join('\n').trim();
 }
 
 // ─── Chunk text into overlapping windows ────────────────────────────────────
