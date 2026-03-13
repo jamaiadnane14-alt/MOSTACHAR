@@ -7,9 +7,16 @@ export const maxDuration = 300;
 let _supabase: SupabaseClient | null = null;
 function getSupabase() {
   if (!_supabase) {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_KEY;
+
+    if (!supabaseUrl || !serviceRoleKey) {
+      throw new Error('Missing Supabase configuration. Expected NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SERVICE_KEY).');
+    }
+
     _supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
+      supabaseUrl,
+      serviceRoleKey
     );
   }
   return _supabase;
@@ -56,6 +63,12 @@ async function extractPdfText(arrayBuffer: ArrayBuffer) {
       }
     };
   }
+
+  // Preload worker handler so pdfjs can run in fake-worker mode without resolving workerSrc from bundled chunks.
+  const workerModule = await import('pdfjs-dist/legacy/build/pdf.worker.mjs');
+  (globalThis as typeof globalThis & { pdfjsWorker?: { WorkerMessageHandler?: unknown } }).pdfjsWorker = {
+    WorkerMessageHandler: workerModule.WorkerMessageHandler,
+  };
 
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
 
