@@ -22,27 +22,143 @@ function getSupabase() {
   return _supabase;
 }
 
-let _extractorPromise: Promise<any> | null = null;
-async function getExtractor() {
-  if (!_extractorPromise) {
-    _extractorPromise = import('@xenova/transformers').then(async (mod: any) => {
-      const { env, pipeline } = mod;
+const EMBEDDING_DIM = 384;
 
-      // Force pure WASM backend on serverless to avoid native onnxruntime-node dependency.
-      env.allowLocalModels = false;
-      env.useFS = false;
-      env.useFSCache = false;
-      env.backends.onnx.wasm.proxy = false;
-      env.backends.onnx.wasm.numThreads = 1;
-
-      return pipeline(
-        'feature-extraction',
-        'Xenova/all-MiniLM-L6-v2',
-        { device: 'wasm' }
-      );
-    });
+function normalizeVector(values: number[]) {
+  let sumSquares = 0;
+  for (const v of values) {
+    sumSquares += v * v;
   }
-  return _extractorPromise;
+  const norm = Math.sqrt(sumSquares) || 1;
+  return values.map(v => v / norm);
+}
+
+function hashString32(input: string, seed: number) {
+  let h = seed >>> 0;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function localHashEmbedding(text: string, dim = EMBEDDING_DIM) {
+  const vec = new Array<number>(dim).fill(0);
+  const tokens = text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+
+  for (const token of tokens) {
+    const h1 = hashString32(token, 2166136261);
+    const h2 = hashString32(token, 374761393);
+    const i1 = h1 % dim;
+    const i2 = h2 % dim;
+    const s1 = (h1 & 1) === 0 ? 1 : -1;
+    const s2 = (h2 & 1) === 0 ? 1 : -1;
+    vec[i1] += s1;
+    vec[i2] += 0.5 * s2;
+  }
+
+  return normalizeVector(vec);
+}
+
+async function openAIEmbedding(text: string) {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) return null;
+
+  const response = await fetch('https://api.openai.com/v1/embeddings', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: process.env.OPENAI_EMBEDDING_MODEL || 'text-embedding-3-small',
+      input: text,
+      dimensions: EMBEDDING_DIM,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`OpenAI embedding error (${response.status})`);
+  }
+
+  const json = await response.json();
+  return json?.data?.[0]?.embedding as number[];
+}
+
+async function huggingFaceEmbedding(text: string) {
+  const apiKey = process.env.HUGGINGFACE_API_KEY;
+  if (!apiKey) return null;
+
+  const response = await fetch(
+    'https://api-inference.huggingface.co/pipeline/feature-extraction/sentence-transformers/all-MiniLM-L6-v2',
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        inputs: text,
+        options: { wait_for_model: true },
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(`HuggingFace embedding error (${response.status})`);
+  }
+
+  const json = await response.json();
+  if (!Array.isArray(json) || !Array.isArray(json[0])) {
+    return null;
+  }
+
+  // HF feature-extraction may return token-level embeddings; mean pool and trim/pad to 384.
+  if (Array.isArray(json[0][0])) {
+    const tokenEmbeddings = json as number[][][];
+    const width = tokenEmbeddings[0][0].length;
+    const pooled = new Array<number>(width).fill(0);
+
+    for (const token of tokenEmbeddings[0]) {
+      for (let i = 0; i < width; i++) pooled[i] += token[i] || 0;
+    }
+    for (let i = 0; i < width; i++) pooled[i] /= Math.max(1, tokenEmbeddings[0].length);
+
+    const resized = pooled.slice(0, EMBEDDING_DIM);
+    while (resized.length < EMBEDDING_DIM) resized.push(0);
+    return normalizeVector(resized);
+  }
+
+  const vec = (json[0] as number[]).slice(0, EMBEDDING_DIM);
+  while (vec.length < EMBEDDING_DIM) vec.push(0);
+  return normalizeVector(vec);
+}
+
+async function embedText(text: string) {
+  const provider = (process.env.EMBEDDING_PROVIDER || '').toLowerCase();
+
+  if (provider === 'openai') {
+    const vec = await openAIEmbedding(text);
+    if (vec) return normalizeVector(vec.slice(0, EMBEDDING_DIM));
+  }
+
+  if (provider === 'huggingface') {
+    const vec = await huggingFaceEmbedding(text);
+    if (vec) return vec;
+  }
+
+  // Auto mode: try OpenAI, then HuggingFace, then deterministic local fallback.
+  const openAiAuto = await openAIEmbedding(text).catch(() => null);
+  if (openAiAuto) return normalizeVector(openAiAuto.slice(0, EMBEDDING_DIM));
+
+  const hfAuto = await huggingFaceEmbedding(text).catch(() => null);
+  if (hfAuto) return hfAuto;
+
+  return localHashEmbedding(text);
 }
 
 async function extractPdfText(arrayBuffer: ArrayBuffer) {
@@ -158,10 +274,7 @@ export async function POST(req: NextRequest) {
     if (chunks.length === 0)
       return NextResponse.json({ error: 'No text chunks could be created from this PDF.' }, { status: 422 });
 
-    // ── 3. Load local embedding model (Xenova/all-MiniLM-L6-v2, 384-dim) ─────
-    const extractor = await getExtractor();
-
-    // ── 4. Embed each chunk ───────────────────────────────────────────────────
+    // ── 3. Embed each chunk ───────────────────────────────────────────────────
     const rows: {
       text: string;
       law_name: string;
@@ -172,8 +285,7 @@ export async function POST(req: NextRequest) {
     }[] = [];
 
     for (const chunk of chunks) {
-      const output    = await extractor(chunk, { pooling: 'mean', normalize: true });
-      const embedding = Array.from(output.data) as number[];
+      const embedding = await embedText(chunk);
 
       rows.push({
         text:       chunk,
@@ -185,7 +297,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // ── 5. Batch insert into Supabase ─────────────────────────────────────────
+    // ── 4. Batch insert into Supabase ─────────────────────────────────────────
     const supabase = getSupabase();
     const BATCH_SIZE = 50;
     for (let i = 0; i < rows.length; i += BATCH_SIZE) {
@@ -194,7 +306,7 @@ export async function POST(req: NextRequest) {
       if (error) throw new Error(`Supabase insert error: ${error.message}`);
     }
 
-    // ── 6. Return success ─────────────────────────────────────────────────────
+    // ── 5. Return success ─────────────────────────────────────────────────────
     return NextResponse.json({
       success:  true,
       law_name: lawName.trim(),
