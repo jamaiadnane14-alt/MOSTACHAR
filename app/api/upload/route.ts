@@ -25,9 +25,22 @@ function getSupabase() {
 let _extractorPromise: Promise<any> | null = null;
 async function getExtractor() {
   if (!_extractorPromise) {
-    _extractorPromise = import('@xenova/transformers').then(({ pipeline }) =>
-      pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2')
-    );
+    _extractorPromise = import('@xenova/transformers').then(async (mod: any) => {
+      const { env, pipeline } = mod;
+
+      // Force pure WASM backend on serverless to avoid native onnxruntime-node dependency.
+      env.allowLocalModels = false;
+      env.useFS = false;
+      env.useFSCache = false;
+      env.backends.onnx.wasm.proxy = false;
+      env.backends.onnx.wasm.numThreads = 1;
+
+      return pipeline(
+        'feature-extraction',
+        'Xenova/all-MiniLM-L6-v2',
+        { device: 'wasm' }
+      );
+    });
   }
   return _extractorPromise;
 }
