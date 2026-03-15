@@ -5,6 +5,29 @@ export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 let _supabase: SupabaseClient | null = null;
+
+function decodeJwtPayload(token: string) {
+  const parts = token.split('.');
+  if (parts.length < 2) return null;
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const json = Buffer.from(padded, 'base64').toString('utf8');
+    return JSON.parse(json) as { role?: string };
+  } catch {
+    return null;
+  }
+}
+
+function assertServiceRoleKey(serviceRoleKey: string) {
+  const payload = decodeJwtPayload(serviceRoleKey);
+  if (payload?.role && payload.role !== 'service_role') {
+    throw new Error(
+      `Invalid Supabase admin key role '${payload.role}'. Use SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SERVICE_KEY) with service_role permissions.`
+    );
+  }
+}
+
 function getSupabase() {
   if (!_supabase) {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -13,6 +36,8 @@ function getSupabase() {
     if (!supabaseUrl || !serviceRoleKey) {
       throw new Error('Missing Supabase configuration. Expected NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SERVICE_KEY).');
     }
+
+    assertServiceRoleKey(serviceRoleKey);
 
     _supabase = createClient(
       supabaseUrl,
@@ -303,7 +328,14 @@ export async function POST(req: NextRequest) {
     for (let i = 0; i < rows.length; i += BATCH_SIZE) {
       const batch         = rows.slice(i, i + BATCH_SIZE);
       const { error }     = await supabase.from('legal_chunks').insert(batch);
-      if (error) throw new Error(`Supabase insert error: ${error.message}`);
+      if (error) {
+        if (/row-level security policy/i.test(error.message)) {
+          throw new Error(
+            'Supabase insert blocked by RLS. Upload route must use a service_role key. Check Vercel env: SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SERVICE_KEY) should be the Service Role key, not the anon/publishable key.'
+          );
+        }
+        throw new Error(`Supabase insert error: ${error.message}`);
+      }
     }
 
     // ── 5. Return success ─────────────────────────────────────────────────────
