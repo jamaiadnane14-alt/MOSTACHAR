@@ -1,19 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+export const runtime = 'edge';
+
 export async function POST(req: NextRequest) {
-  const { query } = await req.json();
+  try {
+    const { query } = await req.json();
 
-  if (!query)
-    return NextResponse.json({ error: 'query is required' }, { status: 400 });
+    if (!query)
+      return NextResponse.json({ error: 'query is required' }, { status: 400 });
 
-  const { pipeline } = await import('@xenova/transformers');
-  const extractor = await pipeline(
-    'feature-extraction',
-    'Xenova/all-MiniLM-L6-v2'
-  );
+    const { pipeline, env } = await import('@xenova/transformers');
 
-  const output = await extractor(query, { pooling: 'mean', normalize: true });
-  const embedding = Array.from(output.data);
+    // Tell Transformers.js to always download from remote (no local cache on Vercel)
+    env.allowLocalModels = false;
+    env.useBrowserCache = false;
 
-  return NextResponse.json({ embedding });
+    const extractor = await pipeline(
+      'feature-extraction',
+      'Xenova/all-MiniLM-L6-v2'
+    );
+
+    const output = await extractor(query, { pooling: 'mean', normalize: true });
+    const embedding = Array.from(output.data as Float32Array);
+
+    return NextResponse.json({ embedding });
+
+  } catch (err: any) {
+    console.error('[/api/embed] error:', err);
+    return NextResponse.json({ error: err.message }, { status: 500 });
+  }
 }
