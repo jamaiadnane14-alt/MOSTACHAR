@@ -119,7 +119,7 @@ async function huggingFaceEmbedding(text: string) {
   if (!apiKey) return null;
 
   const response = await fetch(
-    'https://api-inference.huggingface.co/pipeline/feature-extraction/sentence-transformers/all-MiniLM-L6-v2',
+    'https://api-inference.huggingface.co/pipeline/feature-extraction/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2',
     {
       method: 'POST',
       headers: {
