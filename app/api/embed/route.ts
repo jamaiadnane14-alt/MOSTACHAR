@@ -44,7 +44,10 @@ function localHashEmbedding(text: string, dim = EMBEDDING_DIM) {
 
 async function huggingFaceEmbedding(text: string) {
   const apiKey = process.env.HUGGINGFACE_API_KEY;
-  if (!apiKey) return null;
+  if (!apiKey) {
+    console.error('[/api/embed] HUGGINGFACE_API_KEY is not set');
+    return null;
+  }
 
   const response = await fetch(
     'https://api-inference.huggingface.co/pipeline/feature-extraction/sentence-transformers/all-MiniLM-L6-v2',
@@ -58,7 +61,11 @@ async function huggingFaceEmbedding(text: string) {
     }
   );
 
-  if (!response.ok) throw new Error(`HuggingFace embedding error (${response.status})`);
+  if (!response.ok) {
+    const body = await response.text();
+    console.error(`[/api/embed] HuggingFace error ${response.status}:`, body);
+    throw new Error(`HuggingFace embedding error (${response.status}): ${body}`);
+  }
   const json = await response.json();
   if (!Array.isArray(json) || !Array.isArray(json[0])) return null;
 
@@ -80,8 +87,15 @@ async function huggingFaceEmbedding(text: string) {
 }
 
 async function embedText(text: string) {
-  const hf = await huggingFaceEmbedding(text).catch(() => null);
-  if (hf) return hf;
+  const hf = await huggingFaceEmbedding(text).catch((err) => {
+    console.error('[/api/embed] HuggingFace failed, falling back to local hash:', err.message);
+    return null;
+  });
+  if (hf) {
+    console.log('[/api/embed] Used HuggingFace embedding');
+    return hf;
+  }
+  console.warn('[/api/embed] Using local hash embedding fallback');
   return localHashEmbedding(text);
 }
 
