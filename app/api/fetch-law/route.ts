@@ -100,40 +100,61 @@ function findRelevantChunks(text: string, keywords: string[], maxChunks = 10): s
   return relevant.length > 0 ? relevant : paragraphs.slice(0, 3);
 }
 
+async function fetchAndExtract(url: string): Promise<string> {
+  const pdfResponse = await fetch(url, {
+    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LegalBot/1.0)' },
+  });
+  if (!pdfResponse.ok) {
+    console.warn(`[/api/fetch-law] Failed to fetch ${url} (${pdfResponse.status})`);
+    return '';
+  }
+  const arrayBuffer = await pdfResponse.arrayBuffer();
+  return extractPdfText(arrayBuffer);
+}
+
 export async function POST(req: NextRequest) {
   try {
-    const { url, query } = await req.json();
+    const body = await req.json();
+    const query: string = body.query;
 
-    if (!url) return NextResponse.json({ error: 'url is required' }, { status: 400 });
+    // Accept either a single url or an array of urls
+    const urls: string[] = Array.isArray(body.urls)
+      ? body.urls
+      : body.url
+      ? [body.url]
+      : [];
+
+    if (urls.length === 0) return NextResponse.json({ error: 'url or urls is required' }, { status: 400 });
     if (!query) return NextResponse.json({ error: 'query is required' }, { status: 400 });
 
-    const pdfResponse = await fetch(url, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LegalBot/1.0)' },
+    const keywords = extractKeywords(query);
+
+    // Fetch all PDFs in parallel and collect chunks from each
+    const allChunks: string[] = [];
+    await Promise.all(
+      urls.map(async (url) => {
+        const text = await fetchAndExtract(url);
+        if (text.length > 50) {
+          const chunks = findRelevantChunks(text, keywords);
+          allChunks.push(...chunks);
+          console.log(`[/api/fetch-law] url=${url} chunks=${chunks.length}`);
+        }
+      })
+    );
+
+    // Re-rank combined chunks and keep top 10
+    const scored = allChunks.map(p => {
+      const lower = p.toLowerCase();
+      const score = keywords.reduce((sum, kw) => sum + (lower.split(kw).length - 1), 0);
+      return { text: p, score };
     });
 
-    if (!pdfResponse.ok) {
-      return NextResponse.json(
-        { error: `Failed to fetch PDF (${pdfResponse.status})` },
-        { status: 502 }
-      );
-    }
+    const finalChunks = scored
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 10)
+      .map(p => p.text);
 
-    const arrayBuffer = await pdfResponse.arrayBuffer();
-    const fullText = await extractPdfText(arrayBuffer);
-
-    if (!fullText || fullText.length < 50) {
-      return NextResponse.json(
-        { error: 'PDF appears empty or unreadable' },
-        { status: 422 }
-      );
-    }
-
-    const keywords = extractKeywords(query);
-    const chunks = findRelevantChunks(fullText, keywords);
-
-    console.log(`[/api/fetch-law] url=${url} keywords=${keywords.join(',')} chunks=${chunks.length}`);
-
-    return NextResponse.json({ chunks, keywords });
+    return NextResponse.json({ chunks: finalChunks, keywords });
 
   } catch (err: any) {
     console.error('[/api/fetch-law] Error:', err);
