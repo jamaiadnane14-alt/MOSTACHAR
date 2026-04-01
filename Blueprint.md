@@ -1,254 +1,297 @@
-Moroccan Legal AI — Agent Integration Blueprint
-Complete connection guide: Next.js ↔ Supabase ↔ n8n
+# LEXIA MAROC — Application Blueprint
+**AI-powered legal consulting platform for the Moroccan market**
+*Blueprint v2.0 — updated after full implementation*
 
+---
 
-1. System Architecture Overview
-This document is a complete integration blueprint for an AI coding agent. It covers every file that needs to be created or modified to connect the Next.js frontend to Supabase and the n8n workflow engine.
+## 1. System Architecture
 
-Three Systems That Must Connect
-  › Next.js 14 frontend  →  User interface (chat, dashboard, laws, history)
-  › n8n workflow engine  →  AI reasoning pipeline (RAG + legal analysis)
-  › Supabase (PostgreSQL + pgvector)  →  Vector database + case logs
+### Three Connected Systems
 
-Data flow:
-User question (chat UI)
-  → POST /api/query  (Next.js API route)
-  → n8n Webhook  (legal-query endpoint)
-  → RAG search  (Supabase match_legal_chunks RPC)
-  → AI reasoning  (OpenRouter)
-  → Response  (back to UI)
-  → Case logged  (Supabase case_logs table)
+```
+Next.js 14 (App Router)     →  Two portals: Admin + Client
+Supabase (PostgreSQL)       →  Auth, profiles, conversations, messages
+n8n Workflow Engine         →  AI reasoning pipeline (RAG + legal analysis)
+```
 
-2. Environment Variables (.env.local)
-Create this file in the root of the moroccan-legal-ai/ folder. Never commit it to git.
+### Two Portals, One Codebase
 
-Variable
-Description
-NEXT_PUBLIC_N8N_WEBHOOK_URL
-Full URL of n8n Webhook node (from workflow 07)
-NEXT_PUBLIC_SUPABASE_URL
-https://<project-ref>.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY
-Anon/public key from Supabase dashboard
-SUPABASE_SERVICE_KEY
-Service role key (server-side only, never expose)
+```
+Admin Portal  (/*)               →  You (the lawyer/operator)
+Client Portal (/client/*)        →  Your clients (self-registered users)
+```
 
-Where to find these values:
-    • n8n Webhook URL → Open workflow 07 → Click "Webhook" node → Copy "Test URL" or "Production URL"
-    • Supabase URL + Keys → supabase.com → Your project → Settings → API
+### Data Flow
 
-.env.local example:
-NEXT_PUBLIC_N8N_WEBHOOK_URL=https://your-n8n.app.n8n.cloud/webhook/legal-query
-NEXT_PUBLIC_SUPABASE_URL=https://abcdefghij.supabase.co
+```
+Client types question
+  → POST /api/query           (Next.js API route)
+  → n8n Webhook               (legal-query endpoint)
+  → RAG search                (Supabase legal_chunks via pgvector)
+  → AI reasoning              (OpenRouter / Claude)
+  → Response returned to UI
+  → Message persisted         (conversation_messages table)
+  → Conversation updated      (trigger updates message_count + last_message)
+```
+
+---
+
+## 2. User Roles & Routing
+
+| Role    | Login URL         | Landing page      | Access                        |
+|---------|-------------------|-------------------|-------------------------------|
+| `admin` | `/login`          | `/dashboard`      | All admin routes              |
+| `client`| `/client/login`   | `/client/chat`    | `/client/*` only              |
+
+**Middleware enforcement** (`middleware.ts`):
+- Unauthenticated → redirected to appropriate login page
+- Client trying to access `/dashboard` etc. → redirected to `/client/chat`
+- Admin routes (`/admin/*`) → blocked for non-admins
+
+**First-run setup**: `/setup` — creates the first admin account. Self-locks once one admin exists.
+
+---
+
+## 3. Environment Variables
+
+Create `.env.local` in the project root. Never commit to git.
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-SUPABASE_SERVICE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+NEXT_PUBLIC_N8N_WEBHOOK_URL=https://your-n8n.app.n8n.cloud/webhook/legal-query
+```
 
-3. Files Agent Must Create
-3.1  lib/supabase.ts
-Supabase client singleton. Used by dashboard and history pages to fetch live data.
+Where to find these:
+- **Supabase URL + Keys** → supabase.com → Your project → Settings → API
+- **n8n Webhook URL** → Open workflow → Click Webhook node → Copy Production URL
 
-import { createClient } from '@supabase/supabase-js'
+---
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+## 4. Database Schema (Supabase PostgreSQL)
 
-export const supabase = createClient(url, key)
+Run `supabase-migration.sql` in the Supabase SQL Editor on a fresh database.
 
-3.2  lib/supabase-server.ts
-Server-side Supabase client with service role key. Used ONLY in API routes (never in browser).
+### Tables
 
-import { createClient } from '@supabase/supabase-js'
+#### `profiles`
+Extends `auth.users`. Auto-created by trigger on signup.
 
-export function createServerClient() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_KEY!
-  )
-}
+| Column      | Type    | Notes                              |
+|-------------|---------|------------------------------------|
+| id          | uuid PK | references auth.users(id)          |
+| full_name   | text    |                                    |
+| firm_name   | text    | nullable — phone for clients       |
+| role        | text    | `'admin'` or `'client'`            |
+| plan        | text    | `'free'`, `'pro'`, `'enterprise'`  |
+| created_at  | timestamptz |                                |
+| updated_at  | timestamptz |                                |
 
-3.3  hooks/useDashboard.ts
-Fetches live stats from Supabase case_logs and legal_chunks tables for the dashboard page.
-Must fetch:
-    • Total cases count from case_logs
-    • Cases created today (WHERE created_at >= today)
-    • Escalation count (WHERE escalation_flag = true)
-    • Domain breakdown (GROUP BY domain)
-    • Last 7 days timeline (GROUP BY DATE(created_at))
-    • Average confidence score
+#### `conversations`
+One row per chat session.
 
-Replace MOCK_STATS in app/dashboard/page.tsx with real Supabase queries using this hook.
+| Column        | Type    | Notes                            |
+|---------------|---------|----------------------------------|
+| id            | uuid PK |                                  |
+| user_id       | uuid FK | references auth.users(id)        |
+| title         | text    | set from first user message      |
+| language      | text    | `'fr'` or `'ar'`                 |
+| message_count | int     | auto-incremented by trigger      |
+| last_message  | text    | preview of last user message     |
+| created_at    | timestamptz |                              |
+| updated_at    | timestamptz | updated by trigger           |
 
-3.4  hooks/useHistory.ts
-Fetches paginated case logs from Supabase for the history page.
-Must support:
-    • Pagination (20 per page)
-    • Domain filter (WHERE domain = ?)
-    • ORDER BY created_at DESC
+#### `conversation_messages`
+One row per message.
 
-Replace MOCK_HISTORY in app/history/page.tsx with real data from this hook.
+| Column          | Type     | Notes                               |
+|-----------------|----------|-------------------------------------|
+| id              | uuid PK  |                                     |
+| conversation_id | uuid FK  | references conversations(id)        |
+| role            | text     | `'user'` or `'assistant'`           |
+| content         | text     |                                     |
+| metadata        | jsonb    | domain, confidence, escalation etc. |
+| cited_articles  | jsonb    | array of cited law articles         |
+| feedback        | smallint | `1` = thumbs up, `-1` = thumbs down |
+| created_at      | timestamptz |                                  |
 
-3.5  hooks/useLaws.ts
-Fetches law sources from legal_chunks table, grouped by law_name.
-Query:
-SELECT law_name, domain, language, source_url,
-       COUNT(*) as chunk_count, MAX(created_at) as last_updated
-FROM legal_chunks
-GROUP BY law_name, domain, language, source_url
-ORDER BY chunk_count DESC
+### Views
 
-Replace MOCK_LAWS in app/laws/page.tsx with real data from this hook.
+#### `admin_user_stats`
+Aggregated per-client stats. Used by `/admin/users`.
 
-4. Files Agent Must Modify
-4.1  app/api/query/route.ts  (ALREADY EXISTS)
-This file already proxies to n8n. Agent must verify NEXT_PUBLIC_N8N_WEBHOOK_URL is being read correctly and add error logging.
+```sql
+SELECT id, full_name, firm_name, role, plan, created_at,
+       conversation_count, total_messages, last_active
+FROM profiles WHERE role = 'client'
+LEFT JOIN conversations ...
+```
 
-Current behavior
-  › Receives POST from chat UI
-  › Forwards to N8N_WEBHOOK_URL
-  › Returns JSON response to chat
-  › STATUS: Complete — only needs env var set
+### Functions & Triggers
 
-4.2  app/dashboard/page.tsx  (ALREADY EXISTS)
-Currently uses MOCK_STATS. Agent must:
-    • Import useDashboard hook
-    • Replace const stats = MOCK_STATS with const { stats, loading } = useDashboard()
-    • Add loading skeleton state
+| Name                          | Type     | Purpose                                      |
+|-------------------------------|----------|----------------------------------------------|
+| `auth_is_admin()`             | Function | Security definer — checks admin role without triggering RLS recursion |
+| `handle_new_user()`           | Trigger  | Auto-creates profile row on auth.users insert |
+| `update_conversation_on_message()` | Trigger | Updates message_count, last_message, updated_at |
 
-4.3  app/history/page.tsx  (ALREADY EXISTS)
-Currently uses MOCK_HISTORY. Agent must:
-    • Import useHistory hook
-    • Replace MOCK_HISTORY with const { cases, loading } = useHistory()
-    • Add pagination controls at bottom of list
+### RLS Policies Summary
 
-4.4  app/laws/page.tsx  (ALREADY EXISTS)
-Currently uses MOCK_LAWS. Agent must:
-    • Import useLaws hook
-    • Replace MOCK_LAWS with const { laws, loading } = useLaws()
-    • Add loading skeleton cards
+| Table                  | Policy            | Rule                                 |
+|------------------------|-------------------|--------------------------------------|
+| profiles               | insert            | always allowed (trigger-controlled)  |
+| profiles               | select/update/delete | own row only                      |
+| profiles               | admin read        | `auth_is_admin()`                    |
+| conversations          | all               | own rows (`user_id = auth.uid()`)    |
+| conversations          | admin select      | `auth_is_admin()`                    |
+| conversation_messages  | all               | via parent conversation ownership    |
+| conversation_messages  | admin select      | `auth_is_admin()`                    |
 
-5. Supabase Query Reference
-All queries use the anon key from the browser client. Row Level Security (RLS) must be disabled or configured for read access.
+---
 
-Dashboard — total cases
-const { count } = await supabase
-  .from('case_logs')
-  .select('*', { count: 'exact', head: true })
+## 5. File Tree
 
-Dashboard — domain breakdown
-const { data } = await supabase.rpc('get_domain_stats')
-Or use the domain_stats view created in the SQL schema.
+```
+Lawyer-Agent/
+├── .env.local                          ← required, never commit
+├── middleware.ts                        ← route protection + role-based redirect
+├── supabase-migration.sql               ← run once on fresh DB
+│
+├── app/
+│   ├── layout.tsx                       ← root layout
+│   ├── page.tsx                         ← redirects to /chat
+│   │
+│   ├── setup/page.tsx                   ← first-run admin account creation
+│   ├── login/page.tsx                   ← admin login
+│   │
+│   ├── chat/page.tsx                    ← admin internal chat
+│   ├── dashboard/page.tsx               ← admin stats dashboard
+│   ├── history/page.tsx                 ← admin conversation history
+│   ├── laws/page.tsx                    ← legal library browser
+│   ├── favorites/page.tsx               ← (pending)
+│   │
+│   ├── admin/
+│   │   ├── upload/page.tsx              ← law PDF upload
+│   │   ├── users/page.tsx               ← client list with stats
+│   │   └── users/[id]/page.tsx          ← client detail + conversation viewer
+│   │   └── analytics/page.tsx           ← platform analytics
+│   │
+│   └── client/                          ← client portal (light theme, no sidebar)
+│       ├── layout.tsx
+│       ├── login/page.tsx
+│       ├── register/page.tsx
+│       ├── chat/page.tsx
+│       └── history/page.tsx
+│
+├── components/
+│   └── layout/
+│       ├── AppShell.tsx                 ← admin layout wrapper (sidebar + burger)
+│       └── Sidebar.tsx                  ← collapsible sidebar with real user info
+│
+├── hooks/
+│   ├── useAuth.ts                       ← auth state + profile, subscribes to changes
+│   ├── useChat.ts                       ← chat logic + Supabase persistence
+│   ├── useConversations.ts              ← conversation list for history pages
+│   ├── useDashboard.ts                  ← dashboard stats
+│   ├── useHistory.ts                    ← paginated case history
+│   └── useLaws.ts                       ← legal library data
+│
+├── lib/
+│   ├── auth.ts                          ← signIn, signUp, signOut, getProfile
+│   ├── conversations.ts                 ← CRUD: create, persist, load, list, delete
+│   ├── api.ts                           ← n8n query, domain/confidence config, mock data
+│   ├── types.ts                         ← TypeScript interfaces
+│   ├── supabase.ts                      ← legacy anon client singleton
+│   ├── supabase-browser.ts              ← cookie-based SSR-safe client (@supabase/ssr)
+│   └── supabase-server.ts               ← server-side service role client
+│
+└── styles/
+    └── globals.css                      ← design system, patterns, animations
+```
 
-History — paginated cases
-const { data } = await supabase
-  .from('case_logs')
-  .select('*')
-  .order('created_at', { ascending: false })
-  .range(page * 20, (page + 1) * 20 - 1)
+---
 
-Laws — grouped by law
-const { data } = await supabase
-  .from('legal_chunks')
-  .select('law_name, domain, language, source_url, created_at')
-Then aggregate in JavaScript (group by law_name, count chunks).
+## 6. Design System
 
-6. n8n Connection Points
-Workflow file
-07_n8n_workflow_v3_http_only.json
-Webhook node
-Webhook — Receive Query
-HTTP Method
-POST
-Path
-/webhook/legal-query
-Expected input
-{ question, session_id, user_id, channel, language }
-Response format
-{ success, session_id, response, metadata }
+**Theme**: Dark navy (`#03071A`) with Moroccan gold (`#C9A84C`) accents.
 
-Response metadata shape:
+**Admin portal** — dark, futuristic:
+- Background layers: Moroccan zellij pattern + orthogonal grid + aurora glows
+- Sidebar: collapsible (240px expanded / 64px icon-only), gold borders
+- Responsive: desktop sidebar, tablet/mobile burger menu with slide-in drawer
+
+**Client portal** — clean, light:
+- Background: `#F9F7F2` (warm white)
+- Cards: white with subtle shadow
+- Accent: gold `#C9A84C` for CTAs and highlights
+- No sidebar — simple top header
+
+**Key CSS classes**: `.pattern-bg`, `.futuristic-grid`, `.aurora-glow`, `.burger-btn`, `.page-shell`, `.markdown-ai`, `.dash-kpi-grid`
+
+---
+
+## 7. n8n Integration
+
+| Parameter     | Value                                             |
+|---------------|---------------------------------------------------|
+| Webhook file  | `07_n8n_workflow_v3_http_only.json`               |
+| HTTP Method   | POST                                              |
+| Endpoint      | `/api/query` → proxied to `NEXT_PUBLIC_N8N_WEBHOOK_URL` |
+| Request body  | `{ question, session_id, language, channel }`     |
+
+**Response shape:**
+```json
 {
-  success:    boolean,
-  session_id: string,
-  response:   string,   // formatted legal response text
-  metadata: {
-    domain:     string,  // labor | family | criminal | ...
-    confidence: string,  // high | medium | low | uncertain
-    escalation: boolean, // true = urgent lawyer needed
-    rag_used:   boolean, // true = answered from legal DB
-    language:   string   // fr | ar | mixed
-  }
+  "success": true,
+  "session_id": "uuid",
+  "response": "Formatted legal response text...",
+  "metadata": {
+    "domain":     "labor | family | criminal | commercial | real_estate | administrative | other",
+    "confidence": "high | medium | low | uncertain",
+    "escalation": false,
+    "rag_used":   true,
+    "language":   "fr | ar | mixed"
+  },
+  "cited_articles": ["Article 37", "Article 52"]
 }
+```
 
-CORS — if n8n rejects frontend requests:
-In n8n, open the Webhook node → Settings → Add Response Header:
+**CORS fix** (if n8n rejects requests):
+In the n8n Webhook node → Settings → Response Headers:
+```
 Access-Control-Allow-Origin: *
 Access-Control-Allow-Methods: POST, OPTIONS
 Access-Control-Allow-Headers: Content-Type
+```
 
-7. Complete File Tree After Agent Work
+---
 
-moroccan-legal-ai/
-├── .env.local                     ← CREATE THIS FIRST
-├── app/
-│   ├── layout.tsx                 ✓ exists
-│   ├── page.tsx                   ✓ exists (redirects to /chat)
-│   ├── chat/page.tsx              ✓ exists
-│   ├── dashboard/page.tsx         ~ needs useDashboard hook
-│   ├── laws/page.tsx              ~ needs useLaws hook
-│   ├── history/page.tsx           ~ needs useHistory hook
-│   └── api/query/route.ts         ✓ exists (needs env var)
-├── components/
-│   └── layout/
-│       ├── Sidebar.tsx            ✓ exists
-│       └── AppShell.tsx           ✓ exists
-├── hooks/
-│   ├── useChat.ts                 ✓ exists
-│   ├── useDashboard.ts            ← CREATE
-│   ├── useHistory.ts              ← CREATE
-│   └── useLaws.ts                 ← CREATE
-├── lib/
-│   ├── types.ts                   ✓ exists
-│   ├── api.ts                     ✓ exists
-│   ├── supabase.ts                ← CREATE
-│   └── supabase-server.ts         ← CREATE
-└── styles/globals.css             ✓ exists
+## 8. Key Implementation Decisions
 
-8. Instructions for the AI Agent
-Paste the following as the first message to your agent (Cursor, Copilot, Continue, etc.):
+| Decision | Rationale |
+|----------|-----------|
+| `@supabase/ssr` for auth | Cookie-based sessions work correctly with Next.js App Router SSR |
+| `auth_is_admin()` security definer function | Prevents infinite RLS recursion when admin policies query the profiles table |
+| URL-based conversation loading (`?conversation=id`) | Avoids Next.js Suspense boundary requirement for `useSearchParams()` |
+| `mounted` state pattern in AppShell | Prevents React hydration mismatch between SSR (no window) and client |
+| CSS custom property `--sw` for burger position | Inline styles can't be overridden by media queries — the CSS var lets the burger track sidebar width via `calc()` |
+| Client portal at `/client/*` separate subtree | Clear separation of concerns, independent layout, middleware can route by path prefix |
 
-Copy this prompt to your agent
-  › You are working on a Next.js 14 project called moroccan-legal-ai.
-  › Read this blueprint document completely before writing any code.
-  › The project already has a UI (chat, dashboard, laws, history pages).
-  › Your job is to connect it to Supabase and n8n using the specs in this doc.
-  › Start with: 1) .env.local  2) lib/supabase.ts  3) hooks/useDashboard.ts
-  › Do not modify existing UI styles or layouts.
-  › Do not add new dependencies beyond @supabase/supabase-js (already in package.json).
-  › Each hook must handle loading state and error state.
-  › Replace all MOCK_* data with real Supabase queries as specified in Section 4.
+---
 
-9. Completion Checklist
-Use this to verify the agent completed the work correctly:
+## 9. Pending / Next Steps
 
-Task
-How to verify
-.env.local created
-File exists in project root
-Chat connects to n8n
-Send message in /chat — see response
-Dashboard shows real data
-Numbers match Supabase case_logs count
-Laws page shows real laws
-Count matches SELECT COUNT(DISTINCT law_name) FROM legal_chunks
-History shows real cases
-Cases appear after sending chat messages
-No CORS errors
-Browser console clean on chat submit
-Arabic text renders correctly
-Test with Arabic question in chat
-Escalation badge appears
-High-risk question triggers 🚨 badge
+- [ ] `app/favorites/page.tsx` — save and manage favorite AI responses
+- [ ] Feedback persistence — store 👍/👎 ratings in `conversation_messages.feedback`
+- [ ] PDF export — download a conversation as a formatted PDF
+- [ ] Audit log — track logins, queries, deletes for compliance
+- [ ] Admin notes — private notes on client profiles
+- [ ] Real data in dashboard — connect `useDashboard` hook to live Supabase queries
+- [ ] Laws page real data — connect `useLaws` hook to `legal_chunks` table
+- [ ] Query limits — enforce monthly quota per plan (free/pro/enterprise)
+- [ ] Custom SMTP — set up Resend/SendGrid for production email confirmation
 
+---
 
-
-Mizan · Moroccan Legal AI · Agent Blueprint v1.0
+*LEXIA MAROC · Blueprint v2.0*

@@ -1,169 +1,161 @@
 'use client';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell';
-import { DOMAIN_CONFIG, CONFIDENCE_CONFIG } from '@/lib/api';
-import { useHistory } from '@/hooks/useHistory';
-import type { CaseLog } from '@/lib/types';
+import { useConversations } from '@/hooks/useConversations';
+import type { Conversation } from '@/lib/types';
+
+function TimeAgo({ date }: { date: string }) {
+  const d    = new Date(date);
+  const diff = (Date.now() - d.getTime()) / 1000;
+  if (diff < 60)    return <>À l&apos;instant</>;
+  if (diff < 3600)  return <>{Math.floor(diff / 60)} min</>;
+  if (diff < 86400) return <>{Math.floor(diff / 3600)}h</>;
+  return <>{d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}</>;
+}
+
+function ConvRow({ conv, onResume, onDelete }: { conv: Conversation; onResume: () => void; onDelete: () => void }) {
+  return (
+    <div style={{
+      padding: '14px 20px',
+      borderBottom: '1px solid rgba(201,168,76,0.08)',
+      display: 'flex', alignItems: 'center', gap: '14px',
+      transition: 'background 0.15s', cursor: 'pointer',
+    }}
+    onMouseEnter={e  => (e.currentTarget as HTMLElement).style.background = 'rgba(201,168,76,0.04)'}
+    onMouseLeave={e  => (e.currentTarget as HTMLElement).style.background = 'transparent'}
+    onClick={onResume}
+    >
+      {/* Icon */}
+      <div style={{
+        width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
+        background: 'radial-gradient(circle at 35% 35%, rgba(201,168,76,0.18) 0%, rgba(13,27,62,0.92) 100%)',
+        border: '1px solid rgba(201,168,76,0.28)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        fontSize: '14px',
+      }}>⚖</div>
+
+      {/* Text */}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p style={{
+          fontSize: '13.5px', fontWeight: 500, color: '#0D1B3E',
+          whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+          marginBottom: '3px',
+        }}>{conv.title}</p>
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          <span style={{ fontSize: '10.5px', color: 'rgba(201,168,76,0.70)' }}>
+            {conv.message_count} message{conv.message_count !== 1 ? 's' : ''}
+          </span>
+          <span style={{ fontSize: '10px', color: 'rgba(13,27,62,0.30)' }}>·</span>
+          <span style={{ fontSize: '10.5px', color: 'rgba(13,27,62,0.50)' }}>
+            <TimeAgo date={conv.updated_at} />
+          </span>
+          {conv.language === 'ar' && (
+            <span style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '4px', background: 'rgba(201,168,76,0.10)', color: 'rgba(201,168,76,0.70)', border: '1px solid rgba(201,168,76,0.20)' }}>ع</span>
+          )}
+        </div>
+        {conv.last_message && (
+          <p style={{ fontSize: '11.5px', color: 'rgba(13,27,62,0.45)', marginTop: '3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {conv.last_message}
+          </p>
+        )}
+      </div>
+
+      {/* Actions */}
+      <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }} onClick={e => e.stopPropagation()}>
+        <button onClick={onResume} style={{
+          padding: '5px 12px', borderRadius: '8px', cursor: 'pointer', fontSize: '11.5px',
+          background: 'rgba(201,168,76,0.12)', border: '1px solid rgba(201,168,76,0.28)',
+          color: '#C9A84C', fontWeight: 500, transition: 'all 0.15s',
+        }}
+        onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(201,168,76,0.22)'; }}
+        onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(201,168,76,0.12)'; }}
+        >Reprendre</button>
+        <button onClick={onDelete} style={{
+          width: 28, height: 28, borderRadius: '7px', cursor: 'pointer',
+          background: 'rgba(13,27,62,0.05)', border: '1px solid rgba(13,27,62,0.12)',
+          color: 'rgba(13,27,62,0.35)', fontSize: '13px', display: 'flex',
+          alignItems: 'center', justifyContent: 'center', transition: 'all 0.15s',
+        }}
+        onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = '#EF4444'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(239,68,68,0.30)'; }}
+        onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = 'rgba(13,27,62,0.35)'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(13,27,62,0.12)'; }}
+        >✕</button>
+      </div>
+    </div>
+  );
+}
 
 export default function HistoryPage() {
-  const [selected, setSelected] = useState<CaseLog | null>(null);
-  const {
-    cases: filtered,
-    loading,
-    error,
-    total,
-    page,
-    totalPages,
-    hasNext,
-    hasPrev,
-    domainFilter,
-    setDomainFilter: setDomain,
-    nextPage,
-    prevPage,
-  } = useHistory();
+  const router = useRouter();
+  const { conversations, loading, error, remove } = useConversations();
+
+  const resume = (id: string) => router.push(`/chat?conversation=${id}`);
 
   return (
     <AppShell>
-      <div style={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
+      <div className="page-shell" style={{ background: 'transparent', color: '#0D1B3E' }}>
 
-        {/* Left — case list */}
-        <div style={{ width: selected ? '420px' : '100%', flexShrink: 0, display: 'flex', flexDirection: 'column', borderRight: '1px solid rgba(15,23,42,0.06)', transition: 'width 0.3s ease' }}>
-          {/* Header */}
-          <div style={{ padding: '32px 24px 20px', borderBottom: '1px solid rgba(15,23,42,0.06)' }}>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 400, color: 'var(--white)', marginBottom: '4px' }}>
-              Historique
-            </h1>
-            <p style={{ fontSize: '12px', color: 'rgba(15,23,42,0.40)' }}>{total} cas enregistrés</p>
-
-            {/* Domain filter */}
-            <div style={{ display: 'flex', gap: '6px', marginTop: '16px', flexWrap: 'wrap' }}>
-              {(['all', 'labor', 'family', 'criminal', 'commercial'] as const).map(d => {
-                const active = domainFilter === d;
-                const cfg = d !== 'all' ? DOMAIN_CONFIG[d] : null;
-                return (
-                  <button key={d} onClick={() => setDomain(d)} style={{
-                    padding: '5px 10px', borderRadius: '6px', cursor: 'pointer',
-                    fontSize: '11px', fontWeight: 500,
-                    background: active ? (cfg ? `${cfg.color}10` : 'rgba(37,99,235,0.08)') : 'rgba(15,23,42,0.03)',
-                    color: active ? (cfg ? cfg.color : '#2563EB') : 'rgba(15,23,42,0.50)',
-                    border: `1px solid ${active ? (cfg ? `${cfg.color}25` : 'rgba(37,99,235,0.20)') : 'rgba(15,23,42,0.08)'}`,
-                  }}>{d === 'all' ? 'Tous' : cfg!.emoji}</button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Cases */}
-          <div style={{ overflowY: 'auto', flex: 1 }}>
-            {loading && (
-              <div style={{ padding: '32px', textAlign: 'center', color: 'rgba(15,23,42,0.40)', fontSize: '13px' }}>Chargement...</div>
-            )}
-            {error && (
-              <div style={{ padding: '20px 24px', color: '#EF4444', fontSize: '13px' }}>Erreur: {error}</div>
-            )}
-            {filtered.map(c => {
-              const cfg = DOMAIN_CONFIG[c.domain] ?? { label: c.domain, emoji: '📄', color: '#6B7280' };
-              const confCfg = CONFIDENCE_CONFIG[c.confidence] ?? { label: c.confidence, color: '#6B7280', bg: 'rgba(107,114,128,0.08)' };
-              const isActive = selected?.id === c.id;
-              return (
-                <div key={c.id} onClick={() => setSelected(isActive ? null : c)} style={{
-                  padding: '16px 24px', borderBottom: '1px solid rgba(15,23,42,0.05)',
-                  cursor: 'pointer', transition: 'background 0.15s',
-                  background: isActive ? 'rgba(37,99,235,0.05)' : 'transparent',
-                  borderLeft: isActive ? '2px solid #2563EB' : '2px solid transparent',
-                }}
-                onMouseEnter={e => { if (!isActive) (e.currentTarget as HTMLElement).style.background = 'rgba(15,23,42,0.02)'; }}
-                onMouseLeave={e => { if (!isActive) (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span style={{ fontSize: '11px', color: cfg.color }}>{cfg.emoji} {cfg.label}</span>
-                    <span style={{ fontSize: '10px', color: 'rgba(15,23,42,0.30)' }}>
-                      {new Date(c.created_at).toLocaleDateString('fr-FR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}
-                    </span>
-                  </div>
-                  <p style={{
-                    fontSize: '13px', color: 'rgba(15,23,42,0.70)', lineHeight: 1.4,
-                    overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                    fontFamily: c.detected_lang === 'ar' ? 'var(--font-arabic)' : 'var(--font-body)',
-                    direction: c.detected_lang === 'ar' ? 'rtl' : 'ltr',
-                  }}>{c.question}</p>
-                  <div style={{ display: 'flex', gap: '6px', marginTop: '8px' }}>
-                    <span style={{ fontSize: '10px', padding: '2px 7px', borderRadius: '4px', background: confCfg.bg, color: confCfg.color }}>{confCfg.label}</span>
-                    {c.escalation_flag && <span style={{ fontSize: '10px', padding: '2px 7px', borderRadius: '4px', background: 'rgba(239,68,68,0.08)', color: '#EF4444' }}>🚨 Escalade</span>}
-                    {!c.rag_used && <span style={{ fontSize: '10px', padding: '2px 7px', borderRadius: '4px', background: 'rgba(15,23,42,0.04)', color: 'rgba(15,23,42,0.40)' }}>Sans RAG</span>}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div style={{ padding: '12px 24px', borderTop: '1px solid rgba(15,23,42,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <button onClick={prevPage} disabled={!hasPrev} style={{
-                padding: '6px 14px', borderRadius: '6px', cursor: hasPrev ? 'pointer' : 'default',
-                fontSize: '12px', background: 'rgba(15,23,42,0.03)',
-                border: '1px solid rgba(15,23,42,0.08)',
-                color: hasPrev ? 'rgba(15,23,42,0.65)' : 'rgba(15,23,42,0.25)',
-                opacity: hasPrev ? 1 : 0.5,
-              }}>← Précédent</button>
-              <span style={{ fontSize: '11px', color: 'rgba(15,23,42,0.40)' }}>
-                Page {page + 1} / {totalPages}
-              </span>
-              <button onClick={nextPage} disabled={!hasNext} style={{
-                padding: '6px 14px', borderRadius: '6px', cursor: hasNext ? 'pointer' : 'default',
-                fontSize: '12px', background: 'rgba(15,23,42,0.03)',
-                border: '1px solid rgba(15,23,42,0.08)',
-                color: hasNext ? 'rgba(15,23,42,0.65)' : 'rgba(15,23,42,0.25)',
-                opacity: hasNext ? 1 : 0.5,
-              }}>Suivant →</button>
-            </div>
-          )}
+        {/* Header */}
+        <div style={{ marginBottom: '28px' }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', fontWeight: 400, color: '#0D1B3E', letterSpacing: '0.04em', marginBottom: '6px' }}>
+            Historique
+          </h1>
+          <p style={{ fontSize: '12.5px', color: 'rgba(201,168,76,0.55)' }}>
+            {conversations.length} conversation{conversations.length !== 1 ? 's' : ''} sauvegardée{conversations.length !== 1 ? 's' : ''}
+          </p>
         </div>
 
-        {/* Right — case detail */}
-        {selected && (
-          <div style={{ flex: 1, overflowY: 'auto', padding: '32px', animation: 'fadeIn 0.25s ease' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
-              <div>
-                <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
-                  <span style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '20px', background: `${DOMAIN_CONFIG[selected.domain].color}10`, color: DOMAIN_CONFIG[selected.domain].color, border: `1px solid ${DOMAIN_CONFIG[selected.domain].color}25` }}>
-                    {DOMAIN_CONFIG[selected.domain].emoji} {DOMAIN_CONFIG[selected.domain].label}
-                  </span>
-                  <span style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '20px', background: CONFIDENCE_CONFIG[selected.confidence].bg, color: CONFIDENCE_CONFIG[selected.confidence].color }}>
-                    Confiance: {CONFIDENCE_CONFIG[selected.confidence].label}
-                  </span>
-                </div>
-                <p style={{ fontSize: '11px', color: 'rgba(15,23,42,0.35)', fontFamily: 'var(--font-mono)' }}>
-                  {selected.session_id} · {new Date(selected.created_at).toLocaleString('fr-FR')}
-                </p>
-              </div>
-              <button onClick={() => setSelected(null)} style={{ background: 'rgba(15,23,42,0.04)', border: '1px solid rgba(15,23,42,0.08)', borderRadius: '8px', padding: '6px 12px', color: 'rgba(15,23,42,0.50)', cursor: 'pointer', fontSize: '12px' }}>✕ Fermer</button>
-            </div>
+        {/* New chat CTA */}
+        <button onClick={() => router.push('/chat')} style={{
+          display: 'flex', alignItems: 'center', gap: '10px',
+          padding: '11px 20px', borderRadius: '20px', cursor: 'pointer',
+          background: 'linear-gradient(90deg, rgba(201,168,76,0.20) 0%, rgba(201,168,76,0.10) 100%)',
+          border: '1px solid rgba(201,168,76,0.40)', marginBottom: '24px',
+          color: '#C9A84C', fontSize: '13.5px', fontWeight: 500,
+          fontFamily: 'var(--font-body)', transition: 'all 0.2s',
+        }}
+        onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'rgba(201,168,76,0.28)'}
+        onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'linear-gradient(90deg, rgba(201,168,76,0.20) 0%, rgba(201,168,76,0.10) 100%)'}
+        >
+          <span style={{ fontSize: '18px', lineHeight: 1 }}>+</span>
+          Nouvelle conversation
+        </button>
 
-            {/* Question */}
-            <div style={{ marginBottom: '20px' }}>
-              <label style={{ fontSize: '11px', color: 'rgba(15,23,42,0.40)', letterSpacing: '0.1em', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>Question</label>
-              <div style={{ background: 'rgba(249,115,22,0.05)', border: '1px solid rgba(249,115,22,0.12)', borderRadius: '12px', padding: '16px', fontSize: '14px', color: 'var(--white)', lineHeight: 1.6, fontFamily: selected.detected_lang === 'ar' ? 'var(--font-arabic)' : 'var(--font-body)', direction: selected.detected_lang === 'ar' ? 'rtl' : 'ltr' }}>
-                {selected.question}
-              </div>
+        {/* List */}
+        <div style={{
+          background: 'rgba(255,255,255,0.82)',
+          border: '1px solid rgba(37,99,235,0.12)',
+          borderRadius: '16px',
+          backdropFilter: 'blur(20px)',
+          boxShadow: '0 2px 12px rgba(37,99,235,0.06)',
+          overflow: 'hidden',
+        }}>
+          {loading && (
+            <div style={{ padding: '40px', textAlign: 'center', color: 'rgba(201,168,76,0.45)', fontSize: '13px' }}>
+              Chargement…
             </div>
-
-            {/* Response */}
-            <div>
-              <label style={{ fontSize: '11px', color: 'rgba(15,23,42,0.40)', letterSpacing: '0.1em', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>Réponse juridique</label>
-              <div style={{ background: 'rgba(255,255,255,0.70)', border: '1px solid rgba(15,23,42,0.08)', borderRadius: '12px', padding: '20px', fontSize: '13px', color: 'rgba(15,23,42,0.70)', lineHeight: 1.8, whiteSpace: 'pre-wrap' }}>
-                {selected.final_response}
-              </div>
+          )}
+          {error && (
+            <div style={{ padding: '20px 24px', color: '#D4900A', fontSize: '13px' }}>
+              ⚠ {error}
             </div>
+          )}
+          {!loading && !error && conversations.length === 0 && (
+            <div style={{ padding: '48px', textAlign: 'center' }}>
+              <div style={{ fontSize: '32px', marginBottom: '12px', opacity: 0.4 }}>⚖</div>
+              <p style={{ color: 'rgba(13,27,62,0.45)', fontSize: '13px' }}>Aucune conversation sauvegardée</p>
+              <p style={{ color: 'rgba(201,168,76,0.40)', fontSize: '12px', marginTop: '4px' }}>Commencez une nouvelle consultation pour la voir ici</p>
+            </div>
+          )}
+          {conversations.map(conv => (
+            <ConvRow
+              key={conv.id}
+              conv={conv}
+              onResume={() => resume(conv.id)}
+              onDelete={() => remove(conv.id)}
+            />
+          ))}
+        </div>
 
-            {selected.escalation_flag && (
-              <div style={{ marginTop: '16px', background: 'rgba(239,68,68,0.05)', border: '1px solid rgba(239,68,68,0.15)', borderRadius: '12px', padding: '14px 18px', fontSize: '13px', color: '#EF4444' }}>
-                🚨 Ce cas a été marqué comme nécessitant une consultation urgente avec un avocat.
-              </div>
-            )}
-          </div>
-        )}
       </div>
     </AppShell>
   );

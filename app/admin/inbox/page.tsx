@@ -1,0 +1,191 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import AppShell from '@/components/layout/AppShell';
+import {
+  listAdminHandoffs,
+  updateHandoffStatus,
+  type AdminHandoffItem,
+  type HandoffStatus,
+} from '@/lib/case-management';
+
+const STATUS_FILTERS: Array<{ value: 'all' | HandoffStatus; label: string }> = [
+  { value: 'all', label: 'Toutes' },
+  { value: 'requested', label: 'Nouvelles' },
+  { value: 'in_review', label: 'En cours' },
+  { value: 'resolved', label: 'Traitées' },
+  { value: 'closed', label: 'Clôturées' },
+];
+
+function formatDate(date: string) {
+  return new Date(date).toLocaleString('fr-FR', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export default function AdminInboxPage() {
+  const router = useRouter();
+  const [items, setItems] = useState<AdminHandoffItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<'all' | HandoffStatus>('all');
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const rows = await listAdminHandoffs(statusFilter === 'all' ? undefined : [statusFilter]);
+      setItems(rows);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load().catch(() => setLoading(false));
+  }, [statusFilter]);
+
+  const changeStatus = async (id: string, status: HandoffStatus) => {
+    setSavingId(id);
+    try {
+      await updateHandoffStatus(id, status);
+      setItems(prev => prev.map(item => (item.id === id ? { ...item, status } : item)));
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  return (
+    <AppShell>
+      <div className="page-shell">
+        <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+          <div>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 400, color: '#0D1B3E', letterSpacing: '0.04em', marginBottom: '4px' }}>
+              Inbox avocat
+            </h1>
+            <p style={{ fontSize: '12.5px', color: 'rgba(201,168,76,0.55)' }}>
+              Demandes de suivi client en attente de traitement
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+            {STATUS_FILTERS.map(filter => (
+              <button
+                key={filter.value}
+                onClick={() => setStatusFilter(filter.value)}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  border: `1px solid ${statusFilter === filter.value ? 'rgba(201,168,76,0.45)' : 'rgba(201,168,76,0.18)'}`,
+                  background: statusFilter === filter.value ? 'rgba(201,168,76,0.18)' : 'rgba(201,168,76,0.04)',
+                  color: statusFilter === filter.value ? '#C9A84C' : 'rgba(13,27,62,0.55)',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {filter.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div style={{
+          background: 'rgba(255,255,255,0.80)',
+          border: '1px solid rgba(37,99,235,0.10)',
+          borderRadius: '16px',
+          backdropFilter: 'blur(20px)',
+          overflow: 'hidden',
+        }}>
+          {loading && (
+            <div style={{ padding: '40px', textAlign: 'center', color: 'rgba(201,168,76,0.45)' }}>
+              Chargement…
+            </div>
+          )}
+
+          {!loading && items.length === 0 && (
+            <div style={{ padding: '40px', textAlign: 'center', color: 'rgba(13,27,62,0.45)' }}>
+              Aucune demande pour ce filtre.
+            </div>
+          )}
+
+          {!loading && items.map((item, index) => (
+            <div
+              key={item.id}
+              style={{
+                padding: '16px 18px',
+                borderBottom: index < items.length - 1 ? '1px solid rgba(201,168,76,0.08)' : 'none',
+                display: 'grid',
+                gridTemplateColumns: '1.6fr 1fr auto',
+                gap: '14px',
+                alignItems: 'center',
+              }}
+            >
+              <div style={{ minWidth: 0 }}>
+                <p style={{ fontSize: '13px', color: '#0D1B3E', fontWeight: 600, marginBottom: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {item.client_name || 'Client'} • {item.conversation_title || 'Conversation'}
+                </p>
+                <p style={{ fontSize: '12px', color: 'rgba(13,27,62,0.50)', marginBottom: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {item.client_email || 'Email non renseigné'} {item.client_phone ? `• ${item.client_phone}` : ''}
+                </p>
+                <p style={{ fontSize: '12px', color: 'rgba(13,27,62,0.70)', marginBottom: '6px' }}>
+                  {item.reason}
+                </p>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '11px', borderRadius: '99px', padding: '2px 8px', background: item.priority === 'urgent' ? 'rgba(220,38,38,0.18)' : 'rgba(201,168,76,0.14)', color: item.priority === 'urgent' ? '#FCA5A5' : '#C9A84C' }}>
+                    {item.priority === 'urgent' ? 'Urgente' : 'Normale'}
+                  </span>
+                  <span style={{ fontSize: '11px', color: 'rgba(13,27,62,0.45)' }}>
+                    {formatDate(item.requested_at)}
+                  </span>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <select
+                  value={item.status}
+                  disabled={savingId === item.id}
+                  onChange={e => changeStatus(item.id, e.target.value as HandoffStatus)}
+                  style={{
+                    padding: '8px 10px',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(201,168,76,0.25)',
+                    background: 'rgba(37,99,235,0.04)',
+                    color: '#0D1B3E',
+                    fontSize: '12px',
+                  }}
+                >
+                  <option value="requested">Demandée</option>
+                  <option value="in_review">En cours</option>
+                  <option value="resolved">Traitée</option>
+                  <option value="closed">Clôturée</option>
+                </select>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <button
+                  onClick={() => router.push(`/admin/users/${item.client_id}`)}
+                  style={{
+                    padding: '8px 10px',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(201,168,76,0.28)',
+                    background: 'rgba(201,168,76,0.12)',
+                    color: '#C9A84C',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  Ouvrir le client
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </AppShell>
+  );
+}

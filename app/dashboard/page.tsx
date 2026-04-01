@@ -44,7 +44,7 @@ function DashboardSkeleton() {
   return (
     <div style={{ padding: '32px', overflowY: 'auto', height: '100vh' }}>
       <div style={{ marginBottom: '32px' }}>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 400, color: 'var(--white)' }}>Tableau de Bord</h1>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 400, color: '#0D1B3E' }}>Tableau de Bord</h1>
         <p style={{ fontSize: '13px', color: 'rgba(15,23,42,0.45)', marginTop: '4px' }}>Chargement des données...</p>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '24px' }}>
@@ -70,10 +70,10 @@ export default function DashboardPage() {
 
   return (
     <AppShell>
-      <div style={{ padding: '32px', overflowY: 'auto', height: '100vh' }}>
+      <div className="page-shell">
         {/* Header */}
         <div style={{ marginBottom: '32px' }}>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 400, color: 'var(--white)' }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 400, color: '#0D1B3E' }}>
             Tableau de Bord
           </h1>
           <p style={{ fontSize: '13px', color: 'rgba(15,23,42,0.45)', marginTop: '4px' }}>
@@ -82,7 +82,7 @@ export default function DashboardPage() {
         </div>
 
         {/* KPI Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '24px' }}>
+        <div className="dash-kpi-grid">
           <StatCard value={stats.total_cases}  label="Cas totaux"       sub="Depuis le début"        color="#2563EB" icon="◈" />
           <StatCard value={stats.cases_today}  label="Aujourd'hui"      sub="Dernières 24h"          color="#F97316" icon="◉" />
           <StatCard value={stats.escalations} label="Escalades"         sub="Consultation urgente"   color="#EF4444" icon="⚠" />
@@ -90,7 +90,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Charts row */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: '16px', marginBottom: '24px' }}>
+        <div className="dash-charts-grid">
 
           {/* Domain breakdown */}
           <div style={{
@@ -98,7 +98,7 @@ export default function DashboardPage() {
             border: '1px solid rgba(15,23,42,0.08)', borderRadius: '16px', padding: '24px',
             boxShadow: '0 2px 12px rgba(15,23,42,0.04)',
           }}>
-            <h3 style={{ fontSize: '14px', fontWeight: 500, color: 'var(--white)', marginBottom: '20px' }}>Répartition par domaine</h3>
+            <h3 style={{ fontSize: '14px', fontWeight: 500, color: '#0D1B3E', marginBottom: '20px' }}>Répartition par domaine</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {stats.domain_breakdown.map(d => {
                 const cfg = DOMAIN_CONFIG[d.domain] ?? { label: d.domain, emoji: '📄', color: '#6B7280' };
@@ -124,7 +124,7 @@ export default function DashboardPage() {
             border: '1px solid rgba(15,23,42,0.08)', borderRadius: '16px', padding: '24px',
             boxShadow: '0 2px 12px rgba(15,23,42,0.04)',
           }}>
-            <h3 style={{ fontSize: '14px', fontWeight: 500, color: 'var(--white)', marginBottom: '20px' }}>Activité — 7 derniers jours</h3>
+            <h3 style={{ fontSize: '14px', fontWeight: 500, color: '#0D1B3E', marginBottom: '20px' }}>Activité — 7 derniers jours</h3>
             <ResponsiveContainer width="100%" height={180}>
               <LineChart data={stats.timeline} margin={{ top: 0, right: 0, bottom: 0, left: -20 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(15,23,42,0.06)" />
@@ -143,8 +143,8 @@ export default function DashboardPage() {
           border: '1px solid rgba(15,23,42,0.08)', borderRadius: '16px', padding: '24px',
           boxShadow: '0 2px 12px rgba(15,23,42,0.04)',
         }}>
-          <h3 style={{ fontSize: '14px', fontWeight: 500, color: 'var(--white)', marginBottom: '16px' }}>État du système</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px' }}>
+          <h3 style={{ fontSize: '14px', fontWeight: 500, color: '#0D1B3E', marginBottom: '16px' }}>État du système</h3>
+          <div className="dash-status-grid">
             {[
               { label: 'Webhook n8n',       status: 'operational', dot: '#10B981' },
               { label: 'Base vectorielle',   status: 'operational', dot: '#10B981' },

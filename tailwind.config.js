@@ -13,13 +13,20 @@ module.exports = {
         mono:    ['var(--font-mono)'],
       },
       colors: {
-        accent: { DEFAULT: '#2563EB', light: '#3B82F6', dark: '#1D4ED8' },
+        'deep-midnight': { DEFAULT: '#0D1B3E', 50: '#1A2E6E', 100: '#152560', 200: '#0f1c4d' },
+        'gilded-aurum':  { DEFAULT: '#C9A84C', light: '#D4B96A', dim: 'rgba(201,168,76,0.12)', border: 'rgba(201,168,76,0.30)' },
+        'ivory-cream':   { DEFAULT: '#FAF7EE', 50: '#F5F0E4', 100: '#EDE4CC' },
+        'slate-grey':    { DEFAULT: '#4A5568', light: '#718096', dark: '#2D3748' },
+        'desert-sand':   { DEFAULT: '#C8B89A', light: '#D4C9B0', dark: '#A89478' },
+        accent: { DEFAULT: '#C9A84C', light: '#D4B96A', dark: '#A8893C' },
         green:  { DEFAULT: '#10B981', light: '#34D399', dark: '#059669' },
         orange: { DEFAULT: '#F97316', light: '#FB923C', dark: '#EA580C' },
         glass:  { DEFAULT: 'rgba(255,255,255,0.60)', border: 'rgba(15,23,42,0.08)', strong: 'rgba(255,255,255,0.85)' },
       },
       backgroundImage: {
         'mesh-light': 'radial-gradient(ellipse at 20% 50%, rgba(37,99,235,0.06) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(16,185,129,0.05) 0%, transparent 50%), radial-gradient(ellipse at 50% 80%, rgba(249,115,22,0.04) 0%, transparent 50%)',
+        'moroccan-header': "repeating-linear-gradient(90deg, rgba(201,168,76,0.5) 0px, rgba(201,168,76,0.5) 1px, transparent 1px, transparent 20px), repeating-linear-gradient(0deg, rgba(201,168,76,0.3) 0px, rgba(201,168,76,0.3) 1px, transparent 1px, transparent 20px)",
+        'gold-fade': 'linear-gradient(90deg, transparent 0%, rgba(201,168,76,0.4) 25%, rgba(201,168,76,0.6) 50%, rgba(201,168,76,0.4) 75%, transparent 100%)',
       },
       animation: {
         'fade-up':    'fadeUp 0.5s ease forwards',

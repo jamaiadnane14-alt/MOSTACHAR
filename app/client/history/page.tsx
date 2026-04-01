@@ -1,0 +1,172 @@
+'use client';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/hooks/useAuth';
+import { useConversations } from '@/hooks/useConversations';
+import { signOut } from '@/lib/auth';
+import type { Conversation } from '@/lib/types';
+
+function timeAgo(date: string) {
+  const diff = (Date.now() - new Date(date).getTime()) / 1000;
+  if (diff < 60)    return 'à l\'instant';
+  if (diff < 3600)  return `${Math.floor(diff / 60)} min`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
+  return new Date(date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
+}
+
+export default function ClientHistoryPage() {
+  const router  = useRouter();
+  const { user, profile } = useAuth();
+  const { conversations, loading, remove } = useConversations();
+
+  const displayName = profile?.full_name || user?.email?.split('@')[0] || '';
+  const initials    = displayName ? displayName.split(' ').map((w: string) => w[0]).join('').toUpperCase().slice(0, 2) : 'U';
+
+  const handleSignOut = async () => { await signOut(); router.push('/client/login'); };
+
+  return (
+    <div style={{ minHeight: '100vh', background: '#F9F7F2', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+      {/* Header */}
+      <header style={{
+        padding: '0 20px', height: 56,
+        background: '#fff', borderBottom: '1px solid #E5E7EB',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        position: 'sticky', top: 0, zIndex: 10,
+        boxShadow: '0 1px 8px rgba(0,0,0,0.06)',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <span style={{ fontFamily: 'var(--font-arabic)', fontSize: '20px', fontWeight: 700, color: '#1a1a2e', direction: 'rtl' }}>المستشار</span>
+          <span style={{ fontSize: '10px', color: '#9CA3AF', letterSpacing: '0.16em', background: '#F3F4F6', padding: '2px 8px', borderRadius: '4px' }}>JURIDIQUE</span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <button
+            onClick={() => router.push('/client/chat')}
+            style={{
+              padding: '6px 14px', borderRadius: '8px', cursor: 'pointer',
+              background: '#C9A84C', border: 'none',
+              color: '#fff', fontSize: '12.5px', fontWeight: 600,
+            }}
+          >
+            + Nouvelle consultation
+          </button>
+          <button
+            onClick={() => router.push('/client/inbox')}
+            style={{
+              padding: '6px 14px', borderRadius: '8px', cursor: 'pointer',
+              background: '#F9F7F2', border: '1px solid #E5E7EB',
+              color: '#6B7280', fontSize: '12.5px', fontWeight: 500,
+            }}
+          >
+            Inbox avocat
+          </button>
+          <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#C9A84C', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 700 }}>{initials}</div>
+          <button onClick={handleSignOut} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9CA3AF', padding: '4px' }} title="Se déconnecter">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      {/* Content */}
+      <div style={{ maxWidth: 720, margin: '0 auto', padding: '32px 16px' }}>
+        <div style={{ marginBottom: '24px' }}>
+          <h1 style={{ fontSize: '22px', fontWeight: 600, color: '#111827', marginBottom: '4px' }}>Mes consultations</h1>
+          <p style={{ fontSize: '13px', color: '#6B7280' }}>
+            {conversations.length} consultation{conversations.length !== 1 ? 's' : ''} sauvegardée{conversations.length !== 1 ? 's' : ''}
+          </p>
+        </div>
+
+        {loading && (
+          <div style={{ textAlign: 'center', color: '#9CA3AF', padding: '48px', fontSize: '14px' }}>Chargement…</div>
+        )}
+
+        {!loading && conversations.length === 0 && (
+          <div style={{ textAlign: 'center', padding: '64px 16px' }}>
+            <div style={{ fontSize: '48px', marginBottom: '16px' }}>⚖️</div>
+            <p style={{ color: '#6B7280', fontSize: '14px', marginBottom: '20px' }}>Vous n'avez pas encore de consultations sauvegardées</p>
+            <button
+              onClick={() => router.push('/client/chat')}
+              style={{
+                padding: '10px 24px', borderRadius: '10px', cursor: 'pointer',
+                background: '#C9A84C', border: 'none', color: '#fff',
+                fontSize: '14px', fontWeight: 600,
+              }}
+            >
+              Commencer une consultation
+            </button>
+          </div>
+        )}
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          {conversations.map((conv: Conversation) => (
+            <div
+              key={conv.id}
+              onClick={() => router.push(`/client/chat?conversation=${conv.id}`)}
+              style={{
+                background: '#fff', borderRadius: '12px', padding: '16px 18px',
+                border: '1px solid #E5E7EB', cursor: 'pointer',
+                display: 'flex', alignItems: 'center', gap: '14px',
+                transition: 'border-color 0.15s, box-shadow 0.15s',
+                boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
+              }}
+              onMouseEnter={e => { const el = e.currentTarget as HTMLElement; el.style.borderColor = '#C9A84C'; el.style.boxShadow = '0 2px 12px rgba(201,168,76,0.12)'; }}
+              onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.borderColor = '#E5E7EB'; el.style.boxShadow = '0 1px 4px rgba(0,0,0,0.04)'; }}
+            >
+              <div style={{
+                width: 40, height: 40, borderRadius: '10px', flexShrink: 0,
+                background: 'rgba(201,168,76,0.10)', border: '1px solid rgba(201,168,76,0.25)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: '18px',
+              }}>⚖️</div>
+
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p style={{ fontSize: '14px', fontWeight: 500, color: '#111827', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginBottom: '3px' }}>
+                  {conv.title}
+                </p>
+                <div style={{ display: 'flex', gap: '10px', fontSize: '12px', color: '#9CA3AF' }}>
+                  <span>{conv.message_count} message{conv.message_count !== 1 ? 's' : ''}</span>
+                  <span>·</span>
+                  <span>{timeAgo(conv.updated_at)}</span>
+                </div>
+                {conv.last_message && (
+                  <p style={{ fontSize: '12px', color: '#9CA3AF', marginTop: '3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {conv.last_message}
+                  </p>
+                )}
+              </div>
+
+              <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }} onClick={e => e.stopPropagation()}>
+                <button
+                  onClick={() => router.push(`/client/chat?conversation=${conv.id}`)}
+                  style={{
+                    padding: '6px 14px', borderRadius: '8px', cursor: 'pointer',
+                    background: 'rgba(201,168,76,0.10)', border: '1px solid rgba(201,168,76,0.30)',
+                    color: '#92701A', fontSize: '12px', fontWeight: 500, transition: 'all 0.15s',
+                  }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(201,168,76,0.22)'; }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(201,168,76,0.10)'; }}
+                >
+                  Reprendre
+                </button>
+                <button
+                  onClick={() => remove(conv.id)}
+                  title="Supprimer"
+                  style={{
+                    width: 30, height: 30, borderRadius: '8px', cursor: 'pointer',
+                    background: 'none', border: '1px solid #E5E7EB',
+                    color: '#D1D5DB', fontSize: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    transition: 'all 0.15s',
+                  }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = '#EF4444'; (e.currentTarget as HTMLElement).style.borderColor = '#FECACA'; }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = '#D1D5DB'; (e.currentTarget as HTMLElement).style.borderColor = '#E5E7EB'; }}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
