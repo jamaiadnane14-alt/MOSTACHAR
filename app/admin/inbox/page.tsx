@@ -30,21 +30,40 @@ export default function AdminInboxPage() {
   const router = useRouter();
   const [items, setItems] = useState<AdminHandoffItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
+  const [lastSync, setLastSync] = useState<Date | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<'all' | HandoffStatus>('all');
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
+    else setSyncing(true);
     try {
       const rows = await listAdminHandoffs(statusFilter === 'all' ? undefined : [statusFilter]);
       setItems(rows);
+      setLastSync(new Date());
     } finally {
       setLoading(false);
+      setSyncing(false);
     }
   };
 
+  /* Mark all current messages as seen whenever this page is open */
   useEffect(() => {
-    load().catch(() => setLoading(false));
+    localStorage.setItem('inbox_last_seen', new Date().toISOString());
+  }, []);
+
+  /* Initial load + filter changes */
+  useEffect(() => {
+    load(false).catch(() => setLoading(false));
+  }, [statusFilter]);
+
+  /* 5 s auto-refresh (silent — no loading spinner) */
+  useEffect(() => {
+    const id = setInterval(() => {
+      load(true).catch(() => setSyncing(false));
+    }, 5000);
+    return () => clearInterval(id);
   }, [statusFilter]);
 
   const changeStatus = async (id: string, status: HandoffStatus) => {
@@ -65,8 +84,22 @@ export default function AdminInboxPage() {
             <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 400, color: '#0D1B3E', letterSpacing: '0.04em', marginBottom: '4px' }}>
               Inbox avocat
             </h1>
-            <p style={{ fontSize: '12.5px', color: 'rgba(201,168,76,0.55)' }}>
+            <p style={{ fontSize: '12.5px', color: 'rgba(201,168,76,0.55)', display: 'flex', alignItems: 'center', gap: 6 }}>
               Demandes de suivi client en attente de traitement
+              {syncing && (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'rgba(201,168,76,0.45)' }}>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
+                    style={{ animation: 'spin 0.8s linear infinite' }}>
+                    <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                  </svg>
+                  Synchronisation…
+                </span>
+              )}
+              {!syncing && lastSync && (
+                <span style={{ fontSize: 11, color: 'rgba(201,168,76,0.35)' }}>
+                  · Mis à jour {lastSync.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                </span>
+              )}
             </p>
           </div>
 
