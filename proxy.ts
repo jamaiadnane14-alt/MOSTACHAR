@@ -75,6 +75,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Explicit assistant route gate (admin only)
+  if (pathname.startsWith('/admin/assistant') && !isAdmin) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/client/chat';
+    return NextResponse.redirect(url);
+  }
+
   // ── Any non-admin user is treated as client (legacy roles included) ──
   if (!isAdmin) {
     const isAllowedClientRoute = CLIENT_ALLOWED_ROUTES.some(
