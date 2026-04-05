@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { signUp } from '@/lib/auth';
+import ScalesOfJustice from '@/components/icons/ScalesOfJustice';
 
 export default function ClientRegisterPage() {
   const router    = useRouter();
@@ -64,6 +65,9 @@ export default function ClientRegisterPage() {
 
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: '36px' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
+            <ScalesOfJustice size={56} />
+          </div>
           <div style={{ fontFamily: 'var(--font-arabic)', fontSize: '28px', fontWeight: 700, color: '#1a1a2e', direction: 'rtl', marginBottom: '4px' }}>
             المستشار
           </div>

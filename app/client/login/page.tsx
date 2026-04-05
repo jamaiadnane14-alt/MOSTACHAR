@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { signIn } from '@/lib/auth';
 import type { User } from '@/lib/auth';
 import { getBrowserClient } from '@/lib/supabase-browser';
+import ScalesOfJustice from '@/components/icons/ScalesOfJustice';
 
 export default function ClientLoginPage() {
   const router  = useRouter();
@@ -48,6 +49,9 @@ export default function ClientLoginPage() {
 
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: '36px' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
+            <ScalesOfJustice size={56} />
+          </div>
           <div style={{ fontFamily: 'var(--font-arabic)', fontSize: '28px', fontWeight: 700, color: '#1a1a2e', direction: 'rtl', marginBottom: '4px' }}>
             المستشار
           </div>

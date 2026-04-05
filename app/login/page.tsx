@@ -5,28 +5,7 @@ import Link from 'next/link';
 import { signIn } from '@/lib/auth';
 import type { User } from '@/lib/auth';
 import { getBrowserClient } from '@/lib/supabase-browser';
-
-function MandalaLogo({ size = 42 }: { size?: number }) {
-  const cx = size / 2;
-  return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none">
-      <circle cx={cx} cy={cx} r={cx - 1} stroke="#C9A84C" strokeWidth="1.2" strokeOpacity="0.55"/>
-      <circle cx={cx} cy={cx} r={cx - 5} stroke="#C9A84C" strokeWidth="0.7" strokeOpacity="0.28"/>
-      {[0,45,90,135,180,225,270,315].map((deg, i) => {
-        const a = (deg * Math.PI) / 180;
-        const r = cx - 6;
-        return <line key={i} x1={cx} y1={cx} x2={cx + r * Math.sin(a)} y2={cx - r * Math.cos(a)} stroke="#C9A84C" strokeWidth="0.9" strokeOpacity="0.50"/>;
-      })}
-      {[22.5,67.5,112.5,157.5,202.5,247.5,292.5,337.5].map((deg, i) => {
-        const a = (deg * Math.PI) / 180;
-        const r = cx - 9;
-        return <circle key={i} cx={cx + r * Math.sin(a)} cy={cx - r * Math.cos(a)} r="1" fill="#C9A84C" fillOpacity="0.45"/>;
-      })}
-      <circle cx={cx} cy={cx} r="5" fill="#C9A84C" fillOpacity="0.85"/>
-      <circle cx={cx} cy={cx} r="2.5" fill="#C9A84C"/>
-    </svg>
-  );
-}
+import ScalesOfJustice from '@/components/icons/ScalesOfJustice';
 
 export default function LoginPage() {
   const router  = useRouter();
@@ -92,7 +71,7 @@ export default function LoginPage() {
       }}>
         {/* Logo */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '32px', gap: '10px' }}>
-          <MandalaLogo size={48} />
+          <ScalesOfJustice size={52} />
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontFamily: 'var(--font-arabic)', fontSize: '20px', fontWeight: 600, color: '#C9A84C', direction: 'rtl' }}>المستشار</div>
             <div style={{ fontSize: '9px', fontWeight: 600, color: 'rgba(201,168,76,0.75)', letterSpacing: '0.22em', marginTop: '2px' }}>Al Moustachaar</div>
