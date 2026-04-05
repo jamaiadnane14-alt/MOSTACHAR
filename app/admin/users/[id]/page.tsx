@@ -35,6 +35,41 @@ interface Profile {
   created_at: string;
 }
 
+type ReminderStatus = 'pending' | 'done' | 'canceled';
+
+interface AssistantAction {
+  type: string;
+  user_id?: string;
+  title?: string;
+  reminder_at?: string;
+  notes?: string | null;
+}
+
+interface AssistantUserLogRow {
+  id: string;
+  query: string;
+  response: string;
+  actions: unknown;
+  created_at: string;
+}
+
+interface AssistantUserLog {
+  id: string;
+  query: string;
+  response: string;
+  actions: AssistantAction[];
+  created_at: string;
+}
+
+interface UserReminder {
+  id: string;
+  title: string;
+  notes: string | null;
+  reminder_at: string;
+  status: ReminderStatus;
+  created_at: string;
+}
+
 const PLAN_OPTIONS = ['free', 'pro', 'enterprise'] as const;
 const CASE_STATUS_OPTIONS: Array<{ value: CaseStatus; label: string }> = [
   { value: 'new', label: 'Nouveau' },
@@ -50,6 +85,15 @@ function timeAgo(date: string) {
   if (diff < 3600)  return `${Math.floor(diff / 60)} min`;
   if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
   return new Date(date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
+}
+
+function formatDateTime(date: string) {
+  return new Date(date).toLocaleString('fr-FR', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
 export default function UserDetailPage() {
@@ -73,6 +117,16 @@ export default function UserDetailPage() {
   const [modalMessages, setModalMessages] = useState<ConversationMessageRow[]>([]);
   const [modalLoading, setModalLoading] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
+  const [assistantQuery, setAssistantQuery] = useState('');
+  const [assistantReply, setAssistantReply] = useState('');
+  const [assistantLoading, setAssistantLoading] = useState(false);
+  const [assistantError, setAssistantError] = useState<string | null>(null);
+  const [assistantInfo, setAssistantInfo] = useState('');
+  const [assistantLogs, setAssistantLogs] = useState<AssistantUserLog[]>([]);
+  const [reminders, setReminders] = useState<UserReminder[]>([]);
+  const [assistantDataLoading, setAssistantDataLoading] = useState(false);
+  const [assistantRefreshTick, setAssistantRefreshTick] = useState(0);
+  const [reminderSavingId, setReminderSavingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -121,6 +175,114 @@ export default function UserDetailPage() {
       })
       .finally(() => setNoteLoading(false));
   }, [selectedConversationId]);
+
+  useEffect(() => {
+    if (!id) return;
+
+    setAssistantDataLoading(true);
+    const db = getBrowserClient();
+
+    Promise.all([
+      db
+        .from('assistant_user_logs')
+        .select('id, query, response, actions, created_at')
+        .eq('user_id', id)
+        .order('created_at', { ascending: false })
+        .limit(25),
+      db
+        .from('user_reminders')
+        .select('id, title, notes, reminder_at, status, created_at')
+        .eq('user_id', id)
+        .order('reminder_at', { ascending: true })
+        .limit(50),
+    ])
+      .then(([logsResult, remindersResult]) => {
+        if (!logsResult.error) {
+          const mappedLogs = ((logsResult.data ?? []) as AssistantUserLogRow[]).map(row => ({
+            id: row.id,
+            query: row.query,
+            response: row.response,
+            actions: Array.isArray(row.actions) ? (row.actions as AssistantAction[]) : [],
+            created_at: row.created_at,
+          }));
+          setAssistantLogs(mappedLogs);
+        }
+
+        if (!remindersResult.error) {
+          setReminders((remindersResult.data ?? []) as UserReminder[]);
+        }
+      })
+      .finally(() => setAssistantDataLoading(false));
+  }, [id, assistantRefreshTick]);
+
+  const askAssistantForUser = async () => {
+    if (!id || assistantLoading) return;
+    const cleaned = assistantQuery.trim();
+    if (!cleaned) return;
+
+    setAssistantLoading(true);
+    setAssistantError(null);
+    setAssistantInfo('');
+
+    try {
+      const res = await fetch('/api/assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query: cleaned,
+          targetUserId: id,
+        }),
+      });
+
+      const data = (await res.json()) as {
+        response?: string;
+        error?: string;
+        meta?: {
+          logSaved?: boolean;
+          remindersCreated?: number;
+          persistenceWarning?: string;
+        };
+      };
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Assistant indisponible.');
+      }
+
+      if (typeof data.response !== 'string') {
+        throw new Error('Réponse assistant invalide.');
+      }
+
+      setAssistantReply(data.response);
+      setAssistantQuery('');
+
+      const remindersCreated = data.meta?.remindersCreated ?? 0;
+      const info = [
+        data.meta?.logSaved ? 'Journal enregistre.' : 'Journal non enregistre.',
+        remindersCreated > 0 ? `${remindersCreated} rappel(s) cree(s).` : 'Aucun rappel cree.',
+      ];
+      if (data.meta?.persistenceWarning) info.push(`Attention: ${data.meta.persistenceWarning}`);
+      setAssistantInfo(info.join(' '));
+
+      setAssistantRefreshTick(prev => prev + 1);
+    } catch (err) {
+      setAssistantError(err instanceof Error ? err.message : 'Erreur inconnue.');
+    } finally {
+      setAssistantLoading(false);
+    }
+  };
+
+  const updateReminderStatus = async (reminderId: string, status: ReminderStatus) => {
+    setReminderSavingId(reminderId);
+    const { error } = await getBrowserClient()
+      .from('user_reminders')
+      .update({ status })
+      .eq('id', reminderId);
+
+    if (!error) {
+      setReminders(prev => prev.map(rem => (rem.id === reminderId ? { ...rem, status } : rem)));
+    }
+    setReminderSavingId(null);
+  };
 
   const saveChanges = async () => {
     if (!id) return;
@@ -377,6 +539,285 @@ export default function UserDetailPage() {
                     {noteSaving ? 'Sauvegarde…' : noteSaved ? '✓ Note sauvegardée' : 'Sauvegarder la note'}
                   </button>
                 </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div
+          style={{
+            marginTop: '20px',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gap: '20px',
+          }}
+        >
+          <div
+            style={{
+              background: 'rgba(255,255,255,0.80)',
+              border: '1px solid rgba(37,99,235,0.10)',
+              borderRadius: '16px',
+              backdropFilter: 'blur(20px)',
+              overflow: 'hidden',
+            }}
+          >
+            <div style={{ padding: '16px 18px', borderBottom: '1px solid rgba(201,168,76,0.10)' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: 600, color: '#0D1B3E' }}>Journal assistant (client)</h3>
+              <p style={{ marginTop: '4px', fontSize: '11px', color: 'rgba(13,27,62,0.45)' }}>
+                Posez une instruction pour ce client: la reponse sera liee a son ID et historisee.
+              </p>
+            </div>
+
+            <div style={{ padding: '14px 18px', borderBottom: '1px solid rgba(201,168,76,0.08)' }}>
+              <textarea
+                rows={3}
+                value={assistantQuery}
+                onChange={e => setAssistantQuery(e.target.value)}
+                placeholder="Ex: programme un rendez-vous de suivi jeudi a 15:00 pour verifier les pieces manquantes"
+                style={{
+                  width: '100%',
+                  boxSizing: 'border-box',
+                  padding: '10px 12px',
+                  borderRadius: '10px',
+                  border: '1px solid rgba(201,168,76,0.2)',
+                  background: 'rgba(37,99,235,0.04)',
+                  color: '#0D1B3E',
+                  fontSize: '12.5px',
+                  resize: 'vertical',
+                }}
+              />
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
+                <button
+                  onClick={askAssistantForUser}
+                  disabled={assistantLoading || !assistantQuery.trim()}
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(201,168,76,0.35)',
+                    background: 'rgba(201,168,76,0.16)',
+                    color: '#C9A84C',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: assistantLoading ? 'not-allowed' : 'pointer',
+                  }}
+                >
+                  {assistantLoading ? 'Analyse…' : 'Demander a l\'assistant'}
+                </button>
+                <button
+                  onClick={() => {
+                    setAssistantQuery('');
+                    setAssistantReply('');
+                    setAssistantError(null);
+                    setAssistantInfo('');
+                  }}
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(13,27,62,0.18)',
+                    background: 'rgba(255,255,255,0.75)',
+                    color: 'rgba(13,27,62,0.80)',
+                    fontSize: '12px',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Effacer
+                </button>
+              </div>
+
+              {assistantError && (
+                <div style={{ marginTop: '10px', fontSize: '12px', color: '#991B1B' }}>{assistantError}</div>
+              )}
+
+              {!assistantError && assistantInfo && (
+                <div style={{ marginTop: '10px', fontSize: '12px', color: 'rgba(13,27,62,0.70)' }}>{assistantInfo}</div>
+              )}
+
+              {assistantReply && (
+                <div
+                  style={{
+                    marginTop: '10px',
+                    borderRadius: '10px',
+                    border: '1px solid rgba(201,168,76,0.20)',
+                    background: 'rgba(255,255,255,0.72)',
+                    padding: '10px 12px',
+                  }}
+                >
+                  <p style={{ fontSize: '11px', color: 'rgba(13,27,62,0.55)', marginBottom: '6px' }}>Derniere reponse</p>
+                  <p style={{ fontSize: '12.5px', color: '#0D1B3E', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{assistantReply}</p>
+                </div>
+              )}
+            </div>
+
+            <div style={{ padding: '14px 18px' }}>
+              <h4 style={{ fontSize: '12px', fontWeight: 600, color: '#0D1B3E', marginBottom: '8px' }}>
+                Historique admin lie a ce client
+              </h4>
+
+              {assistantDataLoading && (
+                <p style={{ fontSize: '12px', color: 'rgba(201,168,76,0.55)' }}>Chargement du journal…</p>
+              )}
+
+              {!assistantDataLoading && assistantLogs.length === 0 && (
+                <p style={{ fontSize: '12px', color: 'rgba(13,27,62,0.45)' }}>
+                  Aucun log assistant lie a ce client.
+                </p>
+              )}
+
+              {!assistantDataLoading && assistantLogs.length > 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '380px', overflowY: 'auto' }}>
+                  {assistantLogs.map(log => (
+                    <div
+                      key={log.id}
+                      style={{
+                        borderRadius: '10px',
+                        border: '1px solid rgba(201,168,76,0.12)',
+                        background: 'rgba(37,99,235,0.02)',
+                        padding: '10px 12px',
+                      }}
+                    >
+                      <p style={{ fontSize: '11px', color: 'rgba(13,27,62,0.45)', marginBottom: '6px' }}>
+                        {formatDateTime(log.created_at)}
+                      </p>
+                      <p style={{ fontSize: '12px', color: '#0D1B3E', marginBottom: '6px' }}>
+                        <strong>Question:</strong> {log.query}
+                      </p>
+                      <p style={{ fontSize: '12px', color: 'rgba(13,27,62,0.85)', whiteSpace: 'pre-wrap', marginBottom: '6px' }}>
+                        <strong>Reponse:</strong> {log.response}
+                      </p>
+                      {log.actions.length > 0 && (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                          {log.actions.map((action, idx) => (
+                            <span
+                              key={`${log.id}-${idx}`}
+                              style={{
+                                fontSize: '10px',
+                                borderRadius: '99px',
+                                padding: '2px 8px',
+                                border: '1px solid rgba(201,168,76,0.30)',
+                                background: 'rgba(201,168,76,0.10)',
+                                color: '#C9A84C',
+                              }}
+                            >
+                              {action.type}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div
+            style={{
+              background: 'rgba(255,255,255,0.80)',
+              border: '1px solid rgba(37,99,235,0.10)',
+              borderRadius: '16px',
+              backdropFilter: 'blur(20px)',
+              overflow: 'hidden',
+            }}
+          >
+            <div style={{ padding: '16px 18px', borderBottom: '1px solid rgba(201,168,76,0.10)' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: 600, color: '#0D1B3E' }}>Rappels rendez-vous</h3>
+              <p style={{ marginTop: '4px', fontSize: '11px', color: 'rgba(13,27,62,0.45)' }}>
+                Rappels crees automatiquement a partir des actions assistant pour ce client.
+              </p>
+            </div>
+
+            <div style={{ padding: '14px 18px' }}>
+              {assistantDataLoading && (
+                <p style={{ fontSize: '12px', color: 'rgba(201,168,76,0.55)' }}>Chargement des rappels…</p>
+              )}
+
+              {!assistantDataLoading && reminders.length === 0 && (
+                <p style={{ fontSize: '12px', color: 'rgba(13,27,62,0.45)' }}>Aucun rappel pour ce client.</p>
+              )}
+
+              {!assistantDataLoading && reminders.length > 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '460px', overflowY: 'auto' }}>
+                  {reminders.map(reminder => {
+                    const statusColor =
+                      reminder.status === 'done'
+                        ? '#16A34A'
+                        : reminder.status === 'canceled'
+                          ? '#DC2626'
+                          : '#C9A84C';
+
+                    return (
+                      <div
+                        key={reminder.id}
+                        style={{
+                          borderRadius: '10px',
+                          border: '1px solid rgba(201,168,76,0.12)',
+                          background: 'rgba(37,99,235,0.02)',
+                          padding: '10px 12px',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                          <p style={{ fontSize: '12.5px', color: '#0D1B3E', fontWeight: 600 }}>{reminder.title}</p>
+                          <span
+                            style={{
+                              fontSize: '10px',
+                              borderRadius: '99px',
+                              padding: '2px 8px',
+                              border: `1px solid ${statusColor}66`,
+                              background: `${statusColor}22`,
+                              color: statusColor,
+                            }}
+                          >
+                            {reminder.status}
+                          </span>
+                        </div>
+
+                        <p style={{ marginTop: '4px', fontSize: '11px', color: 'rgba(13,27,62,0.50)' }}>
+                          Rappel: {formatDateTime(reminder.reminder_at)}
+                        </p>
+
+                        {reminder.notes && (
+                          <p style={{ marginTop: '6px', fontSize: '12px', color: 'rgba(13,27,62,0.80)' }}>{reminder.notes}</p>
+                        )}
+
+                        {reminder.status === 'pending' && (
+                          <div style={{ marginTop: '8px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                            <button
+                              onClick={() => updateReminderStatus(reminder.id, 'done')}
+                              disabled={reminderSavingId === reminder.id}
+                              style={{
+                                padding: '6px 10px',
+                                borderRadius: '8px',
+                                border: '1px solid rgba(22,163,74,0.35)',
+                                background: 'rgba(22,163,74,0.12)',
+                                color: '#16A34A',
+                                fontSize: '11px',
+                                cursor: reminderSavingId === reminder.id ? 'not-allowed' : 'pointer',
+                              }}
+                            >
+                              Marquer fait
+                            </button>
+                            <button
+                              onClick={() => updateReminderStatus(reminder.id, 'canceled')}
+                              disabled={reminderSavingId === reminder.id}
+                              style={{
+                                padding: '6px 10px',
+                                borderRadius: '8px',
+                                border: '1px solid rgba(220,38,38,0.35)',
+                                background: 'rgba(220,38,38,0.12)',
+                                color: '#DC2626',
+                                fontSize: '11px',
+                                cursor: reminderSavingId === reminder.id ? 'not-allowed' : 'pointer',
+                              }}
+                            >
+                              Annuler
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               )}
             </div>
           </div>

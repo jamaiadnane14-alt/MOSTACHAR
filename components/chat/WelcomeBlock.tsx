@@ -1,5 +1,4 @@
 'use client';
-import ScalesOfJustice from '@/components/icons/ScalesOfJustice';
 
 const CHIPS = [
   { emoji: '⚖️', label: 'Code du Travail' },
@@ -20,9 +19,13 @@ export default function WelcomeBlock({ onChipClick }: WelcomeBlockProps) {
       padding: '40px 20px 30px', animation: 'fadeUp 0.5s ease forwards',
       textAlign: 'center',
     }}>
-      {/* Floating gold scales */}
+      {/* Logo */}
       <div className="scales-float" style={{ marginBottom: 28 }}>
-        <ScalesOfJustice size={80} />
+        <img
+          src="/images/app-logo.svg"
+          alt="Al Moustachaar"
+          style={{ height: 160, width: 'auto', display: 'block' }}
+        />
       </div>
 
       {/* Main heading */}

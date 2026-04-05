@@ -68,6 +68,12 @@ unless you force Groq with `ASSISTANT_LLM_PROVIDER=groq`.
 The admin assistant uses Supabase context (users, conversations, messages, handoffs, case notes)
 to provide operational analysis, risk signals, and recommended follow-up actions.
 
+To enable per-user assistant logs and appointment reminders in Admin Users pages,
+apply the latest `supabase-migration.sql` so these tables exist:
+
+- `assistant_user_logs`
+- `user_reminders`
+
 ## Deploy
 
 ```bash

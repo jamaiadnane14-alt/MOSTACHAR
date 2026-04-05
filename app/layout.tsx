@@ -5,8 +5,11 @@ export const metadata: Metadata = {
   title: 'Mizan Admin — Assistant Juridique Marocain',
   description: 'Panneau d\'administration — système de raisonnement juridique basé sur le droit marocain',
   icons: {
-    icon: '/images/favicon.png',
-    shortcut: '/images/favicon.png',
+    icon: [
+      { url: '/images/favicon.svg', type: 'image/svg+xml' },
+      { url: '/images/favicon.png', type: 'image/png', sizes: '512x512' },
+    ],
+    shortcut: '/images/favicon.svg',
     apple: '/images/favicon.png',
   },
 };

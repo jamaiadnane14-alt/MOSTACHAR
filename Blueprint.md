@@ -1,298 +1,412 @@
-# LEXIA MAROC — Application Blueprint
-**AI-powered legal consulting platform for the Moroccan market**
-*Blueprint v2.0 — updated after full implementation*
+# LEXIA MAROC - Application Blueprint
+
+AI-powered legal consulting platform for the Moroccan market.
+
+Blueprint v2.1 - synced with current implementation (April 2026).
 
 ---
 
-## 1. System Architecture
+## 1) System Architecture
 
-### Three Connected Systems
+### Connected Systems
 
-```
-Next.js 14 (App Router)     →  Two portals: Admin + Client
-Supabase (PostgreSQL)       →  Auth, profiles, conversations, messages
-n8n Workflow Engine         →  AI reasoning pipeline (RAG + legal analysis)
-```
-
-### Two Portals, One Codebase
-
-```
-Admin Portal  (/*)               →  You (the lawyer/operator)
-Client Portal (/client/*)        →  Your clients (self-registered users)
+```text
+Next.js 16 (App Router)         -> Admin + Client portals, API routes
+Supabase (PostgreSQL)           -> Auth, profiles, conversations, case data, assistant logs
+n8n Workflow Engine             -> Legal chat orchestration (/api/query)
+LLM Providers (OpenRouter/Groq) -> Internal admin assistant (/api/assistant)
 ```
 
-### Data Flow
+### Portals
 
+```text
+Admin surface
+- /chat, /dashboard, /history, /laws
+- /admin/users, /admin/users/[id], /admin/inbox, /admin/analytics, /admin/upload, /admin/assistant
+
+Client surface
+- /client/chat, /client/history, /client/inbox
+- /client/login, /client/register
 ```
-Client types question
-  → POST /api/query           (Next.js API route)
-  → n8n Webhook               (legal-query endpoint)
-  → RAG search                (Supabase legal_chunks via pgvector)
-  → AI reasoning              (OpenRouter / Claude)
-  → Response returned to UI
-  → Message persisted         (conversation_messages table)
-  → Conversation updated      (trigger updates message_count + last_message)
+
+### Runtime Flows
+
+#### A) Client legal chat flow
+
+```text
+Client question
+  -> POST /api/query
+  -> n8n webhook (NEXT_PUBLIC_N8N_WEBHOOK_URL)
+  -> Legal reasoning / RAG in workflow
+  -> Response to frontend
+  -> Messages saved in conversation_messages
+  -> Conversation counters updated by DB trigger
+```
+
+#### B) Internal assistant flow (admin only)
+
+```text
+Admin query (optional targetUserId)
+  -> POST /api/assistant
+  -> Route validates admin session + role
+  -> Fetches context from Supabase
+     (profiles, conversations, messages, handoffs, case notes)
+  -> Calls selected provider (OpenRouter or Groq)
+  -> Parses assistant JSON payload (answer + actions)
+  -> Saves assistant_user_logs (optionally linked to user_id)
+  -> Saves user_reminders for appointment actions
+  -> Returns response + persistence metadata
 ```
 
 ---
 
-## 2. User Roles & Routing
+## 2) Roles and Routing
 
-| Role    | Login URL         | Landing page      | Access                        |
-|---------|-------------------|-------------------|-------------------------------|
-| `admin` | `/login`          | `/dashboard`      | All admin routes              |
-| `client`| `/client/login`   | `/client/chat`    | `/client/*` only              |
+### Role access
 
-**Middleware enforcement** (`middleware.ts`):
-- Unauthenticated → redirected to appropriate login page
-- Client trying to access `/dashboard` etc. → redirected to `/client/chat`
-- Admin routes (`/admin/*`) → blocked for non-admins
+- Admin
+  - Login URL: /login
+  - Default post-login redirect: /admin/users
+  - Access: admin routes and preview of /client/*
+- Client
+  - Login URL: /client/login
+  - Default post-login redirect: /client/chat
+  - Access: /client/chat, /client/history, /client/inbox
 
-**First-run setup**: `/setup` — creates the first admin account. Self-locks once one admin exists.
+Route enforcement is implemented in proxy.ts.
+
+Key behavior:
+
+- Unauthenticated users are redirected to portal-specific login pages.
+- Logged users are redirected away from auth/setup pages.
+- Non-admin users are constrained to allowed client routes.
+- Explicit guard exists for /admin/assistant.
+
+Important:
+
+- API routes are excluded from proxy checks.
+- /api/assistant enforces admin authorization internally before executing logic.
+
+First-run setup:
+
+- /setup creates the first admin and then self-locks when an admin exists.
 
 ---
 
-## 3. Environment Variables
+## 3) Environment Variables
 
-Create `.env.local` in the project root. Never commit to git.
+Create .env.local at project root (never commit secrets).
+
+### Core
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-NEXT_PUBLIC_N8N_WEBHOOK_URL=https://your-n8n.app.n8n.cloud/webhook/legal-query
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
+SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
+NEXT_PUBLIC_N8N_WEBHOOK_URL=https://<n8n-host>/webhook/legal-query
 ```
 
-Where to find these:
-- **Supabase URL + Keys** → supabase.com → Your project → Settings → API
-- **n8n Webhook URL** → Open workflow → Click Webhook node → Copy Production URL
+### Internal assistant provider configuration
+
+```env
+# Provider selection
+ASSISTANT_LLM_PROVIDER=openrouter   # openrouter | groq
+ASSISTANT_TEMPERATURE=0.2
+ASSISTANT_MODEL=                    # optional generic override
+
+# OpenRouter
+OPENROUTER_API_KEY=<openrouter-key>
+OPENROUTER_MODEL=qwen/qwen3.6-plus:free
+OPENROUTER_BASE_URL=https://openrouter.ai/api/v1/chat/completions
+OPENROUTER_APP_NAME=Lawyer-Agent
+OPENROUTER_SITE_URL=http://localhost:3000
+
+# Groq fallback/alternative
+GROQ_API_KEY=<groq-key>
+GROQ_MODEL=mixtral-8x7b-32768
+GROQ_BASE_URL=https://api.groq.com/openai/v1/chat/completions
+```
+
+Provider selection logic in app/api/assistant/route.ts:
+
+- If ASSISTANT_LLM_PROVIDER=openrouter, OpenRouter is used.
+- If provider not forced and OPENROUTER_API_KEY exists, OpenRouter is preferred.
+- Otherwise Groq is used.
 
 ---
 
-## 4. Database Schema (Supabase PostgreSQL)
+## 4) Database Schema (Supabase)
 
-Run `supabase-migration.sql` in the Supabase SQL Editor on a fresh database.
+Run supabase-migration.sql in Supabase SQL Editor.
 
-### Tables
+Migration is idempotent and safe to re-run.
 
-#### `profiles`
-Extends `auth.users`. Auto-created by trigger on signup.
+### Core tables
 
-| Column      | Type    | Notes                              |
-|-------------|---------|------------------------------------|
-| id          | uuid PK | references auth.users(id)          |
-| full_name   | text    |                                    |
-| firm_name   | text    | nullable — phone for clients       |
-| role        | text    | `'admin'` or `'client'`            |
-| plan        | text    | `'free'`, `'pro'`, `'enterprise'`  |
-| created_at  | timestamptz |                                |
-| updated_at  | timestamptz |                                |
+#### profiles
 
-#### `conversations`
-One row per chat session.
+- id (uuid, PK, references auth.users)
+- email, full_name
+- business_context, phone, city, id_number, profession
+- preferred_language, primary_legal_need
+- role (admin/client)
+- plan (free/pro/enterprise)
+- created_at, updated_at
 
-| Column        | Type    | Notes                            |
-|---------------|---------|----------------------------------|
-| id            | uuid PK |                                  |
-| user_id       | uuid FK | references auth.users(id)        |
-| title         | text    | set from first user message      |
-| language      | text    | `'fr'` or `'ar'`                 |
-| message_count | int     | auto-incremented by trigger      |
-| last_message  | text    | preview of last user message     |
-| created_at    | timestamptz |                              |
-| updated_at    | timestamptz | updated by trigger           |
+#### conversations
 
-#### `conversation_messages`
-One row per message.
+- id (uuid, PK)
+- user_id (uuid FK auth.users)
+- title, language, message_count, last_message
+- created_at, updated_at
 
-| Column          | Type     | Notes                               |
-|-----------------|----------|-------------------------------------|
-| id              | uuid PK  |                                     |
-| conversation_id | uuid FK  | references conversations(id)        |
-| role            | text     | `'user'` or `'assistant'`           |
-| content         | text     |                                     |
-| metadata        | jsonb    | domain, confidence, escalation etc. |
-| cited_articles  | jsonb    | array of cited law articles         |
-| feedback        | smallint | `1` = thumbs up, `-1` = thumbs down |
-| created_at      | timestamptz |                                  |
+#### conversation_messages
+
+- id (uuid, PK)
+- conversation_id (uuid FK)
+- role (user/assistant)
+- content, metadata (jsonb), cited_articles (jsonb), feedback
+- created_at
+
+### Case management tables
+
+#### conversation_case_notes
+
+- conversation_id (PK/FK)
+- case_status (new/follow_up/in_review/waiting_client/resolved)
+- private_note, updated_by, updated_at
+
+#### conversation_handoffs
+
+- id, conversation_id (unique FK), client_id
+- reason, priority, status
+- requested_at, updated_at
+
+### Assistant persistence tables
+
+#### assistant_user_logs
+
+- id
+- user_id (nullable FK) for scoped client logs
+- admin_id (FK) for admin author
+- query, response
+- actions (jsonb)
+- created_at
+
+#### user_reminders
+
+- id
+- user_id (FK)
+- source_log_id (FK -> assistant_user_logs)
+- title, notes
+- reminder_at
+- status (pending/done/canceled)
+- created_by
+- created_at, updated_at
 
 ### Views
 
-#### `admin_user_stats`
-Aggregated per-client stats. Used by `/admin/users`.
+#### admin_user_stats
 
-```sql
-SELECT id, full_name, firm_name, role, plan, created_at,
-       conversation_count, total_messages, last_active
-FROM profiles WHERE role = 'client'
-LEFT JOIN conversations ...
-```
+Aggregated client analytics used by admin users listing.
 
-### Functions & Triggers
+#### admin_handoff_inbox
 
-| Name                          | Type     | Purpose                                      |
-|-------------------------------|----------|----------------------------------------------|
-| `auth_is_admin()`             | Function | Security definer — checks admin role without triggering RLS recursion |
-| `handle_new_user()`           | Trigger  | Auto-creates profile row on auth.users insert |
-| `update_conversation_on_message()` | Trigger | Updates message_count, last_message, updated_at |
+Join view for admin handling of client handoff requests.
 
-### RLS Policies Summary
+### Functions and triggers
 
-| Table                  | Policy            | Rule                                 |
-|------------------------|-------------------|--------------------------------------|
-| profiles               | insert            | always allowed (trigger-controlled)  |
-| profiles               | select/update/delete | own row only                      |
-| profiles               | admin read        | `auth_is_admin()`                    |
-| conversations          | all               | own rows (`user_id = auth.uid()`)    |
-| conversations          | admin select      | `auth_is_admin()`                    |
-| conversation_messages  | all               | via parent conversation ownership    |
-| conversation_messages  | admin select      | `auth_is_admin()`                    |
+- auth_is_admin() - security definer helper for RLS checks
+- handle_new_user() - auto profile creation on auth.users insert
+- update_conversation_on_message() - updates conversation stats
+- set_row_updated_at() - generic updated_at trigger helper
+
+### RLS summary
+
+- profiles: own row access + admin read
+- conversations/messages: own rows + admin select/update where configured
+- conversation_case_notes and conversation_handoffs: admin-managed policies
+- assistant_user_logs and user_reminders: admin select/insert/update policies
 
 ---
 
-## 5. File Tree
+## 5) API Surface
 
-```
-Lawyer-Agent/
-├── .env.local                          ← required, never commit
-├── middleware.ts                        ← route protection + role-based redirect
-├── supabase-migration.sql               ← run once on fresh DB
-│
-├── app/
-│   ├── layout.tsx                       ← root layout
-│   ├── page.tsx                         ← redirects to /chat
-│   │
-│   ├── setup/page.tsx                   ← first-run admin account creation
-│   ├── login/page.tsx                   ← admin login
-│   │
-│   ├── chat/page.tsx                    ← admin internal chat
-│   ├── dashboard/page.tsx               ← admin stats dashboard
-│   ├── history/page.tsx                 ← admin conversation history
-│   ├── laws/page.tsx                    ← legal library browser
-│   ├── favorites/page.tsx               ← (pending)
-│   │
-│   ├── admin/
-│   │   ├── upload/page.tsx              ← law PDF upload
-│   │   ├── users/page.tsx               ← client list with stats
-│   │   └── users/[id]/page.tsx          ← client detail + conversation viewer
-│   │   └── analytics/page.tsx           ← platform analytics
-│   │
-│   └── client/                          ← client portal (light theme, no sidebar)
-│       ├── layout.tsx
-│       ├── login/page.tsx
-│       ├── register/page.tsx
-│       ├── chat/page.tsx
-│       └── history/page.tsx
-│
-├── components/
-│   └── layout/
-│       ├── AppShell.tsx                 ← admin layout wrapper (sidebar + burger)
-│       └── Sidebar.tsx                  ← collapsible sidebar with real user info
-│
-├── hooks/
-│   ├── useAuth.ts                       ← auth state + profile, subscribes to changes
-│   ├── useChat.ts                       ← chat logic + Supabase persistence
-│   ├── useConversations.ts              ← conversation list for history pages
-│   ├── useDashboard.ts                  ← dashboard stats
-│   ├── useHistory.ts                    ← paginated case history
-│   └── useLaws.ts                       ← legal library data
-│
-├── lib/
-│   ├── auth.ts                          ← signIn, signUp, signOut, getProfile
-│   ├── conversations.ts                 ← CRUD: create, persist, load, list, delete
-│   ├── api.ts                           ← n8n query, domain/confidence config, mock data
-│   ├── types.ts                         ← TypeScript interfaces
-│   ├── supabase.ts                      ← legacy anon client singleton
-│   ├── supabase-browser.ts              ← cookie-based SSR-safe client (@supabase/ssr)
-│   └── supabase-server.ts               ← server-side service role client
-│
-└── styles/
-    └── globals.css                      ← design system, patterns, animations
-```
+### /api/query
 
----
+- Used by client/admin chat routed through n8n.
+- Returns n8n response payload.
 
-## 6. Design System
+### /api/assistant
 
-**Theme**: Dark navy (`#03071A`) with Moroccan gold (`#C9A84C`) accents.
+- Admin-only internal assistant.
 
-**Admin portal** — dark, futuristic:
-- Background layers: Moroccan zellij pattern + orthogonal grid + aurora glows
-- Sidebar: collapsible (240px expanded / 64px icon-only), gold borders
-- Responsive: desktop sidebar, tablet/mobile burger menu with slide-in drawer
+Request shape:
 
-**Client portal** — clean, light:
-- Background: `#F9F7F2` (warm white)
-- Cards: white with subtle shadow
-- Accent: gold `#C9A84C` for CTAs and highlights
-- No sidebar — simple top header
-
-**Key CSS classes**: `.pattern-bg`, `.futuristic-grid`, `.aurora-glow`, `.burger-btn`, `.page-shell`, `.markdown-ai`, `.dash-kpi-grid`
-
----
-
-## 7. n8n Integration
-
-| Parameter     | Value                                             |
-|---------------|---------------------------------------------------|
-| Webhook file  | `07_n8n_workflow_v3_http_only.json`               |
-| HTTP Method   | POST                                              |
-| Endpoint      | `/api/query` → proxied to `NEXT_PUBLIC_N8N_WEBHOOK_URL` |
-| Request body  | `{ question, session_id, language, channel }`     |
-
-**Response shape:**
 ```json
 {
-  "success": true,
-  "session_id": "uuid",
-  "response": "Formatted legal response text...",
-  "metadata": {
-    "domain":     "labor | family | criminal | commercial | real_estate | administrative | other",
-    "confidence": "high | medium | low | uncertain",
-    "escalation": false,
-    "rag_used":   true,
-    "language":   "fr | ar | mixed"
-  },
-  "cited_articles": ["Article 37", "Article 52"]
+  "query": "...",
+  "targetUserId": "optional-uuid"
 }
 ```
 
-**CORS fix** (if n8n rejects requests):
-In the n8n Webhook node → Settings → Response Headers:
+Behavior:
+
+- Uses strict assistant output contract (answer + target_user_id + actions).
+- Creates appointment reminders when action type is appointment_reminder.
+- Returns response plus metadata (provider/model/log/reminder info).
+
+### /api/upload
+
+- PDF ingestion and chunk embedding pipeline for legal corpus.
+
+### /api/embed
+
+- Embedding endpoint support.
+
+### /api/fetch-law
+
+- Law retrieval endpoint.
+
+### /api/storage/pdfs
+
+- Lists stored PDFs from storage bucket.
+
+---
+
+## 6) Admin and Client Features
+
+### Admin
+
+- User management: /admin/users
+- User deep view: /admin/users/[id]
+  - profile summary
+  - conversations and case notes
+  - handoff statuses
+  - per-user assistant journal
+  - appointment reminder manager (mark done/canceled)
+- Handoff inbox: /admin/inbox
+- Analytics: /admin/analytics
+- Law uploads: /admin/upload
+- Internal assistant: /admin/assistant
+  - free query mode
+  - optional target user scope via user UUID
+  - Unified operations cockpit: admins can query users, conversations, and case signals in natural language.
+  - Each response can be linked to a specific client, persisted in the assistant journal, and tracked with metadata.
+  - Appointment actions are converted into reminders that can be managed from the assistant workflow.
+
+### Client
+
+- Chat: /client/chat
+- History: /client/history
+- Inbox for handoff request statuses: /client/inbox
+- Auth: /client/login, /client/register
+
+---
+
+## 7) Project File Map
+
+```text
+Lawyer-Agent/
+├── .env.local
+├── Blueprint.md
+├── README.md
+├── proxy.ts
+├── supabase-migration.sql
+├── updates.md
+│
+├── app/
+│   ├── layout.tsx
+│   ├── page.tsx
+│   ├── login/page.tsx
+│   ├── register/page.tsx
+│   ├── setup/page.tsx
+│   ├── chat/page.tsx
+│   ├── dashboard/page.tsx
+│   ├── history/page.tsx
+│   ├── laws/page.tsx
+│   ├── admin/
+│   │   ├── assistant/page.tsx
+│   │   ├── inbox/page.tsx
+│   │   ├── analytics/page.tsx
+│   │   ├── upload/page.tsx
+│   │   └── users/
+│   │       ├── page.tsx
+│   │       └── [id]/page.tsx
+│   ├── client/
+│   │   ├── layout.tsx
+│   │   ├── login/page.tsx
+│   │   ├── register/page.tsx
+│   │   ├── chat/page.tsx
+│   │   ├── history/page.tsx
+│   │   └── inbox/page.tsx
+│   └── api/
+│       ├── assistant/route.ts
+│       ├── query/route.ts
+│       ├── upload/route.ts
+│       ├── embed/route.ts
+│       ├── fetch-law/route.ts
+│       └── storage/pdfs/route.ts
+│
+├── components/
+│   ├── chat/
+│   ├── icons/
+│   └── layout/
+│
+├── hooks/
+│   ├── useAuth.ts
+│   ├── useChat.ts
+│   ├── useConversations.ts
+│   ├── useDashboard.ts
+│   ├── useHistory.ts
+│   ├── useLaws.ts
+│   └── useStoragePDFs.ts
+│
+├── lib/
+│   ├── api.ts
+│   ├── auth.ts
+│   ├── case-management.ts
+│   ├── conversations.ts
+│   ├── supabase.ts
+│   ├── supabase-browser.ts
+│   ├── supabase-server.ts
+│   └── types.ts
+│
+└── styles/
+    └── globals.css
 ```
-Access-Control-Allow-Origin: *
-Access-Control-Allow-Methods: POST, OPTIONS
-Access-Control-Allow-Headers: Content-Type
-```
 
 ---
 
-## 8. Key Implementation Decisions
+## 8) Key Implementation Decisions
 
-| Decision | Rationale |
-|----------|-----------|
-| `@supabase/ssr` for auth | Cookie-based sessions work correctly with Next.js App Router SSR |
-| `auth_is_admin()` security definer function | Prevents infinite RLS recursion when admin policies query the profiles table |
-| URL-based conversation loading (`?conversation=id`) | Avoids Next.js Suspense boundary requirement for `useSearchParams()` |
-| `mounted` state pattern in AppShell | Prevents React hydration mismatch between SSR (no window) and client |
-| CSS custom property `--sw` for burger position | Inline styles can't be overridden by media queries — the CSS var lets the burger track sidebar width via `calc()` |
-| Client portal at `/client/*` separate subtree | Clear separation of concerns, independent layout, middleware can route by path prefix |
+- proxy.ts route guard keeps role-based page access centralized.
+- /api/assistant self-protects because API routes bypass proxy.
+- OpenRouter/Groq provider abstraction enables model switching via env vars.
+- Structured assistant output makes user-linking and action extraction reliable.
+- Server-side service-role writes logs/reminders regardless of client RLS constraints.
+- auth_is_admin() security definer avoids RLS recursion issues.
 
 ---
 
-## 9. Pending / Next Steps
+## 9) Deployment Checklist (Vercel + Supabase)
 
-- [ ] `app/favorites/page.tsx` — save and manage favorite AI responses
-- [ ] Feedback persistence — store 👍/👎 ratings in `conversation_messages.feedback`
-- [ ] PDF export — download a conversation as a formatted PDF
-- [ ] Audit log — track logins, queries, deletes for compliance
-- [ ] Admin notes — private notes on client profiles
-- [ ] Real data in dashboard — connect `useDashboard` hook to live Supabase queries
-- [ ] Laws page real data — connect `useLaws` hook to `legal_chunks` table
-- [ ] Query limits — enforce monthly quota per plan (free/pro/enterprise)
-- [ ] Custom SMTP — set up Resend/SendGrid for production email confirmation
+1. Add required env vars in Vercel Project Settings.
+2. Run supabase-migration.sql on the target Supabase environment.
+3. Redeploy after env updates.
+4. Validate assistant flow:
+   - /admin/assistant general query
+   - /admin/assistant query with target user ID
+   - /admin/users/[id] shows journal + reminders
 
 ---
 
-*LEXIA MAROC · Blueprint v2.0*
-  
+## 10) Pending / Next Steps
+
+- [ ] Complete /search route or remove sidebar link if not used
+- [ ] Implement favorites page (if still in scope)
+- [ ] Expand feedback analytics from conversation_messages.feedback
+- [ ] Add reminder delivery notifications (email/WhatsApp/SMS)
+- [ ] Add broader audit/compliance event log beyond assistant logs
+- [ ] Add plan-based quota enforcement and billing logic
+- [ ] Harden production SMTP and communication flows

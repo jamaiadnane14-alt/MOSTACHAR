@@ -15,6 +15,20 @@ type LlmConfig = {
   headers: Record<string, string>;
 };
 
+type AppointmentReminderAction = {
+  type: 'appointment_reminder';
+  user_id: string;
+  title: string;
+  reminder_at: string;
+  notes: string | null;
+};
+
+type ParsedAssistantPayload = {
+  answer: string;
+  target_user_id: string | null;
+  actions: unknown;
+};
+
 const SYSTEM_PROMPT = [
   'You are an internal assistant for a Moroccan legal platform.',
   'You support the admin team only.',
@@ -27,12 +41,106 @@ const SYSTEM_PROMPT = [
   'Rules:',
   '- Use only the provided JSON context.',
   '- If information is missing, say exactly what data is missing.',
-  '- Respond in French with concise sections: Resume, Risques, Actions recommandees.',
+  '- Respond in French inside answer with concise sections: Resume, Risques, Actions recommandees.',
+  '- Return STRICT JSON only (no markdown, no code fence) with keys: answer, target_user_id, actions.',
+  '- answer must be a string for human reading.',
+  '- target_user_id must be a UUID string when the request is about one user, otherwise null.',
+  '- actions must be an array. Use type appointment_reminder when an appointment/reminder is requested.',
+  '- appointment_reminder format: {"type":"appointment_reminder","user_id":"<uuid>","title":"<short title>","reminder_at":"<ISO-8601 datetime>","notes":"<optional text>"}.',
+  '- If date/time is missing or uncertain, do not create action and explain in answer.',
 ].join('\n');
 
 function trimText(input: string, maxLength = 420) {
   if (input.length <= maxLength) return input;
   return `${input.slice(0, maxLength)}...`;
+}
+
+function isUuid(value: string | null | undefined) {
+  if (!value) return false;
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+function extractJsonObject(raw: string) {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('{') && trimmed.endsWith('}')) return trimmed;
+
+  const fenced =
+    trimmed.match(/```json\s*([\s\S]*?)```/i)?.[1] ||
+    trimmed.match(/```\s*([\s\S]*?)```/i)?.[1];
+
+  if (fenced) return fenced.trim();
+
+  const start = trimmed.indexOf('{');
+  const end = trimmed.lastIndexOf('}');
+  if (start >= 0 && end > start) return trimmed.slice(start, end + 1);
+
+  return null;
+}
+
+function parseAssistantPayload(raw: string): ParsedAssistantPayload | null {
+  const candidate = extractJsonObject(raw);
+  if (!candidate) return null;
+
+  try {
+    const parsed = JSON.parse(candidate) as {
+      answer?: unknown;
+      target_user_id?: unknown;
+      actions?: unknown;
+    };
+
+    if (typeof parsed.answer !== 'string') return null;
+
+    const targetUserId =
+      typeof parsed.target_user_id === 'string' && isUuid(parsed.target_user_id)
+        ? parsed.target_user_id
+        : null;
+
+    return {
+      answer: parsed.answer,
+      target_user_id: targetUserId,
+      actions: parsed.actions,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function normalizeAppointmentActions(
+  actions: unknown,
+  fallbackUserId: string | null
+): AppointmentReminderAction[] {
+  if (!Array.isArray(actions)) return [];
+
+  const normalized: AppointmentReminderAction[] = [];
+
+  for (const action of actions) {
+    if (!action || typeof action !== 'object') continue;
+    const row = action as Record<string, unknown>;
+
+    if (row.type !== 'appointment_reminder') continue;
+
+    const explicitUserId = typeof row.user_id === 'string' && isUuid(row.user_id) ? row.user_id : null;
+    const userId = explicitUserId || fallbackUserId;
+    if (!userId) continue;
+
+    const title = typeof row.title === 'string' ? row.title.trim() : '';
+    const reminderRaw = typeof row.reminder_at === 'string' ? row.reminder_at.trim() : '';
+    const reminderDate = new Date(reminderRaw);
+
+    if (!title || Number.isNaN(reminderDate.getTime())) continue;
+
+    const notes = typeof row.notes === 'string' && row.notes.trim() ? trimText(row.notes.trim(), 320) : null;
+
+    normalized.push({
+      type: 'appointment_reminder',
+      user_id: userId,
+      title: trimText(title, 140),
+      reminder_at: reminderDate.toISOString(),
+      notes,
+    });
+  }
+
+  return normalized;
 }
 
 function getTemperature() {
@@ -107,7 +215,9 @@ function buildAuthClient(req: NextRequest) {
   });
 }
 
-async function ensureAdmin(req: NextRequest): Promise<{ ok: true } | { ok: false; status: number; error: string }> {
+async function ensureAdmin(req: NextRequest): Promise<
+  { ok: true; adminUserId: string } | { ok: false; status: number; error: string }
+> {
   const supabase = buildAuthClient(req);
 
   const { data: authData, error: authError } = await supabase.auth.getUser();
@@ -129,7 +239,7 @@ async function ensureAdmin(req: NextRequest): Promise<{ ok: true } | { ok: false
     return { ok: false, status: 403, error: 'Admin access only.' };
   }
 
-  return { ok: true };
+  return { ok: true, adminUserId: authData.user.id };
 }
 
 export async function POST(req: NextRequest) {
@@ -139,8 +249,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: adminCheck.error }, { status: adminCheck.status });
     }
 
-    const body = (await req.json()) as { query?: string };
+    const body = (await req.json()) as { query?: string; targetUserId?: string; persist?: boolean };
     const query = typeof body.query === 'string' ? body.query.trim() : '';
+    const targetUserId = typeof body.targetUserId === 'string' ? body.targetUserId.trim() : '';
+    const persistRequested = body.persist !== false;
 
     if (!query) {
       return NextResponse.json({ error: 'Query is required.' }, { status: 400 });
@@ -151,6 +263,10 @@ export async function POST(req: NextRequest) {
         { error: `Query is too long (max ${MAX_QUERY_CHARS} chars).` },
         { status: 400 }
       );
+    }
+
+    if (targetUserId && !isUuid(targetUserId)) {
+      return NextResponse.json({ error: 'targetUserId must be a valid UUID.' }, { status: 400 });
     }
 
     const llm = getLlmConfig();
@@ -233,7 +349,7 @@ export async function POST(req: NextRequest) {
           { role: 'system', content: SYSTEM_PROMPT },
           {
             role: 'user',
-            content: `Query: ${query}\nContext: ${contextString}`,
+            content: `TargetUserId: ${targetUserId || 'null'}\nQuery: ${query}\nContext: ${contextString}`,
           },
         ],
       }),
@@ -256,9 +372,66 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Assistant response is empty.' }, { status: 502 });
     }
 
+    const parsedPayload = parseAssistantPayload(assistantMessage);
+    const responseText = (parsedPayload?.answer || assistantMessage).trim();
+    const scopedUserId =
+      targetUserId ||
+      (parsedPayload?.target_user_id && isUuid(parsedPayload.target_user_id) ? parsedPayload.target_user_id : null);
+
+    const appointmentActions = normalizeAppointmentActions(parsedPayload?.actions, scopedUserId);
+
+    let logSaved = false;
+    let logId: string | null = null;
+    let remindersCreated = 0;
+    let persistenceWarning: string | null = null;
+
+    if (persistRequested) {
+      const { data: insertedLog, error: logError } = await supabase
+        .from('assistant_user_logs')
+        .insert({
+          user_id: scopedUserId,
+          admin_id: adminCheck.adminUserId,
+          query,
+          response: responseText,
+          actions: appointmentActions,
+        })
+        .select('id')
+        .single();
+
+      if (logError) {
+        persistenceWarning = `Assistant log not saved: ${logError.message}`;
+      } else {
+        logSaved = true;
+        logId = insertedLog.id as string;
+      }
+
+      if (appointmentActions.length > 0) {
+        const reminderRows = appointmentActions.map(action => ({
+          user_id: action.user_id,
+          source_log_id: logId,
+          title: action.title,
+          notes: action.notes,
+          reminder_at: action.reminder_at,
+          status: 'pending',
+          created_by: adminCheck.adminUserId,
+        }));
+
+        const { error: reminderError } = await supabase.from('user_reminders').insert(reminderRows);
+        if (reminderError) {
+          persistenceWarning = persistenceWarning
+            ? `${persistenceWarning}; reminders not saved: ${reminderError.message}`
+            : `Reminders not saved: ${reminderError.message}`;
+        } else {
+          remindersCreated = reminderRows.length;
+        }
+      }
+    }
+
     return NextResponse.json({
-      response: assistantMessage.trim(),
+      response: responseText,
       meta: {
+        persistRequested,
+        actionsDetected: appointmentActions.length,
         users: context.users.length,
         conversations: context.conversations.length,
         messages: context.messages.length,
@@ -266,6 +439,10 @@ export async function POST(req: NextRequest) {
         caseNotes: context.case_notes.length,
         provider: llm.config.provider,
         model: llm.config.model,
+        scopedUserId,
+        logSaved,
+        remindersCreated,
+        ...(persistenceWarning ? { persistenceWarning } : {}),
       },
     });
   } catch (err) {

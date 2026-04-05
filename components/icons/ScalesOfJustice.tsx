@@ -1,5 +1,3 @@
-import Image from 'next/image';
-
 interface ScalesOfJusticeProps {
   size?: number;
   className?: string;
@@ -15,17 +13,25 @@ export default function ScalesOfJustice({ size = 80, className }: ScalesOfJustic
         borderRadius: Math.max(10, Math.round(size * 0.24)),
         overflow: 'hidden',
         position: 'relative',
-        boxShadow: '0 4px 14px rgba(0,0,0,0.12)',
-        border: '1px solid rgba(201,168,76,0.28)',
-        background: 'rgba(255,255,255,0.6)',
+        flexShrink: 0,
       }}
     >
-      <Image
-        src="/images/app-logo.png"
+      {/*
+        The SVG viewBox is 6528 × 2724. The emblem occupies the leftmost ~2724px
+        (a natural square). By setting height=100% and width=auto with left anchor,
+        only the emblem square is visible — no explicit crop needed.
+      */}
+      <img
+        src="/images/app-logo.svg"
         alt="Al Moustachaar"
-        fill
-        sizes={`${size}px`}
-        style={{ objectFit: 'cover', objectPosition: 'left center' }}
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          height: '100%',
+          width: 'auto',
+          display: 'block',
+        }}
       />
     </div>
   );

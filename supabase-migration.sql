@@ -442,3 +442,72 @@ select
 from conversation_handoffs h
 join conversations c on c.id = h.conversation_id
 left join profiles p on p.id = h.client_id;
+
+
+-- ── Internal Assistant Logs + Reminders ─────────────────────
+create table if not exists assistant_user_logs (
+  id         uuid default gen_random_uuid() primary key,
+  user_id    uuid references auth.users(id) on delete set null,
+  admin_id   uuid references auth.users(id) on delete set null,
+  query      text not null,
+  response   text not null,
+  actions    jsonb not null default '[]'::jsonb,
+  created_at timestamptz default now()
+);
+
+create index if not exists idx_assistant_user_logs_user
+  on assistant_user_logs(user_id, created_at desc);
+
+create index if not exists idx_assistant_user_logs_created
+  on assistant_user_logs(created_at desc);
+
+create table if not exists user_reminders (
+  id            uuid default gen_random_uuid() primary key,
+  user_id       uuid not null references auth.users(id) on delete cascade,
+  source_log_id uuid references assistant_user_logs(id) on delete set null,
+  title         text not null,
+  notes         text,
+  reminder_at   timestamptz not null,
+  status        text not null default 'pending' check (status in ('pending','done','canceled')),
+  created_by    uuid references auth.users(id) on delete set null,
+  created_at    timestamptz default now(),
+  updated_at    timestamptz default now()
+);
+
+create index if not exists idx_user_reminders_user
+  on user_reminders(user_id, reminder_at asc);
+
+create index if not exists idx_user_reminders_status
+  on user_reminders(status, reminder_at asc);
+
+drop trigger if exists trg_user_reminders_updated_at on user_reminders;
+create trigger trg_user_reminders_updated_at
+  before update on user_reminders
+  for each row execute function set_row_updated_at();
+
+alter table assistant_user_logs enable row level security;
+alter table user_reminders      enable row level security;
+
+drop policy if exists "assistant_logs_admin_select" on assistant_user_logs;
+create policy "assistant_logs_admin_select" on assistant_user_logs
+  for select using (auth_is_admin());
+
+drop policy if exists "assistant_logs_admin_insert" on assistant_user_logs;
+create policy "assistant_logs_admin_insert" on assistant_user_logs
+  for insert with check (auth_is_admin());
+
+drop policy if exists "assistant_logs_admin_update" on assistant_user_logs;
+create policy "assistant_logs_admin_update" on assistant_user_logs
+  for update using (auth_is_admin()) with check (auth_is_admin());
+
+drop policy if exists "reminders_admin_select" on user_reminders;
+create policy "reminders_admin_select" on user_reminders
+  for select using (auth_is_admin());
+
+drop policy if exists "reminders_admin_insert" on user_reminders;
+create policy "reminders_admin_insert" on user_reminders
+  for insert with check (auth_is_admin());
+
+drop policy if exists "reminders_admin_update" on user_reminders;
+create policy "reminders_admin_update" on user_reminders
+  for update using (auth_is_admin()) with check (auth_is_admin());

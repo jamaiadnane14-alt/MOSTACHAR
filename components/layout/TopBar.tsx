@@ -1,10 +1,11 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { Plus, Clock, Inbox, Star } from 'lucide-react';
+import { Plus, Clock, Inbox, Bot } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import ScalesOfJustice from '@/components/icons/ScalesOfJustice';
+import { usePathname, useRouter } from 'next/navigation';
 import { listAdminHandoffs } from '@/lib/case-management';
+import { useAuth } from '@/hooks/useAuth';
+import { signOut } from '@/lib/auth';
 
 const INBOX_HREF = '/admin/inbox';
 
@@ -13,7 +14,6 @@ const GOLD_SHADOW = '0 0 6px rgba(201,168,76,1), 0 0 16px rgba(201,168,76,0.75),
 const BASE_NAV = [
   { icon: <Plus  size={18} strokeWidth={1.8} />, label: 'Nouveau chat', href: '/chat' },
   { icon: <Clock size={18} strokeWidth={1.8} />, label: 'Historique',   href: '/history' },
-  { icon: <Star  size={18} strokeWidth={1.8} />, label: 'Favoris',      href: '/favorites' },
 ];
 
 /** Pulsing red dot */
@@ -164,6 +164,109 @@ function NavItems() {
   );
 }
 
+function AssistantBtn() {
+  const pathname = usePathname();
+  const active = !!pathname?.startsWith('/admin/assistant');
+
+  return (
+    <Link
+      href="/admin/assistant"
+      title="Assistant interne"
+      style={{
+        display: 'flex', alignItems: 'center', gap: 6,
+        padding: '7px 14px', borderRadius: 8,
+        border: `1px solid ${active ? 'rgba(201,168,76,0.5)' : 'rgba(201,168,76,0.25)'}`,
+        background: active ? 'rgba(201,168,76,0.18)' : 'rgba(201,168,76,0.08)',
+        color: active ? '#e4cf8e' : 'rgba(201,168,76,0.75)',
+        fontSize: 13, fontFamily: "'DM Sans', sans-serif", fontWeight: 600,
+        textDecoration: 'none', transition: 'all 0.25s',
+        textShadow: GOLD_SHADOW,
+      }}
+      onMouseEnter={(e) => {
+        const el = e.currentTarget as HTMLAnchorElement;
+        el.style.background = 'rgba(201,168,76,0.18)';
+        el.style.color = '#e4cf8e';
+        el.style.borderColor = 'rgba(201,168,76,0.5)';
+      }}
+      onMouseLeave={(e) => {
+        if (!active) {
+          const el = e.currentTarget as HTMLAnchorElement;
+          el.style.background = 'rgba(201,168,76,0.08)';
+          el.style.color = 'rgba(201,168,76,0.75)';
+          el.style.borderColor = 'rgba(201,168,76,0.25)';
+        }
+      }}
+    >
+      <Bot size={15} strokeWidth={1.8} />
+      Assistant
+    </Link>
+  );
+}
+
+function UserPill() {
+  const router = useRouter();
+  const { profile } = useAuth();
+
+  const displayName = profile?.full_name?.trim() || profile?.email || 'Admin';
+  const initials = displayName
+    .split(' ')
+    .map((w: string) => w[0]?.toUpperCase() ?? '')
+    .slice(0, 2)
+    .join('');
+
+  const handleSignOut = async () => {
+    await signOut();
+    router.push('/login');
+  };
+
+  return (
+    <button
+      onClick={handleSignOut}
+      title="Se déconnecter"
+      style={{
+        display: 'flex', alignItems: 'center', gap: 10,
+        padding: '6px 8px 6px 16px', borderRadius: 40,
+        border: '1px solid rgba(201,168,76,0.25)',
+        background: 'rgba(255,255,255,0.06)',
+        cursor: 'pointer', transition: 'all 0.25s',
+      }}
+      onMouseEnter={e => {
+        const el = e.currentTarget as HTMLButtonElement;
+        el.style.borderColor = '#c9a84c';
+        el.style.background = 'rgba(201,168,76,0.08)';
+      }}
+      onMouseLeave={e => {
+        const el = e.currentTarget as HTMLButtonElement;
+        el.style.borderColor = 'rgba(201,168,76,0.25)';
+        el.style.background = 'rgba(255,255,255,0.06)';
+      }}
+    >
+      <span style={{
+        fontSize: 13, color: '#e4cf8e', fontWeight: 500,
+        fontFamily: "'DM Sans', sans-serif",
+        textShadow: GOLD_SHADOW,
+        maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+      }}>
+        {displayName}
+      </span>
+      <div style={{
+        width: 32, height: 32, borderRadius: '50%',
+        background: 'linear-gradient(135deg, #c9a84c, #a88632)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        flexShrink: 0,
+      }}>
+        <span style={{
+          fontFamily: "'Playfair Display', serif",
+          fontSize: 13, fontWeight: 700, color: '#0f1a30',
+          textShadow: '0 0 6px rgba(201,168,76,1), 0 0 14px rgba(201,168,76,0.70)',
+        }}>
+          {initials || 'A'}
+        </span>
+      </div>
+    </button>
+  );
+}
+
 export default function TopBar() {
   return (
     <header
@@ -189,68 +292,22 @@ export default function TopBar() {
       }} />
 
       {/* ── Logo ── */}
-      <Link href="/chat" style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', textDecoration: 'none' }}>
-        <ScalesOfJustice size={38} />
-        <div>
-          <div style={{
-            fontFamily: "'Playfair Display', serif",
-            fontSize: 18, fontWeight: 700, color: '#c9a84c',
-            letterSpacing: '2px', lineHeight: 1.1,
-            textShadow: GOLD_SHADOW,
-          }}>
-            AL MOUSTACHAAR
-          </div>
-          <div style={{
-            fontFamily: "'Cormorant Garamond', serif",
-            fontSize: 11, color: '#e4cf8e',
-            letterSpacing: '4px', textTransform: 'uppercase',
-            opacity: 0.8, lineHeight: 1,
-            textShadow: GOLD_SHADOW,
-          }}>
-            المستشار القانوني
-          </div>
-        </div>
+      <Link href="/chat" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0 }}>
+        <img
+          src="/images/app-logo.svg"
+          alt="Al Moustachaar"
+          style={{ height: 54, width: 'auto', display: 'block' }}
+        />
       </Link>
 
       {/* ── Center nav ── */}
       <NavItems />
 
-      {/* ── User pill ── */}
-      <button style={{
-        display: 'flex', alignItems: 'center', gap: 10,
-        padding: '6px 8px 6px 16px', borderRadius: 40,
-        border: '1px solid rgba(201,168,76,0.25)',
-        background: 'rgba(255,255,255,0.06)',
-        cursor: 'pointer', transition: 'all 0.25s',
-      }}
-      onMouseEnter={e => {
-        const el = e.currentTarget as HTMLButtonElement;
-        el.style.borderColor = '#c9a84c';
-        el.style.background = 'rgba(201,168,76,0.08)';
-      }}
-      onMouseLeave={e => {
-        const el = e.currentTarget as HTMLButtonElement;
-        el.style.borderColor = 'rgba(201,168,76,0.25)';
-        el.style.background = 'rgba(255,255,255,0.06)';
-      }}
-      >
-        <span style={{
-          fontSize: 13, color: '#e4cf8e', fontWeight: 500,
-          fontFamily: "'DM Sans', sans-serif",
-          textShadow: GOLD_SHADOW,
-        }}>Admin</span>
-        <div style={{
-          width: 32, height: 32, borderRadius: '50%',
-          background: 'linear-gradient(135deg, #c9a84c, #a88632)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}>
-          <span style={{
-            fontFamily: "'Playfair Display', serif",
-            fontSize: 13, fontWeight: 700, color: '#0f1a30',
-            textShadow: '0 0 6px rgba(201,168,76,1), 0 0 14px rgba(201,168,76,0.70)',
-          }}>CJ</span>
-        </div>
-      </button>
+      {/* ── Right side ── */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+        <AssistantBtn />
+        <UserPill />
+      </div>
     </header>
   );
 }
