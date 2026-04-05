@@ -7,6 +7,14 @@ export const runtime = 'nodejs';
 const MAX_QUERY_CHARS = 1200;
 const MAX_CONTEXT_CHARS = 12000;
 
+type LlmProvider = 'groq' | 'openrouter';
+type LlmConfig = {
+  provider: LlmProvider;
+  endpoint: string;
+  model: string;
+  headers: Record<string, string>;
+};
+
 const SYSTEM_PROMPT = [
   'You are an internal assistant for a Moroccan legal platform.',
   'You support the admin team only.',
@@ -25,6 +33,58 @@ const SYSTEM_PROMPT = [
 function trimText(input: string, maxLength = 420) {
   if (input.length <= maxLength) return input;
   return `${input.slice(0, maxLength)}...`;
+}
+
+function getTemperature() {
+  const raw = Number.parseFloat(process.env.ASSISTANT_TEMPERATURE || '0.2');
+  if (!Number.isFinite(raw)) return 0.2;
+  return Math.min(1, Math.max(0, raw));
+}
+
+function getLlmConfig(): { ok: true; config: LlmConfig } | { ok: false; error: string } {
+  const providerHint = (process.env.ASSISTANT_LLM_PROVIDER || '').trim().toLowerCase();
+  const hasOpenRouterKey = !!process.env.OPENROUTER_API_KEY;
+  const useOpenRouter = providerHint === 'openrouter' || (providerHint !== 'groq' && hasOpenRouterKey);
+
+  if (useOpenRouter) {
+    const apiKey = process.env.OPENROUTER_API_KEY;
+    if (!apiKey) {
+      return { ok: false, error: 'Missing OPENROUTER_API_KEY environment variable.' };
+    }
+
+    return {
+      ok: true,
+      config: {
+        provider: 'openrouter',
+        endpoint: process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1/chat/completions',
+        model: process.env.OPENROUTER_MODEL || process.env.ASSISTANT_MODEL || 'qwen/qwen3-32b',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+          ...(process.env.OPENROUTER_SITE_URL ? { 'HTTP-Referer': process.env.OPENROUTER_SITE_URL } : {}),
+          ...(process.env.OPENROUTER_APP_NAME ? { 'X-Title': process.env.OPENROUTER_APP_NAME } : {}),
+        },
+      },
+    };
+  }
+
+  const groqKey = process.env.GROQ_API_KEY;
+  if (!groqKey) {
+    return { ok: false, error: 'Missing GROQ_API_KEY environment variable.' };
+  }
+
+  return {
+    ok: true,
+    config: {
+      provider: 'groq',
+      endpoint: process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1/chat/completions',
+      model: process.env.GROQ_MODEL || process.env.ASSISTANT_MODEL || 'mixtral-8x7b-32768',
+      headers: {
+        Authorization: `Bearer ${groqKey}`,
+        'Content-Type': 'application/json',
+      },
+    },
+  };
 }
 
 function buildAuthClient(req: NextRequest) {
@@ -93,11 +153,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!process.env.GROQ_API_KEY) {
-      return NextResponse.json(
-        { error: 'Missing GROQ_API_KEY environment variable.' },
-        { status: 503 }
-      );
+    const llm = getLlmConfig();
+    if (!llm.ok) {
+      return NextResponse.json({ error: llm.error }, { status: 503 });
     }
 
     const supabase = createServiceClient();
@@ -165,15 +223,12 @@ export async function POST(req: NextRequest) {
 
     const contextString = JSON.stringify(context).slice(0, MAX_CONTEXT_CHARS);
 
-    const aiRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const aiRes = await fetch(llm.config.endpoint, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
+      headers: llm.config.headers,
       body: JSON.stringify({
-        model: 'mixtral-8x7b-32768',
-        temperature: 0.2,
+        model: llm.config.model,
+        temperature: getTemperature(),
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           {
@@ -192,7 +247,7 @@ export async function POST(req: NextRequest) {
       | null;
 
     if (!aiRes.ok) {
-      const upstreamError = aiData?.error?.message || `Groq error (${aiRes.status})`;
+      const upstreamError = aiData?.error?.message || `${llm.config.provider} error (${aiRes.status})`;
       return NextResponse.json({ error: upstreamError }, { status: 502 });
     }
 
@@ -209,6 +264,8 @@ export async function POST(req: NextRequest) {
         messages: context.messages.length,
         handoffs: context.handoffs.length,
         caseNotes: context.case_notes.length,
+        provider: llm.config.provider,
+        model: llm.config.model,
       },
     });
   } catch (err) {

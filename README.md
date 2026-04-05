@@ -42,7 +42,29 @@ The chat will proxy all queries through `/api/query` to your n8n workflow.
 
 ## Internal Assistant (Admin)
 
-Set `GROQ_API_KEY` in `.env.local` to enable `/api/assistant`.
+The assistant route supports both Groq and OpenRouter.
+
+For Groq:
+
+- `GROQ_API_KEY=...`
+- Optional: `GROQ_MODEL=...`
+
+For OpenRouter (Qwen, DeepSeek, etc.):
+
+- `OPENROUTER_API_KEY=...`
+- `OPENROUTER_MODEL=deepseek/deepseek-chat-v3-0324` (example)
+- Optional: `ASSISTANT_LLM_PROVIDER=openrouter` (forces OpenRouter)
+- Optional: `OPENROUTER_SITE_URL=http://localhost:3000`
+- Optional: `OPENROUTER_APP_NAME=Lawyer-Agent`
+
+Shared optional tuning:
+
+- `ASSISTANT_MODEL=...` (generic override)
+- `ASSISTANT_TEMPERATURE=0.2`
+
+If both providers are configured, the route auto-selects OpenRouter when `OPENROUTER_API_KEY` is present,
+unless you force Groq with `ASSISTANT_LLM_PROVIDER=groq`.
+
 The admin assistant uses Supabase context (users, conversations, messages, handoffs, case notes)
 to provide operational analysis, risk signals, and recommended follow-up actions.
 
