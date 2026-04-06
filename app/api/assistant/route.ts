@@ -255,15 +255,19 @@ async function requestLlmMessage(config: LlmConfig, query: string, targetUserId:
   } | null = null;
 
   try {
-    aiData = raw ? (JSON.parse(raw) as typeof aiData) : null;
+    aiData = raw ? (JSON.parse(raw) as {
+      choices?: Array<{ message?: { content?: string } }>;
+      error?: { message?: string };
+      message?: string;
+    } | null) : null;
   } catch {
     aiData = null;
   }
 
   if (!aiRes.ok) {
     const upstreamError =
-      aiData?.error?.message ||
-      aiData?.message ||
+      (aiData && 'error' in aiData && aiData.error && 'message' in aiData.error ? aiData.error.message : undefined) ||
+      (aiData && 'message' in aiData ? aiData.message : undefined) ||
       raw?.trim() ||
       `${config.provider} error (${aiRes.status})`;
 
@@ -271,7 +275,7 @@ async function requestLlmMessage(config: LlmConfig, query: string, targetUserId:
       ok: false,
       provider: config.provider,
       model: config.model,
-      error: trimText(upstreamError, 220),
+      error: trimText(upstreamError as string, 220),
     };
   }
 
@@ -374,7 +378,7 @@ export async function POST(req: NextRequest) {
 
     const supabase = createServiceClient();
 
-    const [usersResult, conversationsResult, messagesResult, handoffsResult, caseNotesResult] = await Promise.all([
+    const [usersResult, conversationsResult, messagesResult, handoffsResult, caseNotesResult, appointmentsResult] = await Promise.all([
       supabase
         .from('profiles')
         .select('id, email, full_name, role, plan, phone, city, preferred_language, primary_legal_need, created_at')
@@ -400,6 +404,11 @@ export async function POST(req: NextRequest) {
         .select('conversation_id, case_status, private_note, updated_at')
         .order('updated_at', { ascending: false })
         .limit(300),
+      supabase
+        .from('client_appointments')
+        .select('id, user_id, title, scheduled_at, status, created_at')
+        .order('scheduled_at', { ascending: false })
+        .limit(300),
     ]);
 
     const firstError =
@@ -407,7 +416,8 @@ export async function POST(req: NextRequest) {
       conversationsResult.error ||
       messagesResult.error ||
       handoffsResult.error ||
-      caseNotesResult.error;
+      caseNotesResult.error ||
+      appointmentsResult.error;
 
     if (firstError) {
       return NextResponse.json(
@@ -433,6 +443,7 @@ export async function POST(req: NextRequest) {
         private_note:
           typeof row.private_note === 'string' ? trimText(row.private_note, 280) : row.private_note,
       })),
+      appointments: appointmentsResult.data ?? [],
     };
 
     const contextString = JSON.stringify(context).slice(0, MAX_CONTEXT_CHARS);
@@ -541,6 +552,7 @@ export async function POST(req: NextRequest) {
         messages: context.messages.length,
         handoffs: context.handoffs.length,
         caseNotes: context.case_notes.length,
+        appointments: context.appointments.length,
         provider: providerUsed,
         model: modelUsed,
         scopedUserId,

@@ -61,6 +61,7 @@ interface AssistantMeta {
   messages?: number;
   handoffs?: number;
   caseNotes?: number;
+  appointments?: number;
   provider?: string;
   model?: string;
   scopedUserId?: string | null;
@@ -944,6 +945,9 @@ export default function AssistantPage() {
                   </p>
                   <p style={{ margin: 0, fontSize: 12, color: '#334155' }}>
                     Messages: <strong>{responseMeta.messages ?? 0}</strong>
+                  </p>
+                  <p style={{ margin: 0, fontSize: 12, color: '#334155' }}>
+                    Rendez-vous: <strong>{responseMeta.appointments ?? 0}</strong>
                   </p>
                   <p style={{ margin: 0, fontSize: 12, color: '#334155' }}>
                     Actions detectees: <strong>{responseMeta.actionsDetected ?? 0}</strong>

@@ -5,6 +5,15 @@ import { listClientHandoffs, type ClientHandoffItem, type HandoffStatus } from '
 import { useAuth } from '@/hooks/useAuth';
 import { signOut } from '@/lib/auth';
 
+export interface Appointment {
+  id: string;
+  user_id: string;
+  title: string;
+  scheduled_at: string;
+  created_at: string;
+  status: 'pending' | 'confirmed' | 'cancelled';
+}
+
 const STATUS_LABEL: Record<HandoffStatus, string> = {
   requested: 'En attente',
   in_review: 'En cours',
@@ -32,17 +41,78 @@ export default function ClientInboxPage() {
   const router = useRouter();
   const { user, profile } = useAuth();
   const [items, setItems] = useState<ClientHandoffItem[]>([]);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [appointmentsLoading, setAppointmentsLoading] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [showBookingModal, setShowBookingModal] = useState(false);
+  const [bookingTitle, setBookingTitle] = useState('');
+  const [bookingDate, setBookingDate] = useState('');
+  const [bookingTime, setBookingTime] = useState('');
+  const [bookingSubmitting, setBookingSubmitting] = useState(false);
 
   const displayName = profile?.full_name || user?.email?.split('@')[0] || '';
   const initials = displayName ? displayName.split(' ').map((w: string) => w[0]).join('').toUpperCase().slice(0, 2) : 'U';
 
+  const loadHandoffs = async () => {
+    try {
+      const rows = await listClientHandoffs();
+      setItems(rows);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadAppointments = async () => {
+    if (!user?.id) return;
+    setAppointmentsLoading(true);
+    try {
+      const res = await fetch('/api/client/appointments');
+      if (res.ok) {
+        const data = await res.json();
+        setAppointments(data || []);
+      }
+    } finally {
+      setAppointmentsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    listClientHandoffs()
-      .then(setItems)
-      .finally(() => setLoading(false));
-  }, []);
+    loadHandoffs();
+    loadAppointments();
+  }, [user?.id]);
+
+  const handleBookAppointment = async () => {
+    if (!bookingTitle.trim() || !bookingDate || !bookingTime) {
+      alert('Veuillez remplir tous les champs.');
+      return;
+    }
+
+    setBookingSubmitting(true);
+    try {
+      const scheduled_at = new Date(`${bookingDate}T${bookingTime}`).toISOString();
+      const res = await fetch('/api/client/appointments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: bookingTitle.trim(),
+          scheduled_at,
+        }),
+      });
+
+      if (res.ok) {
+        setBookingTitle('');
+        setBookingDate('');
+        setBookingTime('');
+        setShowBookingModal(false);
+        await loadAppointments();
+      } else {
+        alert('Erreur lors de la réservation.');
+      }
+    } finally {
+      setBookingSubmitting(false);
+    }
+  };
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth < 640);
@@ -281,7 +351,213 @@ export default function ClientInboxPage() {
             );
           })}
         </div>
+
+        {/* Appointments Section */}
+        <div style={{ marginTop: '48px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: 600, color: '#111827' }}>Rendez-vous</h2>
+            <button
+              onClick={() => setShowBookingModal(true)}
+              style={{
+                padding: '8px 14px',
+                borderRadius: '8px',
+                border: 'none',
+                background: '#C9A84C',
+                color: '#fff',
+                fontSize: '13px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Réserver
+            </button>
+          </div>
+
+          {appointmentsLoading && <div style={{ textAlign: 'center', color: '#9CA3AF', padding: '24px', fontSize: '13px' }}>Chargement...</div>}
+
+          {!appointmentsLoading && appointments.length === 0 && (
+            <div style={{ textAlign: 'center', padding: '40px 16px', background: '#fff', border: '1px solid #E5E7EB', borderRadius: '12px', color: '#6B7280', fontSize: '14px' }}>
+              Aucun rendez-vous pour le moment.
+            </div>
+          )}
+
+          {!appointmentsLoading && appointments.length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {appointments.map(apt => (
+                <div
+                  key={apt.id}
+                  style={{
+                    background: '#fff',
+                    borderRadius: '12px',
+                    padding: '14px 16px',
+                    border: '1px solid #E5E7EB',
+                    display: 'grid',
+                    gridTemplateColumns: '1fr auto',
+                    gap: '10px',
+                    alignItems: 'center',
+                  }}
+                >
+                  <div>
+                    <p style={{ fontSize: '14px', fontWeight: 600, color: '#111827', marginBottom: '4px' }}>{apt.title}</p>
+                    <p style={{ fontSize: '12px', color: '#6B7280' }}>
+                      {new Date(apt.scheduled_at).toLocaleString('fr-FR', {
+                        day: '2-digit',
+                        month: 'long',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </p>
+                  </div>
+                  <span
+                    style={{
+                      fontSize: '11px',
+                      borderRadius: '999px',
+                      padding: '3px 9px',
+                      background: apt.status === 'confirmed' ? '#D1FAE5' : apt.status === 'pending' ? '#FEF3C7' : '#E5E7EB',
+                      color: apt.status === 'confirmed' ? '#0F766E' : apt.status === 'pending' ? '#9A6D00' : '#6B7280',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {apt.status === 'confirmed' ? 'Confirmé' : apt.status === 'pending' ? 'En attente' : 'Annulé'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
+
+      {/* Booking Modal */}
+      {showBookingModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 50,
+          }}
+          onClick={() => !bookingSubmitting && setShowBookingModal(false)}
+        >
+          <div
+            style={{
+              background: '#fff',
+              borderRadius: '14px',
+              padding: '24px',
+              maxWidth: 400,
+              width: '90%',
+              boxShadow: '0 10px 40px rgba(0,0,0,0.15)',
+            }}
+            onClick={e => e.stopPropagation()}
+          >
+            <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#111827', marginBottom: '16px' }}>Réserver un rendez-vous</h3>
+
+            <div style={{ marginBottom: '12px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#6B7280', marginBottom: '4px' }}>
+                Objet
+              </label>
+              <input
+                type="text"
+                value={bookingTitle}
+                onChange={e => setBookingTitle(e.target.value)}
+                placeholder="Ex: Consultation juridique"
+                style={{
+                  width: '100%',
+                  padding: '10px',
+                  borderRadius: '8px',
+                  border: '1px solid #E5E7EB',
+                  fontSize: '13px',
+                  boxSizing: 'border-box',
+                }}
+                disabled={bookingSubmitting}
+              />
+            </div>
+
+            <div style={{ marginBottom: '12px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#6B7280', marginBottom: '4px' }}>
+                Date
+              </label>
+              <input
+                type="date"
+                value={bookingDate}
+                onChange={e => setBookingDate(e.target.value)}
+                min={new Date().toISOString().split('T')[0]}
+                style={{
+                  width: '100%',
+                  padding: '10px',
+                  borderRadius: '8px',
+                  border: '1px solid #E5E7EB',
+                  fontSize: '13px',
+                  boxSizing: 'border-box',
+                }}
+                disabled={bookingSubmitting}
+              />
+            </div>
+
+            <div style={{ marginBottom: '16px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#6B7280', marginBottom: '4px' }}>
+                Heure
+              </label>
+              <input
+                type="time"
+                value={bookingTime}
+                onChange={e => setBookingTime(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '10px',
+                  borderRadius: '8px',
+                  border: '1px solid #E5E7EB',
+                  fontSize: '13px',
+                  boxSizing: 'border-box',
+                }}
+                disabled={bookingSubmitting}
+              />
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button
+                onClick={() => setShowBookingModal(false)}
+                disabled={bookingSubmitting}
+                style={{
+                  flex: 1,
+                  padding: '10px',
+                  borderRadius: '8px',
+                  border: '1px solid #E5E7EB',
+                  background: '#F9F7F2',
+                  color: '#6B7280',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  cursor: bookingSubmitting ? 'not-allowed' : 'pointer',
+                  opacity: bookingSubmitting ? 0.6 : 1,
+                }}
+              >
+                Annuler
+              </button>
+              <button
+                onClick={handleBookAppointment}
+                disabled={bookingSubmitting}
+                style={{
+                  flex: 1,
+                  padding: '10px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  background: '#C9A84C',
+                  color: '#fff',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  cursor: bookingSubmitting ? 'not-allowed' : 'pointer',
+                  opacity: bookingSubmitting ? 0.6 : 1,
+                }}
+              >
+                {bookingSubmitting ? 'Création...' : 'Réserver'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
