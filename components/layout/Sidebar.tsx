@@ -21,33 +21,38 @@ function SidebarBtn({
 }) {
   return (
     <Link href={href} title={label} style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      {/* Gold active bar on left edge */}
+      {/* Active indicator bar on left edge */}
       {active && (
         <span style={{
           position: 'absolute', left: -1, top: '50%', transform: 'translateY(-50%)',
-          width: 3, height: 22, borderRadius: '0 4px 4px 0', background: '#c9a84c',
+          width: 3, height: 22, borderRadius: '0 4px 4px 0',
+          background: 'linear-gradient(180deg, #60a5fa, #2563eb)',
         }} />
       )}
       <div
         style={{
-          width: 46, height: 46, borderRadius: 14,
+          width: 46, height: 46, borderRadius: 12,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: active ? 'rgba(201,168,76,0.15)' : 'transparent',
-          color: active ? '#c9a84c' : 'rgba(255,255,255,0.4)',
+          background: active ? 'rgba(37,99,235,0.15)' : 'transparent',
+          border: active ? '1px solid rgba(37,99,235,0.25)' : '1px solid transparent',
+          color: active ? '#60a5fa' : 'rgba(255,255,255,0.35)',
           transition: 'all 0.25s', cursor: 'pointer',
+          boxShadow: active ? '0 0 12px rgba(37,99,235,0.15)' : 'none',
         }}
         onMouseEnter={e => {
           if (!active) {
             const el = e.currentTarget as HTMLDivElement;
-            el.style.background = 'rgba(201,168,76,0.1)';
-            el.style.color = '#e4cf8e';
+            el.style.background = 'rgba(255,255,255,0.06)';
+            el.style.color = 'rgba(255,255,255,0.80)';
+            el.style.borderColor = 'rgba(255,255,255,0.10)';
           }
         }}
         onMouseLeave={e => {
           if (!active) {
             const el = e.currentTarget as HTMLDivElement;
             el.style.background = 'transparent';
-            el.style.color = 'rgba(255,255,255,0.4)';
+            el.style.color = 'rgba(255,255,255,0.35)';
+            el.style.borderColor = 'transparent';
           }
         }}
       >
@@ -65,8 +70,10 @@ export default function Sidebar() {
       style={{
         gridColumn: '1', gridRow: '2',
         width: 72, height: '100%',
-        background: 'linear-gradient(180deg, #0f1a30 0%, #1a2744 100%)',
-        borderRight: '1px solid rgba(201,168,76,0.15)',
+        background: 'rgba(0,0,0,0.40)',
+        backdropFilter: 'blur(24px)',
+        WebkitBackdropFilter: 'blur(24px)',
+        borderRight: '1px solid rgba(255,255,255,0.06)',
         display: 'flex', flexDirection: 'column',
         alignItems: 'center', paddingTop: 18, gap: 8,
         position: 'relative', zIndex: 5, flexShrink: 0,

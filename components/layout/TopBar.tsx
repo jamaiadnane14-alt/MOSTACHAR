@@ -102,20 +102,19 @@ function NavItems() {
           <Link key={item.href} href={item.href} style={{
             display: 'flex', alignItems: 'center', gap: 7,
             padding: '8px 16px', borderRadius: 8,
-            background: active ? 'rgba(201,168,76,0.12)' : 'transparent',
-            color: active ? '#e4cf8e' : 'rgba(255,255,255,0.6)',
-            fontSize: 13, fontFamily: "'DM Sans', sans-serif", fontWeight: 500,
+            background: active ? 'rgba(255,255,255,0.08)' : 'transparent',
+            color: active ? '#e4cf8e' : 'rgba(255,255,255,0.55)',
+            fontSize: 13, fontFamily: "'Inter', sans-serif", fontWeight: 500,
             textDecoration: 'none', transition: 'all 0.25s',
-            borderBottom: active ? '1px solid rgba(201,168,76,0.4)' : '1px solid transparent',
-            textShadow: GOLD_SHADOW,
+            border: active ? '1px solid rgba(255,255,255,0.12)' : '1px solid transparent',
           }}
           onMouseEnter={e => {
             const el = e.currentTarget as HTMLAnchorElement;
-            if (!active) { el.style.background = 'rgba(255,255,255,0.08)'; el.style.color = 'rgba(255,255,255,0.9)'; }
+            if (!active) { el.style.background = 'rgba(255,255,255,0.06)'; el.style.color = 'rgba(255,255,255,0.85)'; }
           }}
           onMouseLeave={e => {
             const el = e.currentTarget as HTMLAnchorElement;
-            if (!active) { el.style.background = 'transparent'; el.style.color = 'rgba(255,255,255,0.6)'; }
+            if (!active) { el.style.background = 'transparent'; el.style.color = 'rgba(255,255,255,0.55)'; }
           }}
           >
             {item.icon}
@@ -131,20 +130,20 @@ function NavItems() {
           <Link href={INBOX_HREF} onClick={markSeen} style={{
             display: 'flex', alignItems: 'center', gap: 7,
             padding: '8px 16px', borderRadius: 8,
-            background: active ? 'rgba(201,168,76,0.12)' : 'transparent',
-            color: active ? '#e4cf8e' : 'rgba(255,255,255,0.6)',
-            fontSize: 13, fontFamily: "'DM Sans', sans-serif", fontWeight: 500,
+            background: active ? 'rgba(255,255,255,0.08)' : 'transparent',
+            color: active ? '#e4cf8e' : 'rgba(255,255,255,0.55)',
+            fontSize: 13, fontFamily: "'Inter', sans-serif", fontWeight: 500,
             textDecoration: 'none', transition: 'all 0.25s',
-            borderBottom: active ? '1px solid rgba(201,168,76,0.4)' : '1px solid transparent',
-            position: 'relative', textShadow: GOLD_SHADOW,
+            border: active ? '1px solid rgba(255,255,255,0.12)' : '1px solid transparent',
+            position: 'relative',
           }}
           onMouseEnter={e => {
             const el = e.currentTarget as HTMLAnchorElement;
-            if (!active) { el.style.background = 'rgba(255,255,255,0.08)'; el.style.color = 'rgba(255,255,255,0.9)'; }
+            if (!active) { el.style.background = 'rgba(255,255,255,0.06)'; el.style.color = 'rgba(255,255,255,0.85)'; }
           }}
           onMouseLeave={e => {
             const el = e.currentTarget as HTMLAnchorElement;
-            if (!active) { el.style.background = 'transparent'; el.style.color = 'rgba(255,255,255,0.6)'; }
+            if (!active) { el.style.background = 'transparent'; el.style.color = 'rgba(255,255,255,0.55)'; }
           }}
           >
             <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
@@ -175,25 +174,27 @@ function AssistantBtn() {
       style={{
         display: 'flex', alignItems: 'center', gap: 6,
         padding: '7px 14px', borderRadius: 8,
-        border: `1px solid ${active ? 'rgba(201,168,76,0.5)' : 'rgba(201,168,76,0.25)'}`,
-        background: active ? 'rgba(201,168,76,0.18)' : 'rgba(201,168,76,0.08)',
-        color: '#EEEEEE',
-        fontSize: 13, fontFamily: "'DM Sans', sans-serif", fontWeight: 600,
+        border: `1px solid ${active ? 'rgba(37,99,235,0.50)' : 'rgba(255,255,255,0.10)'}`,
+        background: active ? 'rgba(37,99,235,0.18)' : 'rgba(255,255,255,0.05)',
+        color: active ? '#93c5fd' : 'rgba(255,255,255,0.75)',
+        fontSize: 13, fontFamily: "'Inter', sans-serif", fontWeight: 500,
         textDecoration: 'none', transition: 'all 0.25s',
-        textShadow: GOLD_SHADOW,
+        boxShadow: active ? '0 0 16px rgba(37,99,235,0.20)' : 'none',
       }}
       onMouseEnter={(e) => {
         const el = e.currentTarget as HTMLAnchorElement;
-        el.style.background = 'rgba(201,168,76,0.18)';
-        el.style.color = '#EEEEEE';
-        el.style.borderColor = 'rgba(201,168,76,0.5)';
+        el.style.background = 'rgba(37,99,235,0.15)';
+        el.style.color = '#93c5fd';
+        el.style.borderColor = 'rgba(37,99,235,0.40)';
+        el.style.boxShadow = '0 0 16px rgba(37,99,235,0.18)';
       }}
       onMouseLeave={(e) => {
         if (!active) {
           const el = e.currentTarget as HTMLAnchorElement;
-          el.style.background = 'rgba(201,168,76,0.08)';
-          el.style.color = '#EEEEEE';
-          el.style.borderColor = 'rgba(201,168,76,0.25)';
+          el.style.background = 'rgba(255,255,255,0.05)';
+          el.style.color = 'rgba(255,255,255,0.75)';
+          el.style.borderColor = 'rgba(255,255,255,0.10)';
+          el.style.boxShadow = 'none';
         }
       }}
     >
@@ -214,25 +215,26 @@ function RemindersBtn() {
       style={{
         display: 'flex', alignItems: 'center', gap: 6,
         padding: '7px 14px', borderRadius: 8,
-        border: `1px solid ${active ? 'rgba(201,168,76,0.5)' : 'rgba(201,168,76,0.25)'}`,
-        background: active ? 'rgba(201,168,76,0.18)' : 'rgba(201,168,76,0.08)',
-        color: '#EEEEEE',
-        fontSize: 13, fontFamily: "'DM Sans', sans-serif", fontWeight: 600,
+        border: `1px solid ${active ? 'rgba(201,168,76,0.40)' : 'rgba(255,255,255,0.10)'}`,
+        background: active ? 'rgba(201,168,76,0.12)' : 'rgba(255,255,255,0.05)',
+        color: active ? '#e4cf8e' : 'rgba(255,255,255,0.75)',
+        fontSize: 13, fontFamily: "'Inter', sans-serif", fontWeight: 500,
         textDecoration: 'none', transition: 'all 0.25s',
-        textShadow: GOLD_SHADOW,
+        boxShadow: active ? '0 0 16px rgba(201,168,76,0.12)' : 'none',
       }}
       onMouseEnter={(e) => {
         const el = e.currentTarget as HTMLAnchorElement;
-        el.style.background = 'rgba(201,168,76,0.18)';
-        el.style.color = '#EEEEEE';
-        el.style.borderColor = 'rgba(201,168,76,0.5)';
+        el.style.background = 'rgba(201,168,76,0.10)';
+        el.style.color = '#e4cf8e';
+        el.style.borderColor = 'rgba(201,168,76,0.35)';
       }}
       onMouseLeave={(e) => {
         if (!active) {
           const el = e.currentTarget as HTMLAnchorElement;
-          el.style.background = 'rgba(201,168,76,0.08)';
-          el.style.color = '#EEEEEE';
-          el.style.borderColor = 'rgba(201,168,76,0.25)';
+          el.style.background = 'rgba(255,255,255,0.05)';
+          el.style.color = 'rgba(255,255,255,0.75)';
+          el.style.borderColor = 'rgba(255,255,255,0.10)';
+          el.style.boxShadow = 'none';
         }
       }}
     >
@@ -265,25 +267,25 @@ function UserPill() {
       style={{
         display: 'flex', alignItems: 'center', gap: 10,
         padding: '6px 8px 6px 16px', borderRadius: 40,
-        border: '1px solid rgba(201,168,76,0.25)',
-        background: 'rgba(255,255,255,0.06)',
+        border: '1px solid rgba(255,255,255,0.10)',
+        background: 'rgba(255,255,255,0.05)',
         cursor: 'pointer', transition: 'all 0.25s',
+        backdropFilter: 'blur(12px)',
       }}
       onMouseEnter={e => {
         const el = e.currentTarget as HTMLButtonElement;
-        el.style.borderColor = '#c9a84c';
-        el.style.background = 'rgba(201,168,76,0.08)';
+        el.style.borderColor = 'rgba(255,255,255,0.20)';
+        el.style.background = 'rgba(255,255,255,0.08)';
       }}
       onMouseLeave={e => {
         const el = e.currentTarget as HTMLButtonElement;
-        el.style.borderColor = 'rgba(201,168,76,0.25)';
-        el.style.background = 'rgba(255,255,255,0.06)';
+        el.style.borderColor = 'rgba(255,255,255,0.10)';
+        el.style.background = 'rgba(255,255,255,0.05)';
       }}
     >
       <span style={{
-        fontSize: 13, color: '#e4cf8e', fontWeight: 500,
-        fontFamily: "'DM Sans', sans-serif",
-        textShadow: GOLD_SHADOW,
+        fontSize: 13, color: 'rgba(255,255,255,0.80)', fontWeight: 500,
+        fontFamily: "'Inter', sans-serif",
         maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
       }}>
         {displayName}
@@ -296,8 +298,7 @@ function UserPill() {
       }}>
         <span style={{
           fontFamily: "'Playfair Display', serif",
-          fontSize: 13, fontWeight: 700, color: '#0f1a30',
-          textShadow: '0 0 6px rgba(201,168,76,1), 0 0 14px rgba(201,168,76,0.70)',
+          fontSize: 13, fontWeight: 700, color: '#080c14',
         }}>
           {initials || 'A'}
         </span>
@@ -313,8 +314,10 @@ export default function TopBar() {
         gridColumn: '1 / -1',
         gridRow: '1',
         height: 64,
-        background: 'linear-gradient(135deg, #0f1a30 0%, #1a2744 60%, #253a5e 100%)',
-        borderBottom: '1px solid rgba(201,168,76,0.3)',
+        background: 'rgba(8,12,20,0.60)',
+        backdropFilter: 'blur(20px)',
+        WebkitBackdropFilter: 'blur(20px)',
+        borderBottom: '1px solid rgba(255,255,255,0.06)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -324,10 +327,10 @@ export default function TopBar() {
         flexShrink: 0,
       }}
     >
-      {/* Gold accent line at bottom */}
+      {/* Subtle gold accent line at bottom */}
       <div style={{
         position: 'absolute', bottom: 0, left: 0, right: 0, height: 1,
-        background: 'linear-gradient(90deg, transparent, #c9a84c, transparent)',
+        background: 'linear-gradient(90deg, transparent, rgba(201,168,76,0.35), transparent)',
       }} />
 
       {/* ── Logo ── */}

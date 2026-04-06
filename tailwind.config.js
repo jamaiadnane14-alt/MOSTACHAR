@@ -7,6 +7,8 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
+        sans:    ['Inter', 'var(--font-body)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        serif:   ['Playfair Display', 'Georgia', 'serif'],
         display: ['var(--font-display)'],
         body:    ['var(--font-body)'],
         arabic:  ['var(--font-arabic)'],
@@ -26,7 +28,9 @@ module.exports = {
         accent: { DEFAULT: '#C9A84C', light: '#D4B96A', dark: '#A8893C' },
         green:  { DEFAULT: '#10B981', light: '#34D399', dark: '#059669' },
         orange: { DEFAULT: '#F97316', light: '#FB923C', dark: '#EA580C' },
-        glass:  { DEFAULT: 'rgba(255,255,255,0.60)', border: 'rgba(15,23,42,0.08)', strong: 'rgba(255,255,255,0.85)' },
+        glass:  { DEFAULT: 'rgba(255,255,255,0.05)', border: 'rgba(255,255,255,0.10)', strong: 'rgba(255,255,255,0.08)' },
+        /* Deep Space palette */
+        space:  { DEFAULT: '#080c14', card: '#0d1120', surface: '#111827' },
       },
       backgroundImage: {
         'mesh-light': 'radial-gradient(ellipse at 20% 50%, rgba(37,99,235,0.06) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(16,185,129,0.05) 0%, transparent 50%), radial-gradient(ellipse at 50% 80%, rgba(249,115,22,0.04) 0%, transparent 50%)',
