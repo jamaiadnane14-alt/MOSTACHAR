@@ -177,7 +177,7 @@ function AssistantBtn() {
         padding: '7px 14px', borderRadius: 8,
         border: `1px solid ${active ? 'rgba(201,168,76,0.5)' : 'rgba(201,168,76,0.25)'}`,
         background: active ? 'rgba(201,168,76,0.18)' : 'rgba(201,168,76,0.08)',
-        color: '#000',
+        color: '#EEEEEE',
         fontSize: 13, fontFamily: "'DM Sans', sans-serif", fontWeight: 600,
         textDecoration: 'none', transition: 'all 0.25s',
         textShadow: GOLD_SHADOW,
@@ -185,14 +185,14 @@ function AssistantBtn() {
       onMouseEnter={(e) => {
         const el = e.currentTarget as HTMLAnchorElement;
         el.style.background = 'rgba(201,168,76,0.18)';
-        el.style.color = '#000';
+        el.style.color = '#EEEEEE';
         el.style.borderColor = 'rgba(201,168,76,0.5)';
       }}
       onMouseLeave={(e) => {
         if (!active) {
           const el = e.currentTarget as HTMLAnchorElement;
           el.style.background = 'rgba(201,168,76,0.08)';
-          el.style.color = '#000';
+          el.style.color = '#EEEEEE';
           el.style.borderColor = 'rgba(201,168,76,0.25)';
         }
       }}
@@ -216,7 +216,7 @@ function RemindersBtn() {
         padding: '7px 14px', borderRadius: 8,
         border: `1px solid ${active ? 'rgba(201,168,76,0.5)' : 'rgba(201,168,76,0.25)'}`,
         background: active ? 'rgba(201,168,76,0.18)' : 'rgba(201,168,76,0.08)',
-        color: '#000',
+        color: '#EEEEEE',
         fontSize: 13, fontFamily: "'DM Sans', sans-serif", fontWeight: 600,
         textDecoration: 'none', transition: 'all 0.25s',
         textShadow: GOLD_SHADOW,
@@ -224,14 +224,14 @@ function RemindersBtn() {
       onMouseEnter={(e) => {
         const el = e.currentTarget as HTMLAnchorElement;
         el.style.background = 'rgba(201,168,76,0.18)';
-        el.style.color = '#000';
+        el.style.color = '#EEEEEE';
         el.style.borderColor = 'rgba(201,168,76,0.5)';
       }}
       onMouseLeave={(e) => {
         if (!active) {
           const el = e.currentTarget as HTMLAnchorElement;
           el.style.background = 'rgba(201,168,76,0.08)';
-          el.style.color = '#000';
+          el.style.color = '#EEEEEE';
           el.style.borderColor = 'rgba(201,168,76,0.25)';
         }
       }}
