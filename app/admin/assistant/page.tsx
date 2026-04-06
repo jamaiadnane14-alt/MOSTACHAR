@@ -271,11 +271,12 @@ export default function AssistantPage() {
       const data = (await res.json()) as {
         response?: string;
         error?: string;
+        details?: string;
         meta?: AssistantMeta;
       };
 
       if (!res.ok) {
-        throw new Error(data.error || 'Le service assistant est indisponible.');
+        throw new Error(data.details ? `${data.error || 'Le service assistant est indisponible.'} (${data.details})` : data.error || 'Le service assistant est indisponible.');
       }
 
       if (typeof data.response !== 'string') {

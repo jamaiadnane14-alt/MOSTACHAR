@@ -1,5 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useConversations } from '@/hooks/useConversations';
 import { signOut } from '@/lib/auth';
@@ -17,6 +18,14 @@ export default function ClientHistoryPage() {
   const router  = useRouter();
   const { user, profile } = useAuth();
   const { conversations, loading, remove } = useConversations();
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 640);
+    onResize();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const displayName = profile?.full_name || user?.email?.split('@')[0] || '';
   const initials    = displayName ? displayName.split(' ').map((w: string) => w[0]).join('').toUpperCase().slice(0, 2) : 'U';
@@ -27,9 +36,10 @@ export default function ClientHistoryPage() {
     <div style={{ minHeight: '100vh', background: '#F9F7F2', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
       {/* Header */}
       <header style={{
-        padding: '0 20px', height: 56,
+        padding: isMobile ? '10px 12px' : '0 20px', minHeight: 56,
         background: '#fff', borderBottom: '1px solid #E5E7EB',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        gap: isMobile ? 8 : 12, flexWrap: isMobile ? 'wrap' : 'nowrap',
         position: 'sticky', top: 0, zIndex: 10,
         boxShadow: '0 1px 8px rgba(0,0,0,0.06)',
       }}>
@@ -37,13 +47,13 @@ export default function ClientHistoryPage() {
           <span style={{ fontFamily: 'var(--font-arabic)', fontSize: '20px', fontWeight: 700, color: '#1a1a2e', direction: 'rtl' }}>المستشار</span>
           <span style={{ fontSize: '10px', color: '#9CA3AF', letterSpacing: '0.16em', background: '#F3F4F6', padding: '2px 8px', borderRadius: '4px' }}>JURIDIQUE</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', width: isMobile ? '100%' : 'auto' }}>
           <button
             onClick={() => router.push('/client/chat')}
             style={{
-              padding: '6px 14px', borderRadius: '8px', cursor: 'pointer',
+              padding: isMobile ? '6px 10px' : '6px 14px', borderRadius: '8px', cursor: 'pointer',
               background: '#C9A84C', border: 'none',
-              color: '#fff', fontSize: '12.5px', fontWeight: 600,
+              color: '#fff', fontSize: isMobile ? '11.5px' : '12.5px', fontWeight: 600,
             }}
           >
             + Nouvelle consultation
@@ -51,12 +61,22 @@ export default function ClientHistoryPage() {
           <button
             onClick={() => router.push('/client/inbox')}
             style={{
-              padding: '6px 14px', borderRadius: '8px', cursor: 'pointer',
+              padding: isMobile ? '6px 10px' : '6px 14px', borderRadius: '8px', cursor: 'pointer',
               background: '#F9F7F2', border: '1px solid #E5E7EB',
-              color: '#6B7280', fontSize: '12.5px', fontWeight: 500,
+              color: '#6B7280', fontSize: isMobile ? '11.5px' : '12.5px', fontWeight: 500,
             }}
           >
             Inbox avocat
+          </button>
+          <button
+            onClick={() => router.push('/client/chat?suivi=1')}
+            style={{
+              padding: isMobile ? '6px 10px' : '6px 14px', borderRadius: '8px', cursor: 'pointer',
+              background: '#F9F7F2', border: '1px solid #E5E7EB',
+              color: '#6B7280', fontSize: isMobile ? '11.5px' : '12.5px', fontWeight: 500,
+            }}
+          >
+            Suivi
           </button>
           <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#C9A84C', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 700 }}>{initials}</div>
           <button onClick={handleSignOut} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9CA3AF', padding: '4px' }} title="Se déconnecter">

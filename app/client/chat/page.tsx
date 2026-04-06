@@ -8,7 +8,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { signOut } from '@/lib/auth';
 import {
   getConversationHandoff,
+  listClientHandoffs,
   requestLawyerHandoff,
+  type ClientHandoffItem,
   type HandoffPriority,
   type HandoffStatus,
 } from '@/lib/case-management';
@@ -34,15 +36,30 @@ const HANDOFF_LABEL: Record<HandoffStatus, string> = {
   closed:    'Avocat: clôturée',
 };
 
+const HANDOFF_UPDATE_LABEL: Record<HandoffStatus, string> = {
+  requested: 'Demande envoyée',
+  in_review: 'En cours chez l\'avocat',
+  resolved: 'Suivi traité',
+  closed: 'Suivi clôturé',
+};
+
 /* ── tiny reusable nav button ── */
-function NavBtn({ label, onClick }: { label: string; onClick: () => void }) {
+function NavBtn({
+  label,
+  onClick,
+  compact = false,
+}: {
+  label: string;
+  onClick: () => void;
+  compact?: boolean;
+}) {
   return (
     <button
       onClick={onClick}
       style={{
-        padding: '6px 14px', borderRadius: 8, cursor: 'pointer',
+        padding: compact ? '6px 10px' : '6px 14px', borderRadius: 8, cursor: 'pointer',
         background: 'transparent', border: '1px solid rgba(201,168,76,0.25)',
-        color: 'rgba(255,255,255,0.65)', fontSize: 12.5,
+        color: 'rgba(255,255,255,0.65)', fontSize: compact ? 11.5 : 12.5,
         fontFamily: "'DM Sans', sans-serif", fontWeight: 500,
         transition: 'all 0.2s', textShadow: GOLD_SHADOW,
       }}
@@ -77,7 +94,35 @@ export default function ClientChatPage() {
   const [handoffSubmitting, setHandoffSubmitting] = useState(false);
   const [handoffStatus,     setHandoffStatus]     = useState<HandoffStatus | null>(null);
   const [handoffMessage,    setHandoffMessage]    = useState('');
+  const [followUpOpen,      setFollowUpOpen]      = useState(false);
+  const [appointmentAt,     setAppointmentAt]     = useState('');
+  const [appointmentNote,   setAppointmentNote]   = useState('');
+  const [appointmentPriority, setAppointmentPriority] = useState<HandoffPriority>('normal');
+  const [followUpLoading,   setFollowUpLoading]   = useState(false);
+  const [followUpItems,     setFollowUpItems]     = useState<ClientHandoffItem[]>([]);
+  const [followUpMsg,       setFollowUpMsg]       = useState('');
+  const [viewport,          setViewport]          = useState<'mobile' | 'tablet' | 'desktop'>('desktop');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const updateViewport = () => {
+      const w = window.innerWidth;
+      if (w < 640) setViewport('mobile');
+      else if (w < 1024) setViewport('tablet');
+      else setViewport('desktop');
+    };
+
+    updateViewport();
+    window.addEventListener('resize', updateViewport);
+    return () => window.removeEventListener('resize', updateViewport);
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('suivi') === '1') {
+      setFollowUpOpen(true);
+    }
+  }, []);
 
   useEffect(() => {
     if (!conversationId) { setHandoffStatus(null); setHandoffMessage(''); return; }
@@ -85,6 +130,15 @@ export default function ClientChatPage() {
       .then(data => setHandoffStatus(data?.status ?? null))
       .catch(() => setHandoffStatus(null));
   }, [conversationId]);
+
+  useEffect(() => {
+    if (!followUpOpen) return;
+    setFollowUpLoading(true);
+    listClientHandoffs()
+      .then(setFollowUpItems)
+      .catch(() => setFollowUpItems([]))
+      .finally(() => setFollowUpLoading(false));
+  }, [followUpOpen, conversationId]);
 
   const handleSend = async () => {
     const q = input.trim();
@@ -120,12 +174,71 @@ export default function ClientChatPage() {
     } finally { setHandoffSubmitting(false); }
   };
 
+  const formatAppointmentDisplay = (isoText: string) => {
+    const parsed = new Date(isoText);
+    if (Number.isNaN(parsed.getTime())) return isoText;
+    return parsed.toLocaleString('fr-FR', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+
+  const submitFollowUpBooking = async () => {
+    if (!conversationId) {
+      setFollowUpMsg('Envoyez un premier message pour activer le suivi.');
+      return;
+    }
+
+    if (!appointmentAt) {
+      setFollowUpMsg('Choisissez une date et heure pour le rendez-vous.');
+      return;
+    }
+
+    const date = new Date(appointmentAt);
+    if (Number.isNaN(date.getTime())) {
+      setFollowUpMsg('Date/heure invalide.');
+      return;
+    }
+
+    const reason = [
+      `Demande de rendez-vous le ${formatAppointmentDisplay(date.toISOString())}.`,
+      appointmentNote.trim(),
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    setHandoffSubmitting(true);
+    setFollowUpMsg('');
+
+    try {
+      const result = await requestLawyerHandoff(conversationId, reason, appointmentPriority);
+      setFollowUpMsg(result.message);
+      setHandoffMessage(result.message);
+      if (result.status) setHandoffStatus(result.status);
+      if (result.ok) {
+        setAppointmentAt('');
+        setAppointmentNote('');
+        setAppointmentPriority('normal');
+      }
+
+      const items = await listClientHandoffs();
+      setFollowUpItems(items);
+    } finally {
+      setHandoffSubmitting(false);
+    }
+  };
+
   const displayName = profile?.full_name || user?.email?.split('@')[0] || '';
   const initials    = displayName
     ? displayName.split(' ').map((w: string) => w[0]).join('').toUpperCase().slice(0, 2)
     : 'U';
 
   const isResolved = handoffStatus === 'resolved' || handoffStatus === 'closed';
+  const isMobile = viewport === 'mobile';
+  const isTablet = viewport === 'tablet';
+  const compactNav = isMobile || isTablet;
 
   return (
     <>
@@ -133,16 +246,17 @@ export default function ClientChatPage() {
 
       <div style={{
         position: 'relative', zIndex: 1,
-        height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden',
+        height: '100dvh', minHeight: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden',
       }}>
 
         {/* ══ HEADER ══ */}
         <header style={{
-          height: 64, flexShrink: 0,
+          minHeight: 64, flexShrink: 0,
           background: 'linear-gradient(135deg, #0f1a30 0%, #1a2744 60%, #253a5e 100%)',
           borderBottom: '1px solid rgba(201,168,76,0.3)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '0 28px', position: 'relative', zIndex: 10,
+          padding: isMobile ? '10px 12px' : isTablet ? '10px 16px' : '0 28px',
+          position: 'relative', zIndex: 10, gap: isMobile ? 10 : 14, flexWrap: isMobile ? 'wrap' : 'nowrap',
         }}>
           {/* gold accent line */}
           <div style={{
@@ -151,17 +265,17 @@ export default function ClientChatPage() {
           }} />
 
           {/* Logo */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <ScalesOfJustice size={36} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 8 : 12, minWidth: 0 }}>
+            <ScalesOfJustice size={isMobile ? 30 : 36} />
             <div>
               <div style={{
                 fontFamily: "'Playfair Display', serif",
-                fontSize: 16, fontWeight: 700, color: '#c9a84c',
+                fontSize: isMobile ? 14 : 16, fontWeight: 700, color: '#c9a84c',
                 letterSpacing: '2px', lineHeight: 1.1, textShadow: GOLD_SHADOW,
               }}>AL MOUSTACHAAR</div>
               <div style={{
                 fontFamily: "'Cormorant Garamond', serif",
-                fontSize: 10, color: '#e4cf8e', letterSpacing: '4px',
+                fontSize: isMobile ? 9 : 10, color: '#e4cf8e', letterSpacing: isMobile ? '2px' : '4px',
                 textTransform: 'uppercase', opacity: 0.8, lineHeight: 1,
                 textShadow: GOLD_SHADOW,
               }}>المستشار القانوني</div>
@@ -169,12 +283,16 @@ export default function ClientChatPage() {
           </div>
 
           {/* Right actions — same as before, restyled */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
+            justifyContent: isMobile ? 'flex-start' : 'flex-end',
+            width: isMobile ? '100%' : 'auto',
+          }}>
 
             {/* Handoff status badge */}
             {handoffStatus && (
               <span style={{
-                fontSize: 11, fontWeight: 600, padding: '4px 12px',
+                fontSize: isMobile ? 10 : 11, fontWeight: 600, padding: isMobile ? '3px 10px' : '4px 12px',
                 borderRadius: 999, whiteSpace: 'nowrap',
                 background: isResolved ? 'rgba(16,185,129,0.15)' : 'rgba(201,168,76,0.15)',
                 border: `1px solid ${isResolved ? 'rgba(16,185,129,0.4)' : 'rgba(201,168,76,0.4)'}`,
@@ -189,21 +307,22 @@ export default function ClientChatPage() {
             )}
 
             {messages.length > 0 && (
-              <NavBtn label="+ Nouvelle consultation" onClick={clearChat} />
+              <NavBtn label="+ Nouvelle consultation" onClick={clearChat} compact={compactNav} />
             )}
-            <NavBtn label="Historique"   onClick={() => router.push('/client/history')} />
-            <NavBtn label="Inbox avocat" onClick={() => router.push('/client/inbox')} />
+            <NavBtn label="Suivi" onClick={() => { setFollowUpOpen(true); setFollowUpMsg(''); }} compact={compactNav} />
+            <NavBtn label="Historique"   onClick={() => router.push('/client/history')} compact={compactNav} />
+            <NavBtn label="Inbox avocat" onClick={() => router.push('/client/inbox')} compact={compactNav} />
 
             {/* User avatar + logout */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 4 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: isMobile ? 0 : 4 }}>
               <div style={{
-                width: 32, height: 32, borderRadius: '50%',
+                width: isMobile ? 28 : 32, height: isMobile ? 28 : 32, borderRadius: '50%',
                 background: 'linear-gradient(135deg, #c9a84c, #a88632)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>
                 <span style={{
                   fontFamily: "'Playfair Display', serif",
-                  fontSize: 12, fontWeight: 700, color: '#0f1a30',
+                  fontSize: isMobile ? 11 : 12, fontWeight: 700, color: '#0f1a30',
                   textShadow: '0 0 6px rgba(201,168,76,1)',
                 }}>{initials}</span>
               </div>
@@ -229,8 +348,19 @@ export default function ClientChatPage() {
         </header>
 
         {/* ══ MESSAGES ══ */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '32px 24px 16px' }} className="chat-scroll">
-          <div style={{ maxWidth: 740, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div style={{
+          flex: 1,
+          overflowY: 'auto',
+          padding: isMobile ? '18px 10px 10px' : isTablet ? '24px 18px 14px' : '32px 24px 16px',
+        }} className="chat-scroll">
+          <div style={{
+            maxWidth: 740,
+            width: '100%',
+            margin: '0 auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: isMobile ? 14 : 20,
+          }}>
 
             {convLoading && (
               <div style={{
@@ -254,7 +384,7 @@ export default function ClientChatPage() {
 
                 <h2 style={{
                   fontFamily: "'Playfair Display', serif",
-                  fontSize: 28, fontWeight: 600, color: '#1a2744',
+                  fontSize: isMobile ? 22 : 28, fontWeight: 600, color: '#1a2744',
                   marginBottom: 6, lineHeight: 1.25,
                   textShadow: '0 0 8px rgba(201,168,76,0.95), 0 0 24px rgba(201,168,76,0.65), 0 0 48px rgba(201,168,76,0.35)',
                 }}>
@@ -262,7 +392,7 @@ export default function ClientChatPage() {
                 </h2>
                 <p style={{
                   fontFamily: "'Cormorant Garamond', serif",
-                  fontSize: 16, color: '#5a5a5a',
+                  fontSize: isMobile ? 15 : 16, color: '#5a5a5a',
                   maxWidth: 400, margin: '0 auto 28px', lineHeight: 1.6,
                   textShadow: '0 0 10px rgba(201,168,76,0.70), 0 0 24px rgba(201,168,76,0.40)',
                 }}>
@@ -279,8 +409,9 @@ export default function ClientChatPage() {
                         padding: '10px 20px', borderRadius: 50, cursor: 'pointer',
                         background: 'rgba(255,255,255,0.72)', backdropFilter: 'blur(12px)',
                         border: '1px solid #d4ccc0', color: '#1a2744',
-                        fontSize: 13, fontFamily: "'DM Sans', sans-serif", fontWeight: 500,
-                        transition: 'all 0.25s', whiteSpace: 'nowrap',
+                        fontSize: isMobile ? 12 : 13, fontFamily: "'DM Sans', sans-serif", fontWeight: 500,
+                        transition: 'all 0.25s', whiteSpace: isMobile ? 'normal' : 'nowrap',
+                        maxWidth: isMobile ? '100%' : 'none', textAlign: 'center',
                       }}
                       onMouseEnter={e => {
                         const el = e.currentTarget as HTMLButtonElement;
@@ -333,7 +464,7 @@ export default function ClientChatPage() {
                   justifyContent: isUser ? 'flex-end' : 'flex-start',
                   animation: 'fadeUp 0.3s ease forwards',
                 }}>
-                  <div style={{ maxWidth: '80%', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <div style={{ maxWidth: isMobile ? '92%' : '80%', display: 'flex', flexDirection: 'column', gap: 6 }}>
 
                     {isUser ? (
                       /* User bubble — navy gradient */
@@ -453,7 +584,7 @@ export default function ClientChatPage() {
 
         {/* ══ INPUT AREA ══ */}
         <div style={{
-          padding: '12px 24px 20px', flexShrink: 0,
+          padding: isMobile ? '10px 10px 14px' : isTablet ? '12px 18px 16px' : '12px 24px 20px', flexShrink: 0,
           background: 'rgba(244,240,234,0.80)', backdropFilter: 'blur(16px)',
           borderTop: '1px solid rgba(201,168,76,0.12)',
         }}>
@@ -464,7 +595,8 @@ export default function ClientChatPage() {
               display: 'flex', alignItems: 'flex-end', gap: 10,
               background: 'rgba(255,255,255,0.72)', backdropFilter: 'blur(20px)',
               border: `1.5px solid ${inputFocused ? '#c9a84c' : '#d4ccc0'}`,
-              borderRadius: 20, padding: '10px 10px 10px 22px',
+              borderRadius: isMobile ? 16 : 20,
+              padding: isMobile ? '8px 8px 8px 14px' : '10px 10px 10px 22px',
               boxShadow: inputFocused
                 ? '0 4px 30px rgba(201,168,76,0.15), 0 0 0 3px rgba(201,168,76,0.08)'
                 : '0 4px 24px rgba(0,0,0,0.04)',
@@ -481,7 +613,7 @@ export default function ClientChatPage() {
                 rows={1}
                 style={{
                   flex: 1, border: 'none', background: 'transparent', outline: 'none',
-                  fontSize: 15, fontFamily: "'DM Sans', sans-serif", color: '#1a1a1a',
+                  fontSize: isMobile ? 16 : 15, fontFamily: "'DM Sans', sans-serif", color: '#1a1a1a',
                   lineHeight: 1.6, resize: 'none', minHeight: 24, maxHeight: 140, padding: 0,
                 }}
               />
@@ -489,7 +621,8 @@ export default function ClientChatPage() {
                 onClick={handleSend}
                 disabled={loading || !input.trim()}
                 style={{
-                  width: 42, height: 42, borderRadius: 14, border: 'none', flexShrink: 0,
+                  width: isMobile ? 38 : 42, height: isMobile ? 38 : 42,
+                  borderRadius: isMobile ? 12 : 14, border: 'none', flexShrink: 0,
                   background: loading || !input.trim()
                     ? 'rgba(201,168,76,0.35)'
                     : 'linear-gradient(135deg, #c9a84c, #a88632)',
@@ -531,7 +664,10 @@ export default function ClientChatPage() {
                 onClick={() => setHandoffOpen(true)}
                 disabled={!conversationId || handoffSubmitting}
                 style={{
-                  padding: '8px 18px', borderRadius: 10, cursor: !conversationId || handoffSubmitting ? 'not-allowed' : 'pointer',
+                  padding: isMobile ? '9px 14px' : '8px 18px',
+                  width: isMobile ? '100%' : 'auto',
+                  maxWidth: isMobile ? 360 : 'none',
+                  borderRadius: 10, cursor: !conversationId || handoffSubmitting ? 'not-allowed' : 'pointer',
                   background: !conversationId ? 'rgba(255,255,255,0.40)' : 'rgba(255,255,255,0.72)',
                   backdropFilter: 'blur(12px)',
                   border: `1px solid ${!conversationId ? 'rgba(201,168,76,0.10)' : 'rgba(201,168,76,0.30)'}`,
@@ -572,13 +708,15 @@ export default function ClientChatPage() {
         <div style={{
           position: 'fixed', inset: 0, zIndex: 50,
           background: 'rgba(15,26,48,0.65)', backdropFilter: 'blur(6px)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          padding: isMobile ? 10 : 16,
         }}>
           <div style={{
             width: '100%', maxWidth: 500,
             background: 'rgba(255,255,255,0.88)', backdropFilter: 'blur(20px)',
             borderRadius: 18, border: '1px solid rgba(201,168,76,0.25)',
-            boxShadow: '0 24px 60px rgba(15,26,48,0.30)', padding: 24,
+            boxShadow: '0 24px 60px rgba(15,26,48,0.30)',
+            padding: isMobile ? 16 : 24,
           }}>
             <h3 style={{
               fontFamily: "'Playfair Display', serif",
@@ -642,6 +780,7 @@ export default function ClientChatPage() {
               <button
                 onClick={() => setHandoffOpen(false)}
                 style={{
+                  flex: isMobile ? 1 : '0 0 auto',
                   padding: '9px 16px', borderRadius: 10,
                   border: '1px solid #d4ccc0', background: 'transparent',
                   color: '#5a5a5a', fontSize: 13, fontWeight: 600, cursor: 'pointer',
@@ -656,6 +795,7 @@ export default function ClientChatPage() {
                 onClick={submitHandoff}
                 disabled={handoffSubmitting || !handoffReason.trim()}
                 style={{
+                  flex: isMobile ? 1 : '0 0 auto',
                   padding: '9px 16px', borderRadius: 10, border: 'none',
                   background: handoffSubmitting || !handoffReason.trim()
                     ? 'rgba(201,168,76,0.35)'
@@ -668,6 +808,276 @@ export default function ClientChatPage() {
               >
                 {handoffSubmitting ? 'Envoi…' : 'Envoyer la demande'}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {followUpOpen && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 52,
+          background: 'rgba(15,26,48,0.58)',
+          backdropFilter: 'blur(6px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: isMobile ? 10 : 16,
+        }}>
+          <div style={{
+            width: '100%',
+            maxWidth: 760,
+            background: 'rgba(255,255,255,0.90)',
+            backdropFilter: 'blur(18px)',
+            borderRadius: 18,
+            border: '1px solid rgba(201,168,76,0.28)',
+            boxShadow: '0 24px 60px rgba(15,26,48,0.30)',
+            padding: isMobile ? 14 : 20,
+          }}>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: 14,
+              gap: 12,
+            }}>
+              <div>
+                <h3 style={{
+                  fontFamily: "'Playfair Display', serif",
+                  fontSize: isMobile ? 17 : 19,
+                  color: '#1a2744',
+                  marginBottom: 4,
+                }}>
+                  Suivi avocat
+                </h3>
+                <p style={{ fontSize: 12.5, color: '#5a5a5a', fontFamily: "'DM Sans', sans-serif" }}>
+                  Réservez un rendez-vous et suivez les mises à jour du dossier.
+                </p>
+              </div>
+              <button
+                onClick={() => setFollowUpOpen(false)}
+                style={{
+                  border: '1px solid rgba(201,168,76,0.32)',
+                  background: 'rgba(255,255,255,0.75)',
+                  color: '#7a6330',
+                  borderRadius: 10,
+                  padding: '7px 12px',
+                  cursor: 'pointer',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  fontFamily: "'DM Sans', sans-serif",
+                }}
+              >
+                Fermer
+              </button>
+            </div>
+
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: isMobile ? '1fr' : '1fr 1.05fr',
+              gap: 14,
+              alignItems: 'start',
+            }}>
+              <div style={{
+                border: '1px solid rgba(201,168,76,0.22)',
+                borderRadius: 14,
+                padding: isMobile ? 12 : 14,
+                background: 'rgba(255,255,255,0.72)',
+              }}>
+                <label style={{
+                  display: 'block',
+                  fontSize: 12,
+                  color: '#3f3f46',
+                  marginBottom: 6,
+                  fontWeight: 600,
+                  fontFamily: "'DM Sans', sans-serif",
+                }}>
+                  Date et heure du rendez-vous
+                </label>
+                <input
+                  type="datetime-local"
+                  value={appointmentAt}
+                  onChange={e => setAppointmentAt(e.target.value)}
+                  style={{
+                    width: '100%',
+                    borderRadius: 10,
+                    border: '1.5px solid #d4ccc0',
+                    padding: '9px 10px',
+                    fontSize: 13,
+                    fontFamily: "'DM Sans', sans-serif",
+                    background: '#fff',
+                    marginBottom: 10,
+                    outline: 'none',
+                  }}
+                />
+
+                <label style={{
+                  display: 'block',
+                  fontSize: 12,
+                  color: '#3f3f46',
+                  marginBottom: 6,
+                  fontWeight: 600,
+                  fontFamily: "'DM Sans', sans-serif",
+                }}>
+                  Priorité
+                </label>
+                <select
+                  value={appointmentPriority}
+                  onChange={e => setAppointmentPriority(e.target.value as HandoffPriority)}
+                  style={{
+                    width: '100%',
+                    borderRadius: 10,
+                    border: '1.5px solid #d4ccc0',
+                    padding: '9px 10px',
+                    fontSize: 13,
+                    fontFamily: "'DM Sans', sans-serif",
+                    background: '#fff',
+                    marginBottom: 10,
+                    outline: 'none',
+                  }}
+                >
+                  <option value="normal">Normale</option>
+                  <option value="urgent">Urgente</option>
+                </select>
+
+                <label style={{
+                  display: 'block',
+                  fontSize: 12,
+                  color: '#3f3f46',
+                  marginBottom: 6,
+                  fontWeight: 600,
+                  fontFamily: "'DM Sans', sans-serif",
+                }}>
+                  Détails
+                </label>
+                <textarea
+                  value={appointmentNote}
+                  onChange={e => setAppointmentNote(e.target.value)}
+                  rows={4}
+                  placeholder="Objet du rendez-vous, questions à traiter, pièces en attente..."
+                  style={{
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    borderRadius: 10,
+                    border: '1.5px solid #d4ccc0',
+                    padding: '10px 12px',
+                    fontSize: 13,
+                    fontFamily: "'DM Sans', sans-serif",
+                    background: '#fff',
+                    resize: 'vertical',
+                    outline: 'none',
+                  }}
+                />
+
+                <button
+                  onClick={submitFollowUpBooking}
+                  disabled={handoffSubmitting}
+                  style={{
+                    marginTop: 10,
+                    width: '100%',
+                    borderRadius: 10,
+                    border: 'none',
+                    padding: '10px 14px',
+                    cursor: handoffSubmitting ? 'not-allowed' : 'pointer',
+                    background: handoffSubmitting
+                      ? 'rgba(201,168,76,0.40)'
+                      : 'linear-gradient(135deg, #c9a84c, #a88632)',
+                    color: '#0f1a30',
+                    fontWeight: 700,
+                    fontSize: 13,
+                    fontFamily: "'DM Sans', sans-serif",
+                  }}
+                >
+                  {handoffSubmitting ? 'Envoi...' : 'Réserver le suivi'}
+                </button>
+
+                {followUpMsg && (
+                  <p style={{
+                    marginTop: 8,
+                    fontSize: 12,
+                    color: '#5a5a5a',
+                    fontFamily: "'DM Sans', sans-serif",
+                  }}>
+                    {followUpMsg}
+                  </p>
+                )}
+              </div>
+
+              <div style={{
+                border: '1px solid rgba(201,168,76,0.22)',
+                borderRadius: 14,
+                padding: isMobile ? 12 : 14,
+                background: 'rgba(255,255,255,0.72)',
+                maxHeight: isMobile ? 240 : 350,
+                overflowY: 'auto',
+              }} className="chat-scroll">
+                <p style={{
+                  fontSize: 13,
+                  fontWeight: 700,
+                  color: '#1a2744',
+                  marginBottom: 8,
+                  fontFamily: "'DM Sans', sans-serif",
+                }}>
+                  Notifications et mises à jour avocat
+                </p>
+
+                {followUpLoading && (
+                  <p style={{ fontSize: 12, color: '#8a8a8a', fontFamily: "'DM Sans', sans-serif" }}>
+                    Chargement...
+                  </p>
+                )}
+
+                {!followUpLoading && followUpItems.length === 0 && (
+                  <p style={{ fontSize: 12, color: '#8a8a8a', fontFamily: "'DM Sans', sans-serif" }}>
+                    Aucune mise à jour pour le moment.
+                  </p>
+                )}
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {followUpItems.map(item => (
+                    <div key={item.id} style={{
+                      border: '1px solid rgba(201,168,76,0.20)',
+                      borderRadius: 10,
+                      padding: '8px 10px',
+                      background: 'rgba(255,255,255,0.82)',
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
+                        <span style={{
+                          fontSize: 11,
+                          borderRadius: 999,
+                          padding: '2px 8px',
+                          background: 'rgba(201,168,76,0.16)',
+                          border: '1px solid rgba(201,168,76,0.34)',
+                          color: '#8a6a1f',
+                          fontWeight: 700,
+                          fontFamily: "'DM Sans', sans-serif",
+                        }}>
+                          {HANDOFF_UPDATE_LABEL[item.status]}
+                        </span>
+                        <span style={{ fontSize: 11, color: '#8a8a8a', fontFamily: "'DM Sans', sans-serif" }}>
+                          {new Date(item.updated_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}
+                        </span>
+                      </div>
+                      <p style={{
+                        fontSize: 12.5,
+                        color: '#30313a',
+                        marginBottom: 2,
+                        fontFamily: "'DM Sans', sans-serif",
+                      }}>
+                        {item.reason}
+                      </p>
+                      <p style={{
+                        fontSize: 11,
+                        color: '#8a8a8a',
+                        fontFamily: "'DM Sans', sans-serif",
+                      }}>
+                        Conversation: {item.conversation_title || 'Consultation'}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>

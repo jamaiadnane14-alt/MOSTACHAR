@@ -29,6 +29,10 @@ type ParsedAssistantPayload = {
   actions: unknown;
 };
 
+type LlmAttemptResult =
+  | { ok: true; provider: LlmProvider; model: string; message: string }
+  | { ok: false; provider: LlmProvider; model: string; error: string };
+
 const SYSTEM_PROMPT = [
   'You are an internal assistant for a Moroccan legal platform.',
   'You support the admin team only.',
@@ -195,6 +199,100 @@ function getLlmConfig(): { ok: true; config: LlmConfig } | { ok: false; error: s
   };
 }
 
+function getFallbackLlmConfig(primaryProvider: LlmProvider): LlmConfig | null {
+  if (primaryProvider === 'openrouter' && process.env.GROQ_API_KEY) {
+    return {
+      provider: 'groq',
+      endpoint: process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1/chat/completions',
+      model: process.env.GROQ_MODEL || process.env.ASSISTANT_FALLBACK_MODEL || 'llama-3.1-8b-instant',
+      headers: {
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+    };
+  }
+
+  if (primaryProvider === 'groq' && process.env.OPENROUTER_API_KEY) {
+    return {
+      provider: 'openrouter',
+      endpoint: process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1/chat/completions',
+      model: process.env.OPENROUTER_MODEL || process.env.ASSISTANT_FALLBACK_MODEL || 'qwen/qwen3-14b',
+      headers: {
+        Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+        'Content-Type': 'application/json',
+        ...(process.env.OPENROUTER_SITE_URL ? { 'HTTP-Referer': process.env.OPENROUTER_SITE_URL } : {}),
+        ...(process.env.OPENROUTER_APP_NAME ? { 'X-Title': process.env.OPENROUTER_APP_NAME } : {}),
+      },
+    };
+  }
+
+  return null;
+}
+
+async function requestLlmMessage(config: LlmConfig, query: string, targetUserId: string, contextString: string): Promise<LlmAttemptResult> {
+  const aiRes = await fetch(config.endpoint, {
+    method: 'POST',
+    headers: config.headers,
+    body: JSON.stringify({
+      model: config.model,
+      temperature: getTemperature(),
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        {
+          role: 'user',
+          content: `TargetUserId: ${targetUserId || 'null'}\nQuery: ${query}\nContext: ${contextString}`,
+        },
+      ],
+    }),
+  });
+
+  const raw = await aiRes.text();
+
+  let aiData: {
+    choices?: Array<{ message?: { content?: string } }>;
+    error?: { message?: string };
+    message?: string;
+  } | null = null;
+
+  try {
+    aiData = raw ? (JSON.parse(raw) as typeof aiData) : null;
+  } catch {
+    aiData = null;
+  }
+
+  if (!aiRes.ok) {
+    const upstreamError =
+      aiData?.error?.message ||
+      aiData?.message ||
+      raw?.trim() ||
+      `${config.provider} error (${aiRes.status})`;
+
+    return {
+      ok: false,
+      provider: config.provider,
+      model: config.model,
+      error: trimText(upstreamError, 220),
+    };
+  }
+
+  const assistantMessage = aiData?.choices?.[0]?.message?.content;
+  if (typeof assistantMessage !== 'string' || !assistantMessage.trim()) {
+    return {
+      ok: false,
+      provider: config.provider,
+      model: config.model,
+      error: 'Assistant response is empty.',
+    };
+  }
+
+  return {
+    ok: true,
+    provider: config.provider,
+    model: config.model,
+    message: assistantMessage,
+  };
+}
+
 function buildAuthClient(req: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -339,37 +437,43 @@ export async function POST(req: NextRequest) {
 
     const contextString = JSON.stringify(context).slice(0, MAX_CONTEXT_CHARS);
 
-    const aiRes = await fetch(llm.config.endpoint, {
-      method: 'POST',
-      headers: llm.config.headers,
-      body: JSON.stringify({
-        model: llm.config.model,
-        temperature: getTemperature(),
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          {
-            role: 'user',
-            content: `TargetUserId: ${targetUserId || 'null'}\nQuery: ${query}\nContext: ${contextString}`,
-          },
-        ],
-      }),
-    });
+    const attempts: LlmConfig[] = [llm.config];
+    const fallback = getFallbackLlmConfig(llm.config.provider);
+    if (fallback) attempts.push(fallback);
 
-    const aiData = (await aiRes.json().catch(() => null)) as
-      | {
-          choices?: Array<{ message?: { content?: string } }>;
-          error?: { message?: string };
-        }
-      | null;
+    const failures: Array<{ provider: LlmProvider; model: string; error: string }> = [];
+    let assistantMessage = '';
+    let providerUsed: LlmProvider = llm.config.provider;
+    let modelUsed = llm.config.model;
 
-    if (!aiRes.ok) {
-      const upstreamError = aiData?.error?.message || `${llm.config.provider} error (${aiRes.status})`;
-      return NextResponse.json({ error: upstreamError }, { status: 502 });
+    for (const config of attempts) {
+      const result = await requestLlmMessage(config, query, targetUserId, contextString);
+      if (result.ok) {
+        assistantMessage = result.message;
+        providerUsed = result.provider;
+        modelUsed = result.model;
+        break;
+      }
+
+      failures.push({
+        provider: result.provider,
+        model: result.model,
+        error: result.error,
+      });
     }
 
-    const assistantMessage = aiData?.choices?.[0]?.message?.content;
-    if (typeof assistantMessage !== 'string' || !assistantMessage.trim()) {
-      return NextResponse.json({ error: 'Assistant response is empty.' }, { status: 502 });
+    if (!assistantMessage) {
+      const diagnostic = failures
+        .map(entry => `${entry.provider}/${entry.model}: ${entry.error}`)
+        .join(' | ');
+      return NextResponse.json(
+        {
+          error:
+            'Le fournisseur IA est indisponible pour le moment. Verifiez la cle API, le modele configure et les credits fournisseur.',
+          details: diagnostic,
+        },
+        { status: 502 }
+      );
     }
 
     const parsedPayload = parseAssistantPayload(assistantMessage);
@@ -437,8 +541,8 @@ export async function POST(req: NextRequest) {
         messages: context.messages.length,
         handoffs: context.handoffs.length,
         caseNotes: context.case_notes.length,
-        provider: llm.config.provider,
-        model: llm.config.model,
+        provider: providerUsed,
+        model: modelUsed,
         scopedUserId,
         logSaved,
         remindersCreated,

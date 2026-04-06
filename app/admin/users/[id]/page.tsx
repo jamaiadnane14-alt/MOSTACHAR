@@ -237,6 +237,7 @@ export default function UserDetailPage() {
       const data = (await res.json()) as {
         response?: string;
         error?: string;
+        details?: string;
         meta?: {
           logSaved?: boolean;
           remindersCreated?: number;
@@ -245,7 +246,7 @@ export default function UserDetailPage() {
       };
 
       if (!res.ok) {
-        throw new Error(data.error || 'Assistant indisponible.');
+        throw new Error(data.details ? `${data.error || 'Assistant indisponible.'} (${data.details})` : data.error || 'Assistant indisponible.');
       }
 
       if (typeof data.response !== 'string') {

@@ -33,6 +33,7 @@ export default function ClientInboxPage() {
   const { user, profile } = useAuth();
   const [items, setItems] = useState<ClientHandoffItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
 
   const displayName = profile?.full_name || user?.email?.split('@')[0] || '';
   const initials = displayName ? displayName.split(' ').map((w: string) => w[0]).join('').toUpperCase().slice(0, 2) : 'U';
@@ -41,6 +42,13 @@ export default function ClientInboxPage() {
     listClientHandoffs()
       .then(setItems)
       .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 640);
+    onResize();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
   }, []);
 
   const handleSignOut = async () => {
@@ -52,13 +60,15 @@ export default function ClientInboxPage() {
     <div style={{ minHeight: '100vh', background: '#F9F7F2', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
       <header
         style={{
-          padding: '0 20px',
-          height: 56,
+          padding: isMobile ? '10px 12px' : '0 20px',
+          minHeight: 56,
           background: '#fff',
           borderBottom: '1px solid #E5E7EB',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          gap: isMobile ? 8 : 12,
+          flexWrap: isMobile ? 'wrap' : 'nowrap',
           position: 'sticky',
           top: 0,
           zIndex: 10,
@@ -81,17 +91,17 @@ export default function ClientInboxPage() {
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', width: isMobile ? '100%' : 'auto' }}>
           <button
             onClick={() => router.push('/client/chat')}
             style={{
-              padding: '6px 14px',
+              padding: isMobile ? '6px 10px' : '6px 14px',
               borderRadius: '8px',
               cursor: 'pointer',
               background: '#F9F7F2',
               border: '1px solid #E5E7EB',
               color: '#6B7280',
-              fontSize: '12.5px',
+              fontSize: isMobile ? '11.5px' : '12.5px',
               fontWeight: 500,
             }}
           >
@@ -100,17 +110,32 @@ export default function ClientInboxPage() {
           <button
             onClick={() => router.push('/client/history')}
             style={{
-              padding: '6px 14px',
+              padding: isMobile ? '6px 10px' : '6px 14px',
               borderRadius: '8px',
               cursor: 'pointer',
               background: '#F9F7F2',
               border: '1px solid #E5E7EB',
               color: '#6B7280',
-              fontSize: '12.5px',
+              fontSize: isMobile ? '11.5px' : '12.5px',
               fontWeight: 500,
             }}
           >
             Historique
+          </button>
+          <button
+            onClick={() => router.push('/client/chat?suivi=1')}
+            style={{
+              padding: isMobile ? '6px 10px' : '6px 14px',
+              borderRadius: '8px',
+              cursor: 'pointer',
+              background: '#F9F7F2',
+              border: '1px solid #E5E7EB',
+              color: '#6B7280',
+              fontSize: isMobile ? '11.5px' : '12.5px',
+              fontWeight: 500,
+            }}
+          >
+            Suivi
           </button>
           <div
             style={{
