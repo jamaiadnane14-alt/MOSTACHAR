@@ -1,5 +1,5 @@
 'use client';
-import { MessageSquare, FileText, Grid2x2, BarChart2, Users, Settings } from 'lucide-react';
+import { MessageSquare, FileText, Grid2x2, Users, Settings } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 
@@ -8,7 +8,6 @@ const TOP_ITEMS = [
   { icon: <FileText      size={22} strokeWidth={1.8} />, href: '/laws',             label: 'Documents' },
   { icon: <Grid2x2       size={22} strokeWidth={1.8} />, href: '/dashboard',        label: 'Tableau de bord' },
   { icon: <Users         size={22} strokeWidth={1.8} />, href: '/admin/users',      label: 'Utilisateurs' },
-  { icon: <BarChart2     size={22} strokeWidth={1.8} />, href: '/admin/analytics',  label: 'Analytiques' },
 ];
 
 const BOTTOM_ITEMS = [
