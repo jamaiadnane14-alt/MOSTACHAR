@@ -203,6 +203,45 @@ function AssistantBtn() {
   );
 }
 
+function RemindersBtn() {
+  const pathname = usePathname();
+  const active = !!pathname?.startsWith('/admin/reminders');
+
+  return (
+    <Link
+      href="/admin/reminders"
+      title="Gestion des rappels"
+      style={{
+        display: 'flex', alignItems: 'center', gap: 6,
+        padding: '7px 14px', borderRadius: 8,
+        border: `1px solid ${active ? 'rgba(201,168,76,0.5)' : 'rgba(201,168,76,0.25)'}`,
+        background: active ? 'rgba(201,168,76,0.18)' : 'rgba(201,168,76,0.08)',
+        color: active ? '#e4cf8e' : 'rgba(201,168,76,0.75)',
+        fontSize: 13, fontFamily: "'DM Sans', sans-serif", fontWeight: 600,
+        textDecoration: 'none', transition: 'all 0.25s',
+        textShadow: GOLD_SHADOW,
+      }}
+      onMouseEnter={(e) => {
+        const el = e.currentTarget as HTMLAnchorElement;
+        el.style.background = 'rgba(201,168,76,0.18)';
+        el.style.color = '#e4cf8e';
+        el.style.borderColor = 'rgba(201,168,76,0.5)';
+      }}
+      onMouseLeave={(e) => {
+        if (!active) {
+          const el = e.currentTarget as HTMLAnchorElement;
+          el.style.background = 'rgba(201,168,76,0.08)';
+          el.style.color = 'rgba(201,168,76,0.75)';
+          el.style.borderColor = 'rgba(201,168,76,0.25)';
+        }
+      }}
+    >
+      <Clock size={15} strokeWidth={1.8} />
+      Rappels
+    </Link>
+  );
+}
+
 function UserPill() {
   const router = useRouter();
   const { profile } = useAuth();
@@ -306,6 +345,7 @@ export default function TopBar() {
       {/* ── Right side ── */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
         <AssistantBtn />
+        <RemindersBtn />
         <UserPill />
       </div>
     </header>

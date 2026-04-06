@@ -92,12 +92,31 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error('Appointment insert error:', error);
+      return NextResponse.json({
+        error: error.message,
+        details: error.code || error.hint || 'Database error'
+      }, { status: 500 });
+    }
+
+    // Create associated reminder
+    const reminderResult = await supabase
+      .from('user_reminders')
+      .insert({
+        user_id: auth.user!.id,
+        title: `📅 Rendez-vous: ${title}`,
+        reminder_at: scheduled_at,
+        status: 'pending',
+      });
+
+    if (reminderResult.error) {
+      console.warn('Reminder creation warning (appointment still created):', reminderResult.error);
     }
 
     return NextResponse.json(data, { status: 201 });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unexpected error.';
+    console.error('Appointment POST error:', message, err);
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

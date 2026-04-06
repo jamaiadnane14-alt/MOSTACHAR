@@ -107,8 +107,14 @@ export default function ClientInboxPage() {
         setShowBookingModal(false);
         await loadAppointments();
       } else {
-        alert('Erreur lors de la réservation.');
+        const errData = await res.json().catch(() => ({}));
+        const errorMsg = errData.error || 'Erreur lors de la réservation.';
+        console.error('Booking error:', errorMsg, errData);
+        alert(errorMsg);
       }
+    } catch (err) {
+      console.error('Booking request error:', err);
+      alert('Erreur réseau lors de la réservation.');
     } finally {
       setBookingSubmitting(false);
     }

@@ -85,45 +85,6 @@ function formatDateTime(date: string) {
   });
 }
 
-function toLocalDateTimeInput(date: string) {
-  const parsed = new Date(date);
-  if (Number.isNaN(parsed.getTime())) return '';
-  const local = new Date(parsed.getTime() - parsed.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 16);
-}
-
-function normalizeReminderStatus(value: string): ReminderStatus | null {
-  const cleaned = value.trim().toLowerCase();
-  if (cleaned === 'pending' || cleaned === 'done' || cleaned === 'canceled') {
-    return cleaned;
-  }
-  return null;
-}
-
-const STATUS_LABEL: Record<ReminderStatus, string> = {
-  pending:  'En attente',
-  done:     'Fait',
-  canceled: 'Annule',
-};
-
-const STATUS_THEME: Record<ReminderStatus, { color: string; bg: string; border: string }> = {
-  pending: {
-    color: '#8B5E00',
-    bg: 'rgba(201,168,76,0.22)',
-    border: 'rgba(201,168,76,0.42)',
-  },
-  done: {
-    color: '#3B4556',
-    bg: 'rgba(148,163,184,0.22)',
-    border: 'rgba(148,163,184,0.40)',
-  },
-  canceled: {
-    color: '#8A1C1C',
-    bg: 'rgba(220,38,38,0.16)',
-    border: 'rgba(220,38,38,0.34)',
-  },
-};
-
 export default function AssistantPage() {
   const [query, setQuery] = useState('');
   const [targetUserId, setTargetUserId] = useState('');
@@ -139,39 +100,20 @@ export default function AssistantPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [logs, setLogs] = useState<AssistantLogRow[]>([]);
-  const [reminders, setReminders] = useState<UserReminder[]>([]);
   const [clientDirectory, setClientDirectory] = useState<Record<string, ClientLite>>({});
-  const [dataLoading, setDataLoading] = useState(true);
-  const [logRefreshTick, setLogRefreshTick] = useState(0);
-  const [reminderSavingId, setReminderSavingId] = useState<string | null>(null);
 
   const loadHistory = useCallback(async () => {
-    setDataLoading(true);
-
     const db = getBrowserClient();
-    const [logsRes, remindersRes] = await Promise.all([
-      db
-        .from('assistant_user_logs')
-        .select('id, user_id, query, response, actions, created_at')
-        .order('created_at', { ascending: false })
-        .limit(40),
-      db
-        .from('user_reminders')
-        .select('id, user_id, title, notes, reminder_at, status, created_at')
-        .order('reminder_at', { ascending: true })
-        .limit(60),
-    ]);
+    const { data: logsData, error: logsError } = await db
+      .from('assistant_user_logs')
+      .select('id, user_id, query, response, actions, created_at')
+      .order('created_at', { ascending: false })
+      .limit(40);
 
-    const nextLogs = !logsRes.error ? ((logsRes.data ?? []) as AssistantLogRow[]) : [];
-    const nextReminders = !remindersRes.error ? ((remindersRes.data ?? []) as UserReminder[]) : [];
-
+    const nextLogs = !logsError ? ((logsData ?? []) as AssistantLogRow[]) : [];
     setLogs(nextLogs);
-    setReminders(nextReminders);
 
     const userIds = new Set<string>();
-    for (const row of nextReminders) {
-      if (row.user_id) userIds.add(row.user_id);
-    }
     for (const row of nextLogs) {
       if (row.user_id) userIds.add(row.user_id);
     }
@@ -192,13 +134,11 @@ export default function AssistantPage() {
         });
       }
     }
-
-    setDataLoading(false);
   }, []);
 
   useEffect(() => {
     loadHistory();
-  }, [loadHistory, logRefreshTick]);
+  }, [loadHistory]);
 
   useEffect(() => {
     const term = clientSearch.trim();
@@ -289,101 +229,13 @@ export default function AssistantPage() {
       setShowMeta(true);
 
       if (persistJournal) {
-        setLogRefreshTick(t => t + 1);
+        await loadHistory();
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur inconnue.');
     } finally {
       setLoading(false);
     }
-  };
-
-  const updateReminder = async (
-    reminderId: string,
-    patch: Partial<Pick<UserReminder, 'title' | 'notes' | 'reminder_at' | 'status'>>
-  ) => {
-    setReminderSavingId(reminderId);
-    setError(null);
-
-    const { error: err } = await getBrowserClient()
-      .from('user_reminders')
-      .update(patch)
-      .eq('id', reminderId);
-
-    if (err) {
-      setError(`Mise a jour du rappel impossible: ${err.message}`);
-    } else {
-      setReminders(prev => prev.map(r => (r.id === reminderId ? { ...r, ...patch } : r)));
-    }
-
-    setReminderSavingId(null);
-  };
-
-  const postponeReminder = async (reminder: UserReminder) => {
-    const current = new Date(reminder.reminder_at);
-    const plusOneDay = Number.isNaN(current.getTime())
-      ? reminder.reminder_at
-      : new Date(current.getTime() + 24 * 60 * 60 * 1000).toISOString();
-
-    const nextRaw = window.prompt(
-      'Nouvelle date/heure du rappel (ex: 2026-05-20T15:00)',
-      toLocalDateTimeInput(plusOneDay)
-    );
-
-    if (nextRaw === null) return;
-
-    const parsed = new Date(nextRaw);
-    if (Number.isNaN(parsed.getTime())) {
-      setError('Date/heure invalide pour le report.');
-      return;
-    }
-
-    await updateReminder(reminder.id, {
-      reminder_at: parsed.toISOString(),
-      status: 'pending',
-    });
-  };
-
-  const editReminder = async (reminder: UserReminder) => {
-    const titleRaw = window.prompt('Titre du rappel', reminder.title);
-    if (titleRaw === null) return;
-
-    const title = titleRaw.trim();
-    if (!title) {
-      setError('Le titre du rappel ne peut pas etre vide.');
-      return;
-    }
-
-    const notesRaw = window.prompt('Notes (optionnel)', reminder.notes ?? '');
-    if (notesRaw === null) return;
-
-    const dateRaw = window.prompt(
-      'Date/heure du rappel (ex: 2026-05-20T15:00)',
-      toLocalDateTimeInput(reminder.reminder_at)
-    );
-    if (dateRaw === null) return;
-
-    const parsedDate = new Date(dateRaw);
-    if (Number.isNaN(parsedDate.getTime())) {
-      setError('Date/heure invalide.');
-      return;
-    }
-
-    const statusRaw = window.prompt('Statut (pending, done, canceled)', reminder.status);
-    if (statusRaw === null) return;
-
-    const status = normalizeReminderStatus(statusRaw);
-    if (!status) {
-      setError('Statut invalide. Utilisez pending, done ou canceled.');
-      return;
-    }
-
-    await updateReminder(reminder.id, {
-      title,
-      notes: notesRaw.trim() ? notesRaw.trim() : null,
-      reminder_at: parsedDate.toISOString(),
-      status,
-    });
   };
 
   const selectClient = (client: ClientLite) => {
@@ -396,13 +248,6 @@ export default function AssistantPage() {
     setTargetUserId('');
     setClientSearch('');
     setClientMatches([]);
-  };
-
-  const getClientLabel = (userId: string) => {
-    const known = clientDirectory[userId];
-    if (known?.full_name && known.full_name.trim()) return known.full_name.trim();
-    if (known?.email) return known.email;
-    return `Client ${userId.slice(0, 8)}...`;
   };
 
   const topSummary = responseMeta
@@ -987,126 +832,6 @@ export default function AssistantPage() {
                     </div>
                   </div>
                 )}
-              </div>
-            )}
-          </div>
-
-          <div
-            style={{
-              border: '1px solid rgba(185,155,84,0.46)',
-              borderRadius: 12,
-              background: 'rgba(255,255,255,0.82)',
-              padding: '10px 12px',
-            }}
-          >
-            <p style={{ margin: '0 0 10px', fontSize: 32, fontWeight: 500, color: '#1E293B', lineHeight: 1.1 }}>
-              Gestion des Rappels (Journal et Workflow)
-            </p>
-
-            {dataLoading && (
-              <p style={{ margin: 0, fontSize: 13, color: 'rgba(71,85,105,0.80)' }}>Chargement...</p>
-            )}
-
-            {!dataLoading && reminders.length === 0 && (
-              <p style={{ margin: 0, fontSize: 13, color: 'rgba(71,85,105,0.80)' }}>
-                Aucun rappel pour le moment.
-              </p>
-            )}
-
-            {!dataLoading && reminders.length > 0 && (
-              <div style={{ display: 'grid' }}>
-                {reminders.map((reminder, index) => (
-                  <div
-                    key={reminder.id}
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-                      alignItems: 'start',
-                      gap: 12,
-                      padding: '9px 4px',
-                      borderTop: index === 0 ? '1px solid rgba(226,232,240,0.84)' : '1px solid rgba(226,232,240,0.75)',
-                    }}
-                  >
-                    <div>
-                      <p style={{ margin: 0, fontSize: 17, color: '#1E293B', fontWeight: 500 }}>
-                        {getClientLabel(reminder.user_id)}
-                      </p>
-                      <p style={{ margin: '2px 0 0', fontSize: 11.5, color: 'rgba(71,85,105,0.78)' }}>
-                        {formatDateTime(reminder.reminder_at)}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p style={{ margin: 0, fontSize: 17, color: '#1E293B', fontWeight: 500 }}>{reminder.title}</p>
-                      {reminder.notes && (
-                        <p
-                          style={{
-                            margin: '2px 0 0',
-                            fontSize: 12,
-                            color: 'rgba(71,85,105,0.86)',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {reminder.notes}
-                        </p>
-                      )}
-                    </div>
-
-                    <span
-                      style={{
-                        justifySelf: 'start',
-                        fontSize: 14,
-                        fontWeight: 600,
-                        borderRadius: 999,
-                        padding: '4px 12px',
-                        color: STATUS_THEME[reminder.status].color,
-                        background: STATUS_THEME[reminder.status].bg,
-                        border: `1px solid ${STATUS_THEME[reminder.status].border}`,
-                      }}
-                    >
-                      {STATUS_LABEL[reminder.status]}
-                    </span>
-
-                    <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
-                      <button
-                        type="button"
-                        onClick={() => postponeReminder(reminder)}
-                        disabled={reminderSavingId === reminder.id}
-                        style={{
-                          borderRadius: 10,
-                          border: '1px solid rgba(162,131,58,0.85)',
-                          background: 'rgba(201,168,76,0.82)',
-                          color: '#1E293B',
-                          fontSize: 15,
-                          fontWeight: 600,
-                          padding: '7px 12px',
-                          cursor: reminderSavingId === reminder.id ? 'not-allowed' : 'pointer',
-                        }}
-                      >
-                        Reporter
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => editReminder(reminder)}
-                        disabled={reminderSavingId === reminder.id}
-                        style={{
-                          borderRadius: 10,
-                          border: '1px solid rgba(148,163,184,0.56)',
-                          background: 'rgba(255,255,255,0.90)',
-                          color: '#1E293B',
-                          fontSize: 15,
-                          fontWeight: 600,
-                          padding: '7px 12px',
-                          cursor: reminderSavingId === reminder.id ? 'not-allowed' : 'pointer',
-                        }}
-                      >
-                        Modifier
-                      </button>
-                    </div>
-                  </div>
-                ))}
               </div>
             )}
           </div>

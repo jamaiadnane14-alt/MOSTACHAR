@@ -511,3 +511,41 @@ create policy "reminders_admin_insert" on user_reminders
 drop policy if exists "reminders_admin_update" on user_reminders;
 create policy "reminders_admin_update" on user_reminders
   for update using (auth_is_admin()) with check (auth_is_admin());
+
+-- ── Client Appointments ────────────────────
+create table if not exists client_appointments (
+  id            uuid default gen_random_uuid() primary key,
+  user_id       uuid not null references profiles(id) on delete cascade,
+  title         text not null,
+  scheduled_at  timestamptz not null,
+  status        text not null default 'pending' check (status in ('pending','confirmed','cancelled')),
+  created_at    timestamptz default now(),
+  updated_at    timestamptz default now()
+);
+
+create index if not exists idx_client_appointments_user_id
+  on client_appointments(user_id);
+
+create index if not exists idx_client_appointments_scheduled_at
+  on client_appointments(scheduled_at);
+
+drop trigger if exists trg_client_appointments_updated_at on client_appointments;
+create trigger trg_client_appointments_updated_at
+  before update on client_appointments
+  for each row execute function set_row_updated_at();
+
+alter table client_appointments enable row level security;
+
+-- Clients can view/insert their own appointments
+drop policy if exists "appointments_user_select" on client_appointments;
+create policy "appointments_user_select" on client_appointments
+  for select using (auth.uid() = user_id);
+
+drop policy if exists "appointments_user_insert" on client_appointments;
+create policy "appointments_user_insert" on client_appointments
+  for insert with check (auth.uid() = user_id);
+
+-- Admins can view all appointments
+drop policy if exists "appointments_admin_select" on client_appointments;
+create policy "appointments_admin_select" on client_appointments
+  for select using (auth_is_admin());
