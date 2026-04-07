@@ -31,7 +31,12 @@ export default function WelcomeBlock({ onChipClick }: WelcomeBlockProps) {
       {/* Main heading */}
       <h1 style={{
         fontFamily: "'Playfair Display', serif",
-        fontSize: 32, fontWeight: 600, color: '#1a2744',
+        fontSize: 32, fontWeight: 600,
+        color: '#c9a84c',
+        backgroundImage: 'linear-gradient(120deg, #f7e3a2 0%, #d8b560 34%, #c9a84c 58%, #9c7520 100%)',
+        WebkitBackgroundClip: 'text',
+        backgroundClip: 'text',
+        WebkitTextFillColor: 'transparent',
         lineHeight: 1.25, marginBottom: 6,
         textShadow: '0 0 8px rgba(201,168,76,0.95), 0 0 24px rgba(201,168,76,0.65), 0 0 48px rgba(201,168,76,0.35)',
       }}>
@@ -40,7 +45,12 @@ export default function WelcomeBlock({ onChipClick }: WelcomeBlockProps) {
       <span style={{
         display: 'block',
         fontFamily: "'Playfair Display', serif",
-        fontSize: 22, fontWeight: 500, color: '#c9a84c',
+        fontSize: 22, fontWeight: 500,
+        color: '#c9a84c',
+        backgroundImage: 'linear-gradient(120deg, #f7e3a2 0%, #d8b560 34%, #c9a84c 58%, #9c7520 100%)',
+        WebkitBackgroundClip: 'text',
+        backgroundClip: 'text',
+        WebkitTextFillColor: 'transparent',
         marginTop: 4,
         textShadow: '0 0 6px rgba(201,168,76,1), 0 0 18px rgba(201,168,76,0.85), 0 0 36px rgba(201,168,76,0.55)',
       }}>

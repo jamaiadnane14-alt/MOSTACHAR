@@ -23,7 +23,7 @@ const STATUS_LABEL: Record<HandoffStatus, string> = {
 
 function statusStyle(status: HandoffStatus): { bg: string; color: string; border: string } {
   if (status === 'requested') return { bg: '#FEF3C7', color: '#9A6D00', border: '#FDE68A' };
-  if (status === 'in_review') return { bg: '#DBEAFE', color: '#1D4ED8', border: '#93C5FD' };
+  if (status === 'in_review') return { bg: '#f5ecce', color: '#a88632', border: '#e4cf8e' };
   if (status === 'resolved') return { bg: '#D1FAE5', color: '#0F766E', border: '#86EFAC' };
   return { bg: '#E5E7EB', color: '#374151', border: '#D1D5DB' };
 }

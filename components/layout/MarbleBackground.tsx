@@ -15,7 +15,7 @@ export default function MarbleBackground() {
           position: 'fixed', zIndex: 0, pointerEvents: 'none',
           top: '-10%', left: '-5%',
           width: '55vw', height: '55vh',
-          background: 'radial-gradient(ellipse at center, rgba(37,99,235,0.12) 0%, rgba(37,99,235,0.04) 45%, transparent 70%)',
+          background: 'radial-gradient(ellipse at center, rgba(201,168,76,0.12) 0%, rgba(201,168,76,0.04) 45%, transparent 70%)',
           filter: 'blur(60px)',
         }}
       />

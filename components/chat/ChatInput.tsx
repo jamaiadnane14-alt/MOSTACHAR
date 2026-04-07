@@ -47,7 +47,7 @@ export default function ChatInput({ value, onChange, onSend, loading, placeholde
       <div
         style={{
           display: 'flex', alignItems: 'flex-end', gap: 12,
-          background: 'rgba(248,248,250,0.72)',
+          background: '#e6e0d6',
           backdropFilter: 'saturate(160%) blur(24px)', WebkitBackdropFilter: 'saturate(160%) blur(24px)',
           border: `1px solid ${focused ? 'rgba(10,132,255,0.45)' : 'rgba(60,60,67,0.18)'}`,
           borderRadius: 24, padding: '10px 10px 10px 22px',

@@ -40,7 +40,7 @@ export default function RegisterPage() {
 
   const inputStyle: React.CSSProperties = {
     width: '100%', padding: '11px 14px', boxSizing: 'border-box',
-    background: 'rgba(37,99,235,0.04)',
+    background: 'rgba(201,168,76,0.04)',
     border: '1px solid rgba(201,168,76,0.20)',
     borderRadius: '10px', outline: 'none',
     color: '#0D1B3E', fontSize: '13.5px',
@@ -62,7 +62,7 @@ export default function RegisterPage() {
       <div className="futuristic-grid" style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none' }} />
       <div style={{
         position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none',
-        background: 'radial-gradient(ellipse 70% 55% at 60% 0%, rgba(37,99,235,0.18) 0%, transparent 65%)',
+        background: 'radial-gradient(ellipse 70% 55% at 60% 0%, rgba(201,168,76,0.18) 0%, transparent 65%)',
       }} />
 
       <div style={{
@@ -74,7 +74,7 @@ export default function RegisterPage() {
         backdropFilter: 'blur(24px)',
         WebkitBackdropFilter: 'blur(24px)',
         padding: '40px 36px',
-        boxShadow: '0 24px 64px rgba(37,99,235,0.10)',
+        boxShadow: '0 24px 64px rgba(201,168,76,0.10)',
       }}>
         {/* Logo */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '28px', gap: '10px' }}>

@@ -52,7 +52,7 @@ export default function LoginPage() {
       <div style={{
         position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none',
         background: [
-          'radial-gradient(ellipse 70% 55% at 60% 0%, rgba(37,99,235,0.18) 0%, transparent 65%)',
+          'radial-gradient(ellipse 70% 55% at 60% 0%, rgba(201,168,76,0.18) 0%, transparent 65%)',
           'radial-gradient(ellipse 50% 45% at 10% 75%, rgba(6,182,212,0.08) 0%, transparent 60%)',
         ].join(', '),
       }} />
@@ -67,7 +67,7 @@ export default function LoginPage() {
         backdropFilter: 'blur(24px)',
         WebkitBackdropFilter: 'blur(24px)',
         padding: '40px 36px',
-        boxShadow: '0 24px 64px rgba(37,99,235,0.10), 0 0 0 1px rgba(201,168,76,0.08) inset',
+        boxShadow: '0 24px 64px rgba(201,168,76,0.10), 0 0 0 1px rgba(201,168,76,0.08) inset',
       }}>
         {/* Logo */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '32px', gap: '10px' }}>
@@ -92,7 +92,7 @@ export default function LoginPage() {
               placeholder="votre@email.com"
               style={{
                 width: '100%', padding: '11px 14px', boxSizing: 'border-box',
-                background: 'rgba(37,99,235,0.04)',
+                background: 'rgba(201,168,76,0.04)',
                 border: '1px solid rgba(201,168,76,0.20)',
                 borderRadius: '10px', outline: 'none',
                 color: '#0D1B3E', fontSize: '13.5px',
@@ -116,7 +116,7 @@ export default function LoginPage() {
               placeholder="••••••••"
               style={{
                 width: '100%', padding: '11px 14px', boxSizing: 'border-box',
-                background: 'rgba(37,99,235,0.04)',
+                background: 'rgba(201,168,76,0.04)',
                 border: '1px solid rgba(201,168,76,0.20)',
                 borderRadius: '10px', outline: 'none',
                 color: '#0D1B3E', fontSize: '13.5px',

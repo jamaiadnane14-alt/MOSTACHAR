@@ -61,7 +61,7 @@ function StatCard({ value, label, sub, color, icon }: { value: string | number; 
 function KpiCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
     <div style={{
-      background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(37,99,235,0.10)',
+      background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(201,168,76,0.10)',
       borderRadius: '14px', backdropFilter: 'blur(20px)',
       padding: '20px 22px',
     }}>
@@ -77,11 +77,11 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return (
     <div style={{
       background: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(16px)',
-      border: '1px solid rgba(37,99,235,0.15)', borderRadius: '10px', padding: '10px 14px',
+      border: '1px solid rgba(201,168,76,0.15)', borderRadius: '10px', padding: '10px 14px',
       boxShadow: '0 4px 16px rgba(15,23,42,0.08)',
     }}>
       <p style={{ fontSize: '11px', color: 'rgba(15,23,42,0.50)', marginBottom: '4px' }}>{label}</p>
-      <p style={{ fontSize: '14px', color: '#2563EB', fontWeight: 600 }}>{payload[0].value} cas</p>
+      <p style={{ fontSize: '14px', color: '#c9a84c', fontWeight: 600 }}>{payload[0].value} cas</p>
     </div>
   );
 };
@@ -202,7 +202,7 @@ export default function DashboardPage() {
           <div className="dash-kpi-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '20px' }}>
             {caseStats && (
               <>
-                <StatCard value={caseStats.total_cases} label="Cas totaux" sub="Depuis le début" color="#2563EB" icon="◈" />
+                <StatCard value={caseStats.total_cases} label="Cas totaux" sub="Depuis le début" color="#c9a84c" icon="◈" />
                 <StatCard value={caseStats.cases_today} label="Aujourd'hui" sub="Dernières 24h" color="#F97316" icon="◉" />
                 <StatCard value={caseStats.escalations} label="Escalades" sub="Consultation urgente" color="#EF4444" icon="⚠" />
                 <StatCard value={`${Math.round(caseStats.avg_confidence * 100)}%`} label="Confiance moy." sub="Précision RAG" color="#10B981" icon="◎" />
@@ -249,7 +249,7 @@ export default function DashboardPage() {
                   <XAxis dataKey="date" tickFormatter={d => d.slice(8)} tick={{ fontSize: 11, fill: 'rgba(15,23,42,0.40)' }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fontSize: 11, fill: 'rgba(15,23,42,0.40)' }} axisLine={false} tickLine={false} />
                   <Tooltip content={<CustomTooltip />} />
-                  <Line type="monotone" dataKey="count" stroke="#2563EB" strokeWidth={2} dot={{ fill: '#2563EB', r: 3 }} activeDot={{ r: 5, fill: '#3B82F6' }} />
+                  <Line type="monotone" dataKey="count" stroke="#c9a84c" strokeWidth={2} dot={{ fill: '#c9a84c', r: 3 }} activeDot={{ r: 5, fill: '#e4cf8e' }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -273,7 +273,7 @@ export default function DashboardPage() {
           <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: '14px' }}>
             {/* Activity chart */}
             <div style={{
-              background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(37,99,235,0.10)',
+              background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(201,168,76,0.10)',
               borderRadius: '14px', backdropFilter: 'blur(20px)', padding: '22px 24px',
             }}>
               <div style={{ fontSize: '11px', color: 'rgba(201,168,76,0.55)', letterSpacing: '0.08em', marginBottom: '18px' }}>
@@ -289,7 +289,7 @@ export default function DashboardPage() {
                         height: `${Math.max((d.conversations / maxConvos) * 80, 4)}px`,
                         background: d.conversations > 0
                           ? 'linear-gradient(180deg, rgba(201,168,76,0.75), rgba(201,168,76,0.30))'
-                          : 'rgba(37,99,235,0.06)',
+                          : 'rgba(201,168,76,0.06)',
                         borderRadius: '4px 4px 2px 2px',
                         transition: 'height 0.3s ease',
                       }}
@@ -304,7 +304,7 @@ export default function DashboardPage() {
 
             {/* Plan breakdown */}
             <div style={{
-              background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(37,99,235,0.10)',
+              background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(201,168,76,0.10)',
               borderRadius: '14px', backdropFilter: 'blur(20px)', padding: '22px 24px',
             }}>
               <div style={{ fontSize: '11px', color: 'rgba(201,168,76,0.55)', letterSpacing: '0.08em', marginBottom: '18px' }}>
@@ -319,7 +319,7 @@ export default function DashboardPage() {
                         <span style={{ fontSize: '12px', color: PLAN_COLOR[plan] || '#C9A84C', fontWeight: 500 }}>{plan.toUpperCase()}</span>
                         <span style={{ fontSize: '12px', color: 'rgba(13,27,62,0.50)' }}>{count} ({pct}%)</span>
                       </div>
-                      <div style={{ height: '5px', borderRadius: '3px', background: 'rgba(37,99,235,0.06)', overflow: 'hidden' }}>
+                      <div style={{ height: '5px', borderRadius: '3px', background: 'rgba(201,168,76,0.06)', overflow: 'hidden' }}>
                         <div style={{
                           height: '100%', borderRadius: '3px',
                           width: `${pct}%`,
@@ -339,7 +339,7 @@ export default function DashboardPage() {
         <div>
           <h2 style={{ fontSize: '16px', fontWeight: 500, color: '#0D1B3E', marginBottom: '16px', letterSpacing: '0.02em' }}>📅 Rendez-vous d'aujourd'hui</h2>
           <div style={{
-            background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(37,99,235,0.10)',
+            background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(201,168,76,0.10)',
             borderRadius: '14px', backdropFilter: 'blur(20px)', padding: '20px 24px',
           }}>
             {appointments.length === 0 ? (

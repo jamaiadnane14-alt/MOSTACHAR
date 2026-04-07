@@ -127,7 +127,7 @@ export default function AdminInboxPage() {
 
         <div style={{
           background: 'rgba(255,255,255,0.80)',
-          border: '1px solid rgba(37,99,235,0.10)',
+          border: '1px solid rgba(201,168,76,0.10)',
           borderRadius: '16px',
           backdropFilter: 'blur(20px)',
           overflow: 'hidden',
@@ -185,7 +185,7 @@ export default function AdminInboxPage() {
                     padding: '8px 10px',
                     borderRadius: '8px',
                     border: '1px solid rgba(201,168,76,0.25)',
-                    background: 'rgba(37,99,235,0.04)',
+                    background: 'rgba(201,168,76,0.04)',
                     color: '#0D1B3E',
                     fontSize: '12px',
                   }}

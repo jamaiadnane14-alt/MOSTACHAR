@@ -174,19 +174,19 @@ function AssistantBtn() {
       style={{
         display: 'flex', alignItems: 'center', gap: 6,
         padding: '7px 14px', borderRadius: 8,
-        border: `1px solid ${active ? 'rgba(37,99,235,0.50)' : 'rgba(255,255,255,0.10)'}`,
-        background: active ? 'rgba(37,99,235,0.18)' : 'rgba(255,255,255,0.05)',
-        color: active ? '#93c5fd' : 'rgba(255,255,255,0.75)',
+        border: `1px solid ${active ? 'rgba(201,168,76,0.50)' : 'rgba(255,255,255,0.10)'}`,
+        background: active ? 'rgba(201,168,76,0.18)' : 'rgba(255,255,255,0.05)',
+        color: active ? '#e4cf8e' : 'rgba(255,255,255,0.75)',
         fontSize: 13, fontFamily: "'Inter', sans-serif", fontWeight: 500,
         textDecoration: 'none', transition: 'all 0.25s',
-        boxShadow: active ? '0 0 16px rgba(37,99,235,0.20)' : 'none',
+        boxShadow: active ? '0 0 16px rgba(201,168,76,0.20)' : 'none',
       }}
       onMouseEnter={(e) => {
         const el = e.currentTarget as HTMLAnchorElement;
-        el.style.background = 'rgba(37,99,235,0.15)';
-        el.style.color = '#93c5fd';
-        el.style.borderColor = 'rgba(37,99,235,0.40)';
-        el.style.boxShadow = '0 0 16px rgba(37,99,235,0.18)';
+        el.style.background = 'rgba(201,168,76,0.15)';
+        el.style.color = '#e4cf8e';
+        el.style.borderColor = 'rgba(201,168,76,0.40)';
+        el.style.boxShadow = '0 0 16px rgba(201,168,76,0.18)';
       }}
       onMouseLeave={(e) => {
         if (!active) {

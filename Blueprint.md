@@ -296,7 +296,7 @@ Behavior:
   - Appointment actions are converted into reminders that can be managed from the assistant workflow.
 
 ### Client
-
+ 
 - Chat: /client/chat
 - History: /client/history
 - Inbox for handoff request statuses: /client/inbox

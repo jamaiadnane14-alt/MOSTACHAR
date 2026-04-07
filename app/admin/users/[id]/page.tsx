@@ -331,7 +331,7 @@ export default function UserDetailPage() {
 
   const selectStyle: React.CSSProperties = {
     padding: '8px 12px', borderRadius: '9px', outline: 'none',
-    background: 'rgba(37,99,235,0.04)', border: '1px solid rgba(201,168,76,0.22)',
+    background: 'rgba(201,168,76,0.04)', border: '1px solid rgba(201,168,76,0.22)',
     color: '#0D1B3E', fontSize: '12.5px',
     fontFamily: 'var(--font-body)', cursor: 'pointer',
   };
@@ -372,7 +372,7 @@ export default function UserDetailPage() {
 
           {/* ── Left: Profile card ── */}
           <div style={{
-            background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(37,99,235,0.10)',
+            background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(201,168,76,0.10)',
             borderRadius: '16px', backdropFilter: 'blur(20px)', padding: '28px 24px',
           }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>
@@ -420,7 +420,7 @@ export default function UserDetailPage() {
 
           {/* ── Right: Conversation history ── */}
           <div style={{
-            background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(37,99,235,0.10)',
+            background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(201,168,76,0.10)',
             borderRadius: '16px', backdropFilter: 'blur(20px)', overflow: 'hidden',
           }}>
             <div style={{ padding: '18px 20px', borderBottom: '1px solid rgba(201,168,76,0.10)' }}>
@@ -491,7 +491,7 @@ export default function UserDetailPage() {
                       padding: '8px 10px',
                       borderRadius: '8px',
                       border: '1px solid rgba(201,168,76,0.25)',
-                      background: 'rgba(37,99,235,0.04)',
+                      background: 'rgba(201,168,76,0.04)',
                       color: '#0D1B3E',
                       fontSize: '12px',
                     }}
@@ -515,7 +515,7 @@ export default function UserDetailPage() {
                       padding: '10px 12px',
                       borderRadius: '10px',
                       border: '1px solid rgba(201,168,76,0.2)',
-                      background: 'rgba(37,99,235,0.04)',
+                      background: 'rgba(201,168,76,0.04)',
                       color: '#0D1B3E',
                       fontSize: '12.5px',
                       resize: 'vertical',
@@ -556,7 +556,7 @@ export default function UserDetailPage() {
           <div
             style={{
               background: 'rgba(255,255,255,0.80)',
-              border: '1px solid rgba(37,99,235,0.10)',
+              border: '1px solid rgba(201,168,76,0.10)',
               borderRadius: '16px',
               backdropFilter: 'blur(20px)',
               overflow: 'hidden',
@@ -581,7 +581,7 @@ export default function UserDetailPage() {
                   padding: '10px 12px',
                   borderRadius: '10px',
                   border: '1px solid rgba(201,168,76,0.2)',
-                  background: 'rgba(37,99,235,0.04)',
+                  background: 'rgba(201,168,76,0.04)',
                   color: '#0D1B3E',
                   fontSize: '12.5px',
                   resize: 'vertical',
@@ -673,7 +673,7 @@ export default function UserDetailPage() {
                       style={{
                         borderRadius: '10px',
                         border: '1px solid rgba(201,168,76,0.12)',
-                        background: 'rgba(37,99,235,0.02)',
+                        background: 'rgba(201,168,76,0.02)',
                         padding: '10px 12px',
                       }}
                     >
@@ -715,7 +715,7 @@ export default function UserDetailPage() {
           <div
             style={{
               background: 'rgba(255,255,255,0.80)',
-              border: '1px solid rgba(37,99,235,0.10)',
+              border: '1px solid rgba(201,168,76,0.10)',
               borderRadius: '16px',
               backdropFilter: 'blur(20px)',
               overflow: 'hidden',
@@ -753,7 +753,7 @@ export default function UserDetailPage() {
                         style={{
                           borderRadius: '10px',
                           border: '1px solid rgba(201,168,76,0.12)',
-                          background: 'rgba(37,99,235,0.02)',
+                          background: 'rgba(201,168,76,0.02)',
                           padding: '10px 12px',
                         }}
                       >
@@ -846,7 +846,7 @@ export default function UserDetailPage() {
               width: 'min(860px, 100%)',
               maxHeight: '82vh',
               background: 'rgba(255,255,255,0.96)',
-              border: '1px solid rgba(37,99,235,0.15)',
+              border: '1px solid rgba(201,168,76,0.15)',
               borderRadius: '14px',
               overflow: 'hidden',
               display: 'flex',
@@ -875,8 +875,8 @@ export default function UserDetailPage() {
                   width: 30,
                   height: 30,
                   borderRadius: '8px',
-                  border: '1px solid rgba(37,99,235,0.15)',
-                  background: 'rgba(37,99,235,0.04)',
+                  border: '1px solid rgba(201,168,76,0.15)',
+                  background: 'rgba(201,168,76,0.04)',
                   color: '#0D1B3E',
                   cursor: 'pointer',
                   fontSize: '16px',
@@ -910,8 +910,8 @@ export default function UserDetailPage() {
                           maxWidth: '82%',
                           padding: '10px 12px',
                           borderRadius: userMessage ? '12px 4px 12px 12px' : '4px 12px 12px 12px',
-                          border: userMessage ? '1px solid rgba(201,168,76,0.40)' : '1px solid rgba(37,99,235,0.12)',
-                          background: userMessage ? 'rgba(201,168,76,0.16)' : 'rgba(37,99,235,0.05)',
+                          border: userMessage ? '1px solid rgba(201,168,76,0.40)' : '1px solid rgba(201,168,76,0.12)',
+                          background: userMessage ? 'rgba(201,168,76,0.16)' : 'rgba(201,168,76,0.05)',
                         }}>
                           <p style={{ fontSize: '12.5px', color: '#0D1B3E', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
                             {message.content}

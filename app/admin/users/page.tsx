@@ -201,7 +201,7 @@ export default function AdminUsersPage() {
               placeholder="Rechercher…"
               style={{
                 padding: '8px 14px', borderRadius: '10px', outline: 'none',
-                background: 'rgba(37,99,235,0.04)', border: '1px solid rgba(201,168,76,0.20)',
+                background: 'rgba(201,168,76,0.04)', border: '1px solid rgba(201,168,76,0.20)',
                 color: '#0D1B3E', fontSize: '12.5px',
                 fontFamily: 'var(--font-body)', width: '180px',
               }}
@@ -240,7 +240,7 @@ export default function AdminUsersPage() {
 
         {/* Table */}
         <div style={{
-          background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(37,99,235,0.10)',
+          background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(201,168,76,0.10)',
           borderRadius: '16px', backdropFilter: 'blur(20px)', overflow: 'hidden',
         }}>
           {/* Table header */}

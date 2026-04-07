@@ -70,7 +70,7 @@ export default function SetupPage() {
   const inputStyle: React.CSSProperties = {
     width: '100%', padding: '10px 14px', boxSizing: 'border-box',
     border: '1.5px solid rgba(201,168,76,0.25)', borderRadius: '9px',
-    background: 'rgba(37,99,235,0.04)', outline: 'none',
+    background: 'rgba(201,168,76,0.04)', outline: 'none',
     color: '#0D1B3E', fontSize: '13.5px',
     fontFamily: 'inherit', transition: 'border-color 0.2s',
   };
@@ -84,7 +84,7 @@ export default function SetupPage() {
     }}>
       <div className="pattern-bg"    style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none' }} />
       <div className="futuristic-grid" style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none' }} />
-      <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse 70% 55% at 60% 0%, rgba(37,99,235,0.18) 0%, transparent 65%)' }} />
+      <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse 70% 55% at 60% 0%, rgba(201,168,76,0.18) 0%, transparent 65%)' }} />
 
       <div style={{
         position: 'relative', zIndex: 1,
@@ -94,7 +94,7 @@ export default function SetupPage() {
         borderRadius: '20px',
         backdropFilter: 'blur(24px)',
         padding: '40px 36px',
-        boxShadow: '0 24px 64px rgba(37,99,235,0.10)',
+        boxShadow: '0 24px 64px rgba(201,168,76,0.10)',
       }}>
 
         {/* Header */}

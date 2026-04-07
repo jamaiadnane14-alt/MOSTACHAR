@@ -123,10 +123,10 @@ export default function HistoryPage() {
         {/* List */}
         <div style={{
           background: 'rgba(255,255,255,0.82)',
-          border: '1px solid rgba(37,99,235,0.12)',
+          border: '1px solid rgba(201,168,76,0.12)',
           borderRadius: '16px',
           backdropFilter: 'blur(20px)',
-          boxShadow: '0 2px 12px rgba(37,99,235,0.06)',
+          boxShadow: '0 2px 12px rgba(201,168,76,0.06)',
           overflow: 'hidden',
         }}>
           {loading && (

@@ -33,7 +33,7 @@ export async function proxyToN8n(payload: QueryRequest): Promise<QueryResponse> 
 
 // ── DOMAIN CONFIG ─────────────────────────────────────────────
 export const DOMAIN_CONFIG = {
-  labor:          { label: 'Droit du Travail',   labelAr: 'قانون العمل',        color: '#2563EB', emoji: '👷' },
+  labor:          { label: 'Droit du Travail',   labelAr: 'قانون العمل',        color: '#D4B96A', emoji: '👷' },
   family:         { label: 'Droit de la Famille', labelAr: 'قانون الأسرة',       color: '#EC4899', emoji: '👨‍👩‍👧' },
   criminal:       { label: 'Droit Pénal',         labelAr: 'القانون الجنائي',    color: '#EF4444', emoji: '⚖️' },
   commercial:     { label: 'Droit Commercial',    labelAr: 'القانون التجاري',    color: '#10B981', emoji: '💼' },

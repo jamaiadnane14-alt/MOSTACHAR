@@ -156,7 +156,7 @@ export default function UploadPage() {
             textAlign: 'center',
             cursor: 'pointer',
             marginBottom: 28,
-            background: isDragging ? 'var(--accent-dim)' : file ? 'rgba(37,99,235,0.03)' : 'transparent',
+            background: isDragging ? 'var(--accent-dim)' : file ? 'rgba(201,168,76,0.03)' : 'transparent',
             transition: 'all 0.2s ease',
           }}
         >
@@ -321,9 +321,9 @@ export default function UploadPage() {
             }}>
               <div style={{
                 height: '100%', width: `${progress}%`,
-                background: 'linear-gradient(90deg, #2563EB, #06B6D4)',
+                background: 'linear-gradient(90deg, #c9a84c, #e4cf8e)',
                 transition: 'width 0.4s ease',
-                boxShadow: '0 0 12px rgba(37,99,235,0.3)',
+                boxShadow: '0 0 12px rgba(201,168,76,0.3)',
                 borderRadius: 2,
               }} />
             </div>
@@ -337,7 +337,7 @@ export default function UploadPage() {
           style={{
             width: '100%',
             padding: '12px 24px',
-            background: isReady ? 'linear-gradient(135deg, #2563EB, #06B6D4)' : 'var(--bg-3)',
+            background: isReady ? 'linear-gradient(135deg, #c9a84c, #e4cf8e)' : 'var(--bg-3)',
             border: 'none',
             borderRadius: 10,
             color: isReady ? '#fff' : 'var(--muted-2)',
@@ -348,7 +348,7 @@ export default function UploadPage() {
             cursor: isReady ? 'pointer' : 'not-allowed',
             fontFamily: 'var(--font-body)',
             transition: 'all 0.2s ease',
-            boxShadow: isReady ? '0 4px 16px rgba(37,99,235,0.25)' : 'none',
+            boxShadow: isReady ? '0 4px 16px rgba(201,168,76,0.25)' : 'none',
           }}
         >
           {isProcessing ? STATUS_MESSAGES[status] : 'Process & Embed PDF'}
@@ -407,3 +407,4 @@ export default function UploadPage() {
     </AppShell>
   );
 }
+

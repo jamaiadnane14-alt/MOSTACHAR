@@ -31,9 +31,9 @@ export default function CategoryBar({ active, onChange }: CategoryBarProps) {
             style={{
               display: 'flex', alignItems: 'center', gap: 6,
               padding: '7px 18px', borderRadius: 50,
-              background: isActive ? '#1a2744' : 'transparent',
+              background: isActive ? '#1a1a1a' : 'transparent',
               border: `1px solid ${isActive ? 'rgba(201,168,76,0.3)' : 'transparent'}`,
-              color: isActive ? '#e4cf8e' : '#5a5a5a',
+              color: isActive ? '#e4cf8e' : '#888888',
               fontSize: 12.5, fontFamily: "'DM Sans', sans-serif", fontWeight: 500,
               cursor: 'pointer', transition: 'all 0.25s', whiteSpace: 'nowrap',
             }}
@@ -41,14 +41,14 @@ export default function CategoryBar({ active, onChange }: CategoryBarProps) {
               if (!isActive) {
                 const el = e.currentTarget as HTMLButtonElement;
                 el.style.background = 'rgba(201,168,76,0.08)';
-                el.style.color = '#1a2744';
+                el.style.color = '#e4cf8e';
               }
             }}
             onMouseLeave={e => {
               if (!isActive) {
                 const el = e.currentTarget as HTMLButtonElement;
                 el.style.background = 'transparent';
-                el.style.color = '#5a5a5a';
+                el.style.color = '#888888';
               }
             }}
           >

@@ -50,7 +50,7 @@ export default function ChatMessage({ msg }: { msg: Message }) {
       <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', alignSelf: 'flex-start' }}>
         <AssistantAvatar />
         <div style={{
-          background: 'rgba(255,255,255,0.72)', backdropFilter: 'blur(16px)',
+          background: '#e6e0d6', backdropFilter: 'blur(16px)',
           border: '1px solid rgba(0,0,0,0.06)', borderRadius: '4px 18px 18px 18px',
           padding: '16px 22px', display: 'flex', gap: 6, alignItems: 'center',
         }}>
@@ -99,10 +99,10 @@ export default function ChatMessage({ msg }: { msg: Message }) {
           <div style={{
             padding: '16px 22px', lineHeight: 1.65, fontSize: 14.5,
             borderRadius: '4px 18px 18px 18px',
-            background: 'rgba(255,255,255,0.72)', backdropFilter: 'blur(16px)',
+            background: '#e6e0d6', backdropFilter: 'blur(16px)',
             WebkitBackdropFilter: 'blur(16px)',
             border: '1px solid rgba(0,0,0,0.06)',
-            color: '#1a1a1a',
+            color: '#1a2744',
             boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
             fontFamily: "'DM Sans', sans-serif",
           }}>

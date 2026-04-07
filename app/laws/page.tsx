@@ -86,9 +86,9 @@ export default function LawsPage() {
                 <button key={d} onClick={() => setFilter(d)} style={{
                   padding: '8px 14px', borderRadius: '8px', cursor: 'pointer',
                   fontSize: '12px', fontWeight: 500, transition: 'all 0.2s',
-                  background: active ? (cfg ? `${cfg.color}10` : 'rgba(37,99,235,0.08)') : 'rgba(15,23,42,0.03)',
-                  color: active ? (cfg ? cfg.color : '#2563EB') : 'rgba(15,23,42,0.50)',
-                  border: `1px solid ${active ? (cfg ? `${cfg.color}25` : 'rgba(37,99,235,0.20)') : 'rgba(15,23,42,0.08)'}`,
+                  background: active ? (cfg ? `${cfg.color}10` : 'rgba(201,168,76,0.08)') : 'rgba(15,23,42,0.03)',
+                  color: active ? (cfg ? cfg.color : '#c9a84c') : 'rgba(15,23,42,0.50)',
+                  border: `1px solid ${active ? (cfg ? `${cfg.color}25` : 'rgba(201,168,76,0.20)') : 'rgba(15,23,42,0.08)'}`,
                 }}>
                   {d === 'all' ? 'Tous' : cfg ? `${cfg.emoji} ${cfg.label}` : `📁 ${d}`}
                 </button>
@@ -160,7 +160,7 @@ export default function LawsPage() {
 
                   <a href={law.source_url} target="_blank" rel="noreferrer" style={{
                     display: 'inline-flex', alignItems: 'center', gap: '4px',
-                    marginTop: '14px', fontSize: '11px', color: 'rgba(37,99,235,0.60)',
+                    marginTop: '14px', fontSize: '11px', color: 'rgba(201,168,76,0.60)',
                     textDecoration: 'none',
                   }}>
                     ◈ adala.justice.gov.ma

@@ -26,18 +26,18 @@ function SidebarBtn({
         <span style={{
           position: 'absolute', left: -1, top: '50%', transform: 'translateY(-50%)',
           width: 3, height: 22, borderRadius: '0 4px 4px 0',
-          background: 'linear-gradient(180deg, #60a5fa, #2563eb)',
+          background: 'linear-gradient(180deg, #e4cf8e, #c9a84c)',
         }} />
       )}
       <div
         style={{
           width: 46, height: 46, borderRadius: 12,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: active ? 'rgba(37,99,235,0.15)' : 'transparent',
-          border: active ? '1px solid rgba(37,99,235,0.25)' : '1px solid transparent',
-          color: active ? '#60a5fa' : 'rgba(255,255,255,0.35)',
+          background: active ? 'rgba(201,168,76,0.15)' : 'transparent',
+          border: active ? '1px solid rgba(201,168,76,0.25)' : '1px solid transparent',
+          color: active ? '#c9a84c' : 'rgba(255,255,255,0.35)',
           transition: 'all 0.25s', cursor: 'pointer',
-          boxShadow: active ? '0 0 12px rgba(37,99,235,0.15)' : 'none',
+          boxShadow: active ? '0 0 12px rgba(201,168,76,0.15)' : 'none',
         }}
         onMouseEnter={e => {
           if (!active) {
