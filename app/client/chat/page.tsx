@@ -16,7 +16,6 @@ import {
 } from '@/lib/case-management';
 import { DOMAIN_CONFIG, CONFIDENCE_CONFIG } from '@/lib/api';
 import type { Message } from '@/lib/types';
-import MarbleBackground from '@/components/layout/MarbleBackground';
 import ScalesOfJustice from '@/components/icons/ScalesOfJustice';
 
 /* ── gold glow shared with TopBar ── */
@@ -242,8 +241,6 @@ export default function ClientChatPage() {
 
   return (
     <>
-      <MarbleBackground />
-
       <div style={{
         position: 'relative', zIndex: 1,
         height: '100dvh', minHeight: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden',
@@ -384,7 +381,7 @@ export default function ClientChatPage() {
 
                 <h2 style={{
                   fontFamily: "'Playfair Display', serif",
-                  fontSize: isMobile ? 22 : 28, fontWeight: 600, color: '#1a2744',
+                  fontSize: isMobile ? 22 : 28, fontWeight: 600, color: '#e8ecf2',
                   marginBottom: 6, lineHeight: 1.25,
                   textShadow: '0 0 8px rgba(201,168,76,0.95), 0 0 24px rgba(201,168,76,0.65), 0 0 48px rgba(201,168,76,0.35)',
                 }}>
@@ -392,7 +389,7 @@ export default function ClientChatPage() {
                 </h2>
                 <p style={{
                   fontFamily: "'Cormorant Garamond', serif",
-                  fontSize: isMobile ? 15 : 16, color: '#5a5a5a',
+                  fontSize: isMobile ? 15 : 16, color: 'rgba(255,255,255,0.55)',
                   maxWidth: 400, margin: '0 auto 28px', lineHeight: 1.6,
                   textShadow: '0 0 10px rgba(201,168,76,0.70), 0 0 24px rgba(201,168,76,0.40)',
                 }}>
@@ -407,8 +404,8 @@ export default function ClientChatPage() {
                       onClick={() => { setInput(p.question); textareaRef.current?.focus(); }}
                       style={{
                         padding: '10px 20px', borderRadius: 50, cursor: 'pointer',
-                        background: 'rgba(255,255,255,0.72)', backdropFilter: 'blur(12px)',
-                        border: '1px solid #d4ccc0', color: '#1a2744',
+                        background: 'rgba(22,34,54,0.70)', backdropFilter: 'blur(12px)',
+                        border: '1px solid rgba(201,168,76,0.25)', color: '#e8ecf2',
                         fontSize: isMobile ? 12 : 13, fontFamily: "'DM Sans', sans-serif", fontWeight: 500,
                         transition: 'all 0.25s', whiteSpace: isMobile ? 'normal' : 'nowrap',
                         maxWidth: isMobile ? '100%' : 'none', textAlign: 'center',
@@ -422,8 +419,8 @@ export default function ClientChatPage() {
                       }}
                       onMouseLeave={e => {
                         const el = e.currentTarget as HTMLButtonElement;
-                        el.style.borderColor = '#d4ccc0';
-                        el.style.background = 'rgba(255,255,255,0.72)';
+                        el.style.borderColor = 'rgba(201,168,76,0.25)';
+                        el.style.background = 'rgba(22,34,54,0.70)';
                         el.style.transform = 'translateY(0)';
                         el.style.boxShadow = 'none';
                       }}
@@ -444,7 +441,7 @@ export default function ClientChatPage() {
                 <div key={msg.id} style={{ display: 'flex', justifyContent: 'flex-start' }}>
                   <div style={{
                     padding: '14px 18px', borderRadius: '4px 18px 18px 18px',
-                    background: 'rgba(255,255,255,0.72)', backdropFilter: 'blur(16px)',
+                    background: 'rgba(22,34,54,0.70)', backdropFilter: 'blur(16px)',
                     border: '1px solid rgba(0,0,0,0.06)',
                     display: 'flex', gap: 5, alignItems: 'center',
                   }}>
@@ -484,11 +481,11 @@ export default function ClientChatPage() {
                         <div style={{
                           padding: '16px 18px', lineHeight: 1.7, fontSize: 14,
                           borderRadius: '4px 18px 18px 18px',
-                          background: 'rgba(255,255,255,0.72)', backdropFilter: 'blur(16px)',
+                          background: 'rgba(22,34,54,0.70)', backdropFilter: 'blur(16px)',
                           WebkitBackdropFilter: 'blur(16px)',
                           border: '1px solid rgba(0,0,0,0.06)',
                           boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
-                          color: '#1a1a1a', fontFamily: "'DM Sans', sans-serif",
+                          color: '#e8ecf2', fontFamily: "'DM Sans', sans-serif",
                         }}>
                           {/* Metadata badges */}
                           {msg.metadata && (
@@ -496,8 +493,8 @@ export default function ClientChatPage() {
                               {msg.metadata.domain && (
                                 <span style={{
                                   fontSize: 11, fontWeight: 600, padding: '2px 9px', borderRadius: 5,
-                                  background: `${DOMAIN_CONFIG[msg.metadata.domain as keyof typeof DOMAIN_CONFIG]?.color ?? '#6B7280'}18`,
-                                  color: DOMAIN_CONFIG[msg.metadata.domain as keyof typeof DOMAIN_CONFIG]?.color ?? '#6B7280',
+                                  background: `${DOMAIN_CONFIG[msg.metadata.domain as keyof typeof DOMAIN_CONFIG]?.color ?? 'rgba(255,255,255,0.55)'}18`,
+                                  color: DOMAIN_CONFIG[msg.metadata.domain as keyof typeof DOMAIN_CONFIG]?.color ?? 'rgba(255,255,255,0.55)',
                                   fontFamily: "'DM Sans', sans-serif",
                                 }}>
                                   {DOMAIN_CONFIG[msg.metadata.domain as keyof typeof DOMAIN_CONFIG]?.label ?? msg.metadata.domain}
@@ -550,10 +547,10 @@ export default function ClientChatPage() {
                         <div style={{ display: 'flex', gap: 6, marginTop: 6, paddingLeft: 4 }}>
                           {[{ icon: '👍', label: 'Utile' }, { icon: '👎', label: 'À améliorer' }].map(({ icon, label }) => (
                             <button key={label} title={label} style={{
-                              background: 'rgba(255,255,255,0.60)', backdropFilter: 'blur(8px)',
+                              background: 'rgba(22,34,54,0.60)', backdropFilter: 'blur(8px)',
                               border: '1px solid rgba(201,168,76,0.20)', borderRadius: 6,
                               padding: '3px 10px', cursor: 'pointer', fontSize: 12,
-                              color: '#5a5a5a', transition: 'all 0.2s',
+                              color: 'rgba(255,255,255,0.55)', transition: 'all 0.2s',
                               fontFamily: "'DM Sans', sans-serif",
                             }}
                             onMouseEnter={e => {
@@ -565,8 +562,8 @@ export default function ClientChatPage() {
                             onMouseLeave={e => {
                               const el = e.currentTarget as HTMLButtonElement;
                               el.style.borderColor = 'rgba(201,168,76,0.20)';
-                              el.style.color = '#5a5a5a';
-                              el.style.background = 'rgba(255,255,255,0.60)';
+                              el.style.color = 'rgba(255,255,255,0.55)';
+                              el.style.background = 'rgba(22,34,54,0.60)';
                             }}
                             >{icon}</button>
                           ))}
@@ -585,7 +582,7 @@ export default function ClientChatPage() {
         {/* ══ INPUT AREA ══ */}
         <div style={{
           padding: isMobile ? '10px 10px 14px' : isTablet ? '12px 18px 16px' : '12px 24px 20px', flexShrink: 0,
-          background: 'rgba(244,240,234,0.80)', backdropFilter: 'blur(16px)',
+          background: 'rgba(15,26,48,0.80)', backdropFilter: 'blur(16px)',
           borderTop: '1px solid rgba(201,168,76,0.12)',
         }}>
           <div style={{ maxWidth: 740, margin: '0 auto' }}>
@@ -593,8 +590,8 @@ export default function ClientChatPage() {
             {/* Input wrapper */}
             <div style={{
               display: 'flex', alignItems: 'flex-end', gap: 10,
-              background: 'rgba(255,255,255,0.72)', backdropFilter: 'blur(20px)',
-              border: `1.5px solid ${inputFocused ? '#c9a84c' : '#d4ccc0'}`,
+              background: 'rgba(22,34,54,0.70)', backdropFilter: 'blur(20px)',
+              border: `1.5px solid ${inputFocused ? '#c9a84c' : 'rgba(201,168,76,0.25)'}`,
               borderRadius: isMobile ? 16 : 20,
               padding: isMobile ? '8px 8px 8px 14px' : '10px 10px 10px 22px',
               boxShadow: inputFocused
@@ -613,7 +610,7 @@ export default function ClientChatPage() {
                 rows={1}
                 style={{
                   flex: 1, border: 'none', background: 'transparent', outline: 'none',
-                  fontSize: isMobile ? 16 : 15, fontFamily: "'DM Sans', sans-serif", color: '#1a1a1a',
+                  fontSize: isMobile ? 16 : 15, fontFamily: "'DM Sans', sans-serif", color: '#e8ecf2',
                   lineHeight: 1.6, resize: 'none', minHeight: 24, maxHeight: 140, padding: 0,
                 }}
               />
@@ -668,7 +665,7 @@ export default function ClientChatPage() {
                   width: isMobile ? '100%' : 'auto',
                   maxWidth: isMobile ? 360 : 'none',
                   borderRadius: 10, cursor: !conversationId || handoffSubmitting ? 'not-allowed' : 'pointer',
-                  background: !conversationId ? 'rgba(255,255,255,0.40)' : 'rgba(255,255,255,0.72)',
+                  background: !conversationId ? 'rgba(255,255,255,0.40)' : 'rgba(22,34,54,0.70)',
                   backdropFilter: 'blur(12px)',
                   border: `1px solid ${!conversationId ? 'rgba(201,168,76,0.10)' : 'rgba(201,168,76,0.30)'}`,
                   color: !conversationId ? 'rgba(201,168,76,0.35)' : '#a88632',
@@ -713,20 +710,20 @@ export default function ClientChatPage() {
         }}>
           <div style={{
             width: '100%', maxWidth: 500,
-            background: 'rgba(255,255,255,0.88)', backdropFilter: 'blur(20px)',
+            background: 'rgba(22,34,54,0.88)', backdropFilter: 'blur(20px)',
             borderRadius: 18, border: '1px solid rgba(201,168,76,0.25)',
             boxShadow: '0 24px 60px rgba(15,26,48,0.30)',
             padding: isMobile ? 16 : 24,
           }}>
             <h3 style={{
               fontFamily: "'Playfair Display', serif",
-              fontSize: 18, color: '#1a2744', marginBottom: 6,
+              fontSize: 18, color: '#e8ecf2', marginBottom: 6,
               textShadow: '0 0 12px rgba(201,168,76,0.40)',
             }}>
               Demande de suivi avocat
             </h3>
             <p style={{
-              fontSize: 13, color: '#5a5a5a', marginBottom: 16,
+              fontSize: 13, color: 'rgba(255,255,255,0.55)', marginBottom: 16,
               fontFamily: "'DM Sans', sans-serif",
             }}>
               Décrivez brièvement pourquoi vous souhaitez un suivi humain.
@@ -736,15 +733,15 @@ export default function ClientChatPage() {
             <div style={{ marginBottom: 12 }}>
               <label style={{
                 display: 'block', fontSize: 12, fontWeight: 600,
-                color: '#1a2744', marginBottom: 6, fontFamily: "'DM Sans', sans-serif",
+                color: '#e8ecf2', marginBottom: 6, fontFamily: "'DM Sans', sans-serif",
               }}>Priorité</label>
               <select
                 value={handoffPriority}
                 onChange={e => setHandoffPriority(e.target.value as HandoffPriority)}
                 style={{
                   width: '100%', padding: '9px 12px',
-                  border: '1.5px solid #d4ccc0', borderRadius: 10,
-                  fontSize: 13, color: '#1a1a1a', background: 'rgba(255,255,255,0.80)',
+                  border: '1.5px solid rgba(201,168,76,0.25)', borderRadius: 10,
+                  fontSize: 13, color: '#e8ecf2', background: 'rgba(22,34,54,0.70)',
                   fontFamily: "'DM Sans', sans-serif", outline: 'none',
                 }}
               >
@@ -757,7 +754,7 @@ export default function ClientChatPage() {
             <div>
               <label style={{
                 display: 'block', fontSize: 12, fontWeight: 600,
-                color: '#1a2744', marginBottom: 6, fontFamily: "'DM Sans', sans-serif",
+                color: '#e8ecf2', marginBottom: 6, fontFamily: "'DM Sans', sans-serif",
               }}>Motif</label>
               <textarea
                 value={handoffReason}
@@ -766,13 +763,13 @@ export default function ClientChatPage() {
                 rows={4}
                 style={{
                   width: '100%', boxSizing: 'border-box', padding: '10px 14px',
-                  border: '1.5px solid #d4ccc0', borderRadius: 10,
-                  fontSize: 13, color: '#1a1a1a', resize: 'vertical',
-                  background: 'rgba(255,255,255,0.80)', fontFamily: "'DM Sans', sans-serif",
+                  border: '1.5px solid rgba(201,168,76,0.25)', borderRadius: 10,
+                  fontSize: 13, color: '#e8ecf2', resize: 'vertical',
+                  background: 'rgba(22,34,54,0.70)', fontFamily: "'DM Sans', sans-serif",
                   outline: 'none',
                 }}
                 onFocus={e => (e.target.style.borderColor = '#c9a84c')}
-                onBlur={e  => (e.target.style.borderColor = '#d4ccc0')}
+                onBlur={e  => (e.target.style.borderColor = 'rgba(201,168,76,0.25)')}
               />
             </div>
 
@@ -782,12 +779,12 @@ export default function ClientChatPage() {
                 style={{
                   flex: isMobile ? 1 : '0 0 auto',
                   padding: '9px 16px', borderRadius: 10,
-                  border: '1px solid #d4ccc0', background: 'transparent',
-                  color: '#5a5a5a', fontSize: 13, fontWeight: 600, cursor: 'pointer',
+                  border: '1px solid rgba(201,168,76,0.25)', background: 'transparent',
+                  color: 'rgba(255,255,255,0.55)', fontSize: 13, fontWeight: 600, cursor: 'pointer',
                   fontFamily: "'DM Sans', sans-serif", transition: 'all 0.2s',
                 }}
                 onMouseEnter={e => (e.currentTarget.style.borderColor = '#c9a84c')}
-                onMouseLeave={e => (e.currentTarget.style.borderColor = '#d4ccc0')}
+                onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(201,168,76,0.25)')}
               >
                 Annuler
               </button>
@@ -846,12 +843,12 @@ export default function ClientChatPage() {
                 <h3 style={{
                   fontFamily: "'Playfair Display', serif",
                   fontSize: isMobile ? 17 : 19,
-                  color: '#1a2744',
+                  color: '#e8ecf2',
                   marginBottom: 4,
                 }}>
                   Suivi avocat
                 </h3>
-                <p style={{ fontSize: 12.5, color: '#5a5a5a', fontFamily: "'DM Sans', sans-serif" }}>
+                <p style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.55)', fontFamily: "'DM Sans', sans-serif" }}>
                   Réservez un rendez-vous et suivez les mises à jour du dossier.
                 </p>
               </div>
@@ -883,7 +880,7 @@ export default function ClientChatPage() {
                 border: '1px solid rgba(201,168,76,0.22)',
                 borderRadius: 14,
                 padding: isMobile ? 12 : 14,
-                background: 'rgba(255,255,255,0.72)',
+                background: 'rgba(22,34,54,0.70)',
               }}>
                 <label style={{
                   display: 'block',
@@ -902,11 +899,11 @@ export default function ClientChatPage() {
                   style={{
                     width: '100%',
                     borderRadius: 10,
-                    border: '1.5px solid #d4ccc0',
+                    border: '1.5px solid rgba(201,168,76,0.25)',
                     padding: '9px 10px',
                     fontSize: 13,
                     fontFamily: "'DM Sans', sans-serif",
-                    background: '#fff',
+                    background: 'rgba(22,34,54,0.70)',
                     marginBottom: 10,
                     outline: 'none',
                   }}
@@ -928,11 +925,11 @@ export default function ClientChatPage() {
                   style={{
                     width: '100%',
                     borderRadius: 10,
-                    border: '1.5px solid #d4ccc0',
+                    border: '1.5px solid rgba(201,168,76,0.25)',
                     padding: '9px 10px',
                     fontSize: 13,
                     fontFamily: "'DM Sans', sans-serif",
-                    background: '#fff',
+                    background: 'rgba(22,34,54,0.70)',
                     marginBottom: 10,
                     outline: 'none',
                   }}
@@ -960,11 +957,11 @@ export default function ClientChatPage() {
                     width: '100%',
                     boxSizing: 'border-box',
                     borderRadius: 10,
-                    border: '1.5px solid #d4ccc0',
+                    border: '1.5px solid rgba(201,168,76,0.25)',
                     padding: '10px 12px',
                     fontSize: 13,
                     fontFamily: "'DM Sans', sans-serif",
-                    background: '#fff',
+                    background: 'rgba(22,34,54,0.70)',
                     resize: 'vertical',
                     outline: 'none',
                   }}
@@ -996,7 +993,7 @@ export default function ClientChatPage() {
                   <p style={{
                     marginTop: 8,
                     fontSize: 12,
-                    color: '#5a5a5a',
+                    color: 'rgba(255,255,255,0.55)',
                     fontFamily: "'DM Sans', sans-serif",
                   }}>
                     {followUpMsg}
@@ -1008,14 +1005,14 @@ export default function ClientChatPage() {
                 border: '1px solid rgba(201,168,76,0.22)',
                 borderRadius: 14,
                 padding: isMobile ? 12 : 14,
-                background: 'rgba(255,255,255,0.72)',
+                background: 'rgba(22,34,54,0.70)',
                 maxHeight: isMobile ? 240 : 350,
                 overflowY: 'auto',
               }} className="chat-scroll">
                 <p style={{
                   fontSize: 13,
                   fontWeight: 700,
-                  color: '#1a2744',
+                  color: '#e8ecf2',
                   marginBottom: 8,
                   fontFamily: "'DM Sans', sans-serif",
                 }}>

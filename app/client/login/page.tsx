@@ -41,7 +41,7 @@ export default function ClientLoginPage() {
 
   return (
     <div style={{
-      minHeight: '100vh', background: '#F8F6F0',
+      minHeight: '100vh', background: 'transparent',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       padding: '24px', fontFamily: 'system-ui, -apple-system, sans-serif',
     }}>
@@ -52,23 +52,23 @@ export default function ClientLoginPage() {
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
             <ScalesOfJustice size={56} />
           </div>
-          <div style={{ fontFamily: 'var(--font-arabic)', fontSize: '28px', fontWeight: 700, color: '#1a1a2e', direction: 'rtl', marginBottom: '4px' }}>
+          <div style={{ fontFamily: 'var(--font-arabic)', fontSize: '28px', fontWeight: 700, color: '#e8ecf2', direction: 'rtl', marginBottom: '4px' }}>
             المستشار
           </div>
-          <div style={{ fontSize: '11px', color: '#9CA3AF', letterSpacing: '0.20em' }}>CONSULTATION JURIDIQUE</div>
-          <p style={{ fontSize: '13.5px', color: '#6B7280', marginTop: '12px' }}>
+          <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)', letterSpacing: '0.20em' }}>CONSULTATION JURIDIQUE</div>
+          <p style={{ fontSize: '13.5px', color: 'rgba(255,255,255,0.55)', marginTop: '12px' }}>
             Connectez-vous pour accéder à votre espace
           </p>
         </div>
 
         <div style={{
-          background: '#fff', borderRadius: '16px',
+          background: 'rgba(22,34,54,0.70)', borderRadius: '16px',
           boxShadow: '0 4px 24px rgba(0,0,0,0.08)',
           padding: '32px 28px',
         }}>
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#e8ecf2', marginBottom: '6px' }}>
                 Email
               </label>
               <input
@@ -76,16 +76,16 @@ export default function ClientLoginPage() {
                 placeholder="votre@email.com"
                 style={{
                   width: '100%', padding: '10px 14px', boxSizing: 'border-box',
-                  border: '1.5px solid #E5E7EB', borderRadius: '9px',
-                  fontSize: '14px', color: '#111827', outline: 'none',
+                  border: '1.5px solid rgba(201,168,76,0.20)', borderRadius: '9px',
+                  fontSize: '14px', color: '#e8ecf2', outline: 'none',
                   transition: 'border-color 0.2s',
                 }}
                 onFocus={e => (e.target.style.borderColor = '#C9A84C')}
-                onBlur={e  => (e.target.style.borderColor = '#E5E7EB')}
+                onBlur={e  => (e.target.style.borderColor = 'rgba(201,168,76,0.20)')}
               />
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#374151', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#e8ecf2', marginBottom: '6px' }}>
                 Mot de passe
               </label>
               <input
@@ -93,12 +93,12 @@ export default function ClientLoginPage() {
                 placeholder="••••••••"
                 style={{
                   width: '100%', padding: '10px 14px', boxSizing: 'border-box',
-                  border: '1.5px solid #E5E7EB', borderRadius: '9px',
-                  fontSize: '14px', color: '#111827', outline: 'none',
+                  border: '1.5px solid rgba(201,168,76,0.20)', borderRadius: '9px',
+                  fontSize: '14px', color: '#e8ecf2', outline: 'none',
                   transition: 'border-color 0.2s',
                 }}
                 onFocus={e => (e.target.style.borderColor = '#C9A84C')}
-                onBlur={e  => (e.target.style.borderColor = '#E5E7EB')}
+                onBlur={e  => (e.target.style.borderColor = 'rgba(201,168,76,0.20)')}
               />
             </div>
 
@@ -113,7 +113,7 @@ export default function ClientLoginPage() {
               style={{
                 padding: '12px', borderRadius: '10px',
                 cursor: loading ? 'not-allowed' : 'pointer',
-                background: loading ? '#D1D5DB' : '#C9A84C',
+                background: loading ? 'rgba(201,168,76,0.40)' : '#C9A84C',
                 border: 'none', color: '#fff',
                 fontSize: '14px', fontWeight: 600,
                 transition: 'background 0.2s', marginTop: '4px',
@@ -123,8 +123,8 @@ export default function ClientLoginPage() {
             </button>
           </form>
 
-          <div style={{ marginTop: '20px', textAlign: 'center', paddingTop: '16px', borderTop: '1px solid #F3F4F6' }}>
-            <span style={{ fontSize: '13px', color: '#9CA3AF' }}>Pas encore de compte ? </span>
+          <div style={{ marginTop: '20px', textAlign: 'center', paddingTop: '16px', borderTop: '1px solid rgba(201,168,76,0.10)' }}>
+            <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)' }}>Pas encore de compte ? </span>
             <Link href="/client/register" style={{ fontSize: '13px', color: '#C9A84C', textDecoration: 'none', fontWeight: 600 }}>
               S'inscrire
             </Link>
