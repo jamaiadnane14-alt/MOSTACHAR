@@ -11,6 +11,9 @@ import {
   type ConversationHandoff,
 } from '@/lib/case-management';
 import type { Conversation } from '@/lib/types';
+import { motion } from 'framer-motion';
+import { fadeUp, staggerContainer } from '@/lib/animations';
+import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
 
 interface ConversationMessageRow {
   id: string;
@@ -332,7 +335,7 @@ export default function UserDetailPage() {
   const selectStyle: React.CSSProperties = {
     padding: '8px 12px', borderRadius: '9px', outline: 'none',
     background: 'rgba(201,168,76,0.04)', border: '1px solid rgba(201,168,76,0.22)',
-    color: '#0D1B3E', fontSize: '12.5px',
+    color: '#e8ecf2', fontSize: '12.5px',
     fontFamily: 'var(--font-body)', cursor: 'pointer',
   };
 
@@ -371,21 +374,21 @@ export default function UserDetailPage() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: '20px', alignItems: 'start' }}>
 
           {/* ── Left: Profile card ── */}
-          <div style={{
-            background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(201,168,76,0.10)',
+          <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{
+            background: 'rgba(22,34,54,0.70)', border: '1px solid rgba(201,168,76,0.15)',
             borderRadius: '16px', backdropFilter: 'blur(20px)', padding: '28px 24px',
           }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>
               <div style={{
                 width: 56, height: 56, borderRadius: '50%',
-                background: 'radial-gradient(circle, rgba(201,168,76,0.20), rgba(13,27,62,0.88))',
+                background: 'radial-gradient(circle, rgba(201,168,76,0.20), rgba(255,255,255,0.88))',
                 border: '2px solid rgba(201,168,76,0.35)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: '18px', fontWeight: 700, color: '#C9A84C',
               }}>{initials}</div>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: '16px', fontWeight: 600, color: '#0D1B3E' }}>{profile.full_name}</div>
-                {profile.email && <div style={{ fontSize: '11px', color: 'rgba(13,27,62,0.40)', marginTop: '6px' }}>{profile.email}</div>}
+                <div style={{ fontSize: '16px', fontWeight: 600, color: '#e8ecf2' }}>{profile.full_name}</div>
+                {profile.email && <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.40)', marginTop: '6px' }}>{profile.email}</div>}
               </div>
             </div>
 
@@ -396,11 +399,11 @@ export default function UserDetailPage() {
                   {PLAN_OPTIONS.map(p => <option key={p} value={p}>{p.toUpperCase()}</option>)}
                 </select>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', paddingTop: '6px', borderTop: '1px solid rgba(201,168,76,0.08)', fontSize: '12px', color: 'rgba(13,27,62,0.45)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', paddingTop: '6px', borderTop: '1px solid rgba(201,168,76,0.08)', fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>
                 <span>Inscrit : {new Date(profile.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })}</span>
                 <span>{convos.length} conversation{convos.length !== 1 ? 's' : ''}</span>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', paddingTop: '6px', borderTop: '1px solid rgba(201,168,76,0.08)', fontSize: '12px', color: 'rgba(13,27,62,0.50)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', paddingTop: '6px', borderTop: '1px solid rgba(201,168,76,0.08)', fontSize: '12px', color: 'rgba(255,255,255,0.50)' }}>
                 <span>Téléphone : {profile.phone || '—'}</span>
                 <span>Ville : {profile.city || '—'}</span>
                 <span>Langue : {profile.preferred_language === 'ar' ? 'Arabe' : profile.preferred_language === 'fr' ? 'Français' : '—'}</span>
@@ -416,20 +419,20 @@ export default function UserDetailPage() {
                 {saving ? 'Enregistrement…' : saved ? '✓ Sauvegardé' : 'Enregistrer les modifications'}
               </button>
             </div>
-          </div>
+          </motion.div>
 
           {/* ── Right: Conversation history ── */}
-          <div style={{
-            background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(201,168,76,0.10)',
+          <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{
+            background: 'rgba(22,34,54,0.70)', border: '1px solid rgba(201,168,76,0.15)',
             borderRadius: '16px', backdropFilter: 'blur(20px)', overflow: 'hidden',
           }}>
             <div style={{ padding: '18px 20px', borderBottom: '1px solid rgba(201,168,76,0.10)' }}>
-              <h2 style={{ fontSize: '14px', fontWeight: 500, color: '#0D1B3E' }}>
+              <h2 style={{ fontSize: '14px', fontWeight: 500, color: '#e8ecf2' }}>
                 Conversations récentes
               </h2>
             </div>
             {convos.length === 0 ? (
-              <div style={{ padding: '32px', textAlign: 'center', color: 'rgba(13,27,62,0.40)', fontSize: '13px' }}>
+              <div style={{ padding: '32px', textAlign: 'center', color: 'rgba(255,255,255,0.40)', fontSize: '13px' }}>
                 Aucune conversation
               </div>
             ) : (
@@ -444,10 +447,10 @@ export default function UserDetailPage() {
                   <div
                     style={{ flex: 1, minWidth: 0 }}
                   >
-                    <p style={{ fontSize: '13px', fontWeight: 500, color: '#0D1B3E', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginBottom: '2px' }}>
+                    <p style={{ fontSize: '13px', fontWeight: 500, color: '#e8ecf2', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginBottom: '2px' }}>
                       {conv.title}
                     </p>
-                    <div style={{ display: 'flex', gap: '10px', fontSize: '11px', color: 'rgba(13,27,62,0.40)' }}>
+                    <div style={{ display: 'flex', gap: '10px', fontSize: '11px', color: 'rgba(255,255,255,0.40)' }}>
                       <span>{conv.message_count} msg</span>
                       <span>·</span>
                       <span>{timeAgo(conv.updated_at)}</span>
@@ -459,7 +462,7 @@ export default function UserDetailPage() {
                       )}
                     </div>
                     {conv.last_message && (
-                      <p style={{ fontSize: '11px', color: 'rgba(13,27,62,0.35)', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {conv.last_message}
                       </p>
                     )}
@@ -469,12 +472,12 @@ export default function UserDetailPage() {
             )}
 
             <div style={{ borderTop: '1px solid rgba(201,168,76,0.10)', padding: '16px 20px' }}>
-              <h3 style={{ fontSize: '13px', fontWeight: 600, color: '#0D1B3E', marginBottom: '10px' }}>
+              <h3 style={{ fontSize: '13px', fontWeight: 600, color: '#e8ecf2', marginBottom: '10px' }}>
                 Suivi avocat (privé)
               </h3>
 
               {!selectedConversationId ? (
-                <p style={{ fontSize: '12px', color: 'rgba(13,27,62,0.45)' }}>Sélectionnez une conversation pour ajouter des notes.</p>
+                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>Sélectionnez une conversation pour ajouter des notes.</p>
               ) : noteLoading ? (
                 <p style={{ fontSize: '12px', color: 'rgba(201,168,76,0.55)' }}>Chargement des notes…</p>
               ) : (
@@ -492,7 +495,7 @@ export default function UserDetailPage() {
                       borderRadius: '8px',
                       border: '1px solid rgba(201,168,76,0.25)',
                       background: 'rgba(201,168,76,0.04)',
-                      color: '#0D1B3E',
+                      color: '#e8ecf2',
                       fontSize: '12px',
                     }}
                   >
@@ -516,7 +519,7 @@ export default function UserDetailPage() {
                       borderRadius: '10px',
                       border: '1px solid rgba(201,168,76,0.2)',
                       background: 'rgba(201,168,76,0.04)',
-                      color: '#0D1B3E',
+                      color: '#e8ecf2',
                       fontSize: '12.5px',
                       resize: 'vertical',
                     }}
@@ -542,7 +545,7 @@ export default function UserDetailPage() {
                 </>
               )}
             </div>
-          </div>
+          </motion.div>
         </div>
 
         <div
@@ -553,18 +556,19 @@ export default function UserDetailPage() {
             gap: '20px',
           }}
         >
-          <div
+          <motion.div
+            variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }}
             style={{
-              background: 'rgba(255,255,255,0.80)',
-              border: '1px solid rgba(201,168,76,0.10)',
+              background: 'rgba(22,34,54,0.70)',
+              border: '1px solid rgba(201,168,76,0.15)',
               borderRadius: '16px',
               backdropFilter: 'blur(20px)',
               overflow: 'hidden',
             }}
           >
             <div style={{ padding: '16px 18px', borderBottom: '1px solid rgba(201,168,76,0.10)' }}>
-              <h3 style={{ fontSize: '14px', fontWeight: 600, color: '#0D1B3E' }}>Journal assistant (client)</h3>
-              <p style={{ marginTop: '4px', fontSize: '11px', color: 'rgba(13,27,62,0.45)' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: 600, color: '#e8ecf2' }}>Journal assistant (client)</h3>
+              <p style={{ marginTop: '4px', fontSize: '11px', color: 'rgba(255,255,255,0.45)' }}>
                 Posez une instruction pour ce client: la reponse sera liee a son ID et historisee.
               </p>
             </div>
@@ -582,7 +586,7 @@ export default function UserDetailPage() {
                   borderRadius: '10px',
                   border: '1px solid rgba(201,168,76,0.2)',
                   background: 'rgba(201,168,76,0.04)',
-                  color: '#0D1B3E',
+                  color: '#e8ecf2',
                   fontSize: '12.5px',
                   resize: 'vertical',
                 }}
@@ -614,9 +618,9 @@ export default function UserDetailPage() {
                   style={{
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    border: '1px solid rgba(13,27,62,0.18)',
-                    background: 'rgba(255,255,255,0.75)',
-                    color: 'rgba(13,27,62,0.80)',
+                    border: '1px solid rgba(255,255,255,0.18)',
+                    background: 'rgba(22,34,54,0.60)',
+                    color: 'rgba(255,255,255,0.80)',
                     fontSize: '12px',
                     fontWeight: 500,
                     cursor: 'pointer',
@@ -631,7 +635,7 @@ export default function UserDetailPage() {
               )}
 
               {!assistantError && assistantInfo && (
-                <div style={{ marginTop: '10px', fontSize: '12px', color: 'rgba(13,27,62,0.70)' }}>{assistantInfo}</div>
+                <div style={{ marginTop: '10px', fontSize: '12px', color: 'rgba(255,255,255,0.70)' }}>{assistantInfo}</div>
               )}
 
               {assistantReply && (
@@ -640,18 +644,18 @@ export default function UserDetailPage() {
                     marginTop: '10px',
                     borderRadius: '10px',
                     border: '1px solid rgba(201,168,76,0.20)',
-                    background: 'rgba(255,255,255,0.72)',
+                    background: 'rgba(22,34,54,0.60)',
                     padding: '10px 12px',
                   }}
                 >
-                  <p style={{ fontSize: '11px', color: 'rgba(13,27,62,0.55)', marginBottom: '6px' }}>Derniere reponse</p>
-                  <p style={{ fontSize: '12.5px', color: '#0D1B3E', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{assistantReply}</p>
+                  <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.55)', marginBottom: '6px' }}>Derniere reponse</p>
+                  <p style={{ fontSize: '12.5px', color: '#e8ecf2', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{assistantReply}</p>
                 </div>
               )}
             </div>
 
             <div style={{ padding: '14px 18px' }}>
-              <h4 style={{ fontSize: '12px', fontWeight: 600, color: '#0D1B3E', marginBottom: '8px' }}>
+              <h4 style={{ fontSize: '12px', fontWeight: 600, color: '#e8ecf2', marginBottom: '8px' }}>
                 Historique admin lie a ce client
               </h4>
 
@@ -660,7 +664,7 @@ export default function UserDetailPage() {
               )}
 
               {!assistantDataLoading && assistantLogs.length === 0 && (
-                <p style={{ fontSize: '12px', color: 'rgba(13,27,62,0.45)' }}>
+                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>
                   Aucun log assistant lie a ce client.
                 </p>
               )}
@@ -677,13 +681,13 @@ export default function UserDetailPage() {
                         padding: '10px 12px',
                       }}
                     >
-                      <p style={{ fontSize: '11px', color: 'rgba(13,27,62,0.45)', marginBottom: '6px' }}>
+                      <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)', marginBottom: '6px' }}>
                         {formatDateTime(log.created_at)}
                       </p>
-                      <p style={{ fontSize: '12px', color: '#0D1B3E', marginBottom: '6px' }}>
+                      <p style={{ fontSize: '12px', color: '#e8ecf2', marginBottom: '6px' }}>
                         <strong>Question:</strong> {log.query}
                       </p>
-                      <p style={{ fontSize: '12px', color: 'rgba(13,27,62,0.85)', whiteSpace: 'pre-wrap', marginBottom: '6px' }}>
+                      <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.85)', whiteSpace: 'pre-wrap', marginBottom: '6px' }}>
                         <strong>Reponse:</strong> {log.response}
                       </p>
                       {log.actions.length > 0 && (
@@ -710,20 +714,21 @@ export default function UserDetailPage() {
                 </div>
               )}
             </div>
-          </div>
+          </motion.div>
 
-          <div
+          <motion.div
+            variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }}
             style={{
-              background: 'rgba(255,255,255,0.80)',
-              border: '1px solid rgba(201,168,76,0.10)',
+              background: 'rgba(22,34,54,0.70)',
+              border: '1px solid rgba(201,168,76,0.15)',
               borderRadius: '16px',
               backdropFilter: 'blur(20px)',
               overflow: 'hidden',
             }}
           >
             <div style={{ padding: '16px 18px', borderBottom: '1px solid rgba(201,168,76,0.10)' }}>
-              <h3 style={{ fontSize: '14px', fontWeight: 600, color: '#0D1B3E' }}>Rappels rendez-vous</h3>
-              <p style={{ marginTop: '4px', fontSize: '11px', color: 'rgba(13,27,62,0.45)' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: 600, color: '#e8ecf2' }}>Rappels rendez-vous</h3>
+              <p style={{ marginTop: '4px', fontSize: '11px', color: 'rgba(255,255,255,0.45)' }}>
                 Rappels crees automatiquement a partir des actions assistant pour ce client.
               </p>
             </div>
@@ -734,7 +739,7 @@ export default function UserDetailPage() {
               )}
 
               {!assistantDataLoading && reminders.length === 0 && (
-                <p style={{ fontSize: '12px', color: 'rgba(13,27,62,0.45)' }}>Aucun rappel pour ce client.</p>
+                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>Aucun rappel pour ce client.</p>
               )}
 
               {!assistantDataLoading && reminders.length > 0 && (
@@ -758,7 +763,7 @@ export default function UserDetailPage() {
                         }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                          <p style={{ fontSize: '12.5px', color: '#0D1B3E', fontWeight: 600 }}>{reminder.title}</p>
+                          <p style={{ fontSize: '12.5px', color: '#e8ecf2', fontWeight: 600 }}>{reminder.title}</p>
                           <span
                             style={{
                               fontSize: '10px',
@@ -773,12 +778,12 @@ export default function UserDetailPage() {
                           </span>
                         </div>
 
-                        <p style={{ marginTop: '4px', fontSize: '11px', color: 'rgba(13,27,62,0.50)' }}>
+                        <p style={{ marginTop: '4px', fontSize: '11px', color: 'rgba(255,255,255,0.50)' }}>
                           Rappel: {formatDateTime(reminder.reminder_at)}
                         </p>
 
                         {reminder.notes && (
-                          <p style={{ marginTop: '6px', fontSize: '12px', color: 'rgba(13,27,62,0.80)' }}>{reminder.notes}</p>
+                          <p style={{ marginTop: '6px', fontSize: '12px', color: 'rgba(255,255,255,0.80)' }}>{reminder.notes}</p>
                         )}
 
                         {reminder.status === 'pending' && (
@@ -821,7 +826,7 @@ export default function UserDetailPage() {
                 </div>
               )}
             </div>
-          </div>
+          </motion.div>
         </div>
 
       </div>
@@ -845,7 +850,7 @@ export default function UserDetailPage() {
             style={{
               width: 'min(860px, 100%)',
               maxHeight: '82vh',
-              background: 'rgba(255,255,255,0.96)',
+              background: 'rgba(22,34,54,0.96)',
               border: '1px solid rgba(201,168,76,0.15)',
               borderRadius: '14px',
               overflow: 'hidden',
@@ -862,10 +867,10 @@ export default function UserDetailPage() {
               alignItems: 'center',
             }}>
               <div>
-                <h3 style={{ fontSize: '14px', color: '#0D1B3E', fontWeight: 600 }}>
+                <h3 style={{ fontSize: '14px', color: '#e8ecf2', fontWeight: 600 }}>
                   {modalConversation.title}
                 </h3>
-                <p style={{ fontSize: '11px', color: 'rgba(13,27,62,0.45)', marginTop: '2px' }}>
+                <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)', marginTop: '2px' }}>
                   {modalConversation.message_count} messages • mise a jour {timeAgo(modalConversation.updated_at)}
                 </p>
               </div>
@@ -877,7 +882,7 @@ export default function UserDetailPage() {
                   borderRadius: '8px',
                   border: '1px solid rgba(201,168,76,0.15)',
                   background: 'rgba(201,168,76,0.04)',
-                  color: '#0D1B3E',
+                  color: '#e8ecf2',
                   cursor: 'pointer',
                   fontSize: '16px',
                   lineHeight: 1,
@@ -897,7 +902,7 @@ export default function UserDetailPage() {
               )}
 
               {!modalLoading && !modalError && modalMessages.length === 0 && (
-                <p style={{ fontSize: '12px', color: 'rgba(13,27,62,0.45)' }}>Aucun message dans cette conversation.</p>
+                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>Aucun message dans cette conversation.</p>
               )}
 
               {!modalLoading && !modalError && modalMessages.length > 0 && (
@@ -913,10 +918,10 @@ export default function UserDetailPage() {
                           border: userMessage ? '1px solid rgba(201,168,76,0.40)' : '1px solid rgba(201,168,76,0.12)',
                           background: userMessage ? 'rgba(201,168,76,0.16)' : 'rgba(201,168,76,0.05)',
                         }}>
-                          <p style={{ fontSize: '12.5px', color: '#0D1B3E', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
+                          <p style={{ fontSize: '12.5px', color: '#e8ecf2', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
                             {message.content}
                           </p>
-                          <p style={{ marginTop: '6px', fontSize: '10px', color: 'rgba(13,27,62,0.45)' }}>
+                          <p style={{ marginTop: '6px', fontSize: '10px', color: 'rgba(255,255,255,0.45)' }}>
                             {message.role === 'user' ? 'Client' : 'Assistant'} • {new Date(message.created_at).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
                           </p>
                         </div>

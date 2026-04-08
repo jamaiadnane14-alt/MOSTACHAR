@@ -8,6 +8,9 @@ import {
   type AdminHandoffItem,
   type HandoffStatus,
 } from '@/lib/case-management';
+import { motion } from 'framer-motion';
+import { fadeUp, staggerContainer } from '@/lib/animations';
+import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
 
 const STATUS_FILTERS: Array<{ value: 'all' | HandoffStatus; label: string }> = [
   { value: 'all', label: 'Toutes' },
@@ -79,11 +82,9 @@ export default function AdminInboxPage() {
   return (
     <AppShell>
       <div className="page-shell">
-        <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+        <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
           <div>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 400, color: '#0D1B3E', letterSpacing: '0.04em', marginBottom: '4px' }}>
-              Inbox avocat
-            </h1>
+            <AnimatedTitle text="Inbox avocat" className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 400, letterSpacing: '0.04em', marginBottom: '4px' }} />
             <p style={{ fontSize: '12.5px', color: 'rgba(201,168,76,0.55)', display: 'flex', alignItems: 'center', gap: 6 }}>
               Demandes de suivi client en attente de traitement
               {syncing && (
@@ -112,22 +113,23 @@ export default function AdminInboxPage() {
                   padding: '6px 12px',
                   borderRadius: '8px',
                   border: `1px solid ${statusFilter === filter.value ? 'rgba(201,168,76,0.45)' : 'rgba(201,168,76,0.18)'}`,
-                  background: statusFilter === filter.value ? 'rgba(201,168,76,0.18)' : 'rgba(201,168,76,0.04)',
-                  color: statusFilter === filter.value ? '#C9A84C' : 'rgba(13,27,62,0.55)',
+                  background: statusFilter === filter.value ? 'rgba(201,168,76,0.18)' : 'rgba(22,34,54,0.60)',
+                  color: statusFilter === filter.value ? '#C9A84C' : 'rgba(255,255,255,0.55)',
                   fontSize: '12px',
                   fontWeight: 600,
                   cursor: 'pointer',
+                  transition: 'all 0.15s',
                 }}
               >
                 {filter.label}
               </button>
             ))}
           </div>
-        </div>
+        </motion.div>
 
-        <div style={{
-          background: 'rgba(255,255,255,0.80)',
-          border: '1px solid rgba(201,168,76,0.10)',
+        <motion.div variants={staggerContainer} initial="hidden" animate="visible" style={{
+          background: 'rgba(22,34,54,0.70)',
+          border: '1px solid rgba(201,168,76,0.12)',
           borderRadius: '16px',
           backdropFilter: 'blur(20px)',
           overflow: 'hidden',
@@ -145,7 +147,8 @@ export default function AdminInboxPage() {
           )}
 
           {!loading && items.map((item, index) => (
-            <div
+            <motion.div
+              variants={fadeUp}
               key={item.id}
               style={{
                 padding: '16px 18px',
@@ -154,23 +157,26 @@ export default function AdminInboxPage() {
                 gridTemplateColumns: '1.6fr 1fr auto',
                 gap: '14px',
                 alignItems: 'center',
+                transition: 'background 0.15s',
               }}
+              onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'rgba(212,175,55,0.04)'}
+              onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}
             >
               <div style={{ minWidth: 0 }}>
-                <p style={{ fontSize: '13px', color: '#0D1B3E', fontWeight: 600, marginBottom: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <p style={{ fontSize: '13px', color: '#e8ecf2', fontWeight: 600, marginBottom: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {item.client_name || 'Client'} • {item.conversation_title || 'Conversation'}
                 </p>
-                <p style={{ fontSize: '12px', color: 'rgba(13,27,62,0.50)', marginBottom: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.50)', marginBottom: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {item.client_email || 'Email non renseigné'} {item.client_phone ? `• ${item.client_phone}` : ''}
                 </p>
-                <p style={{ fontSize: '12px', color: 'rgba(13,27,62,0.70)', marginBottom: '6px' }}>
+                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.70)', marginBottom: '6px' }}>
                   {item.reason}
                 </p>
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '11px', borderRadius: '99px', padding: '2px 8px', background: item.priority === 'urgent' ? 'rgba(220,38,38,0.18)' : 'rgba(201,168,76,0.14)', color: item.priority === 'urgent' ? '#FCA5A5' : '#C9A84C' }}>
+                  <span style={{ fontSize: '11px', borderRadius: '99px', padding: '2px 8px', background: item.priority === 'urgent' ? 'rgba(220,38,38,0.18)' : 'rgba(201,168,76,0.18)', color: item.priority === 'urgent' ? '#FCA5A5' : '#C9A84C' }}>
                     {item.priority === 'urgent' ? 'Urgente' : 'Normale'}
                   </span>
-                  <span style={{ fontSize: '11px', color: 'rgba(13,27,62,0.45)' }}>
+                  <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)' }}>
                     {formatDate(item.requested_at)}
                   </span>
                 </div>
@@ -184,10 +190,11 @@ export default function AdminInboxPage() {
                   style={{
                     padding: '8px 10px',
                     borderRadius: '8px',
-                    border: '1px solid rgba(201,168,76,0.25)',
-                    background: 'rgba(201,168,76,0.04)',
-                    color: '#0D1B3E',
+                    border: '1px solid rgba(201,168,76,0.20)',
+                    background: 'rgba(22,34,54,0.80)',
+                    color: '#e8ecf2',
                     fontSize: '12px',
+                    outline: 'none',
                   }}
                 >
                   <option value="requested">Demandée</option>
@@ -215,9 +222,9 @@ export default function AdminInboxPage() {
                   Ouvrir le client
                 </button>
               </div>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </AppShell>
   );

@@ -4,6 +4,9 @@ import { useState, useEffect, useCallback } from 'react';
 import { Clock } from 'lucide-react';
 import AppShell from '@/components/layout/AppShell';
 import { getBrowserClient } from '@/lib/supabase-browser';
+import { motion } from 'framer-motion';
+import { fadeUp, staggerContainer } from '@/lib/animations';
+import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
 
 type ReminderStatus = 'pending' | 'done' | 'canceled';
 
@@ -31,19 +34,19 @@ const STATUS_LABEL: Record<ReminderStatus, string> = {
 
 const STATUS_THEME: Record<ReminderStatus, { color: string; bg: string; border: string }> = {
   pending: {
-    color: '#8B5E00',
-    bg: 'rgba(201,168,76,0.22)',
-    border: 'rgba(201,168,76,0.42)',
+    color: '#C9A84C',
+    bg: 'rgba(201,168,76,0.12)',
+    border: 'rgba(201,168,76,0.25)',
   },
   done: {
-    color: '#3B4556',
-    bg: 'rgba(148,163,184,0.22)',
-    border: 'rgba(148,163,184,0.40)',
+    color: '#94A3B8',
+    bg: 'rgba(148,163,184,0.12)',
+    border: 'rgba(148,163,184,0.25)',
   },
   canceled: {
-    color: '#8A1C1C',
-    bg: 'rgba(220,38,38,0.16)',
-    border: 'rgba(220,38,38,0.34)',
+    color: '#FCA5A5',
+    bg: 'rgba(220,38,38,0.15)',
+    border: 'rgba(220,38,38,0.25)',
   },
 };
 
@@ -212,27 +215,27 @@ export default function RemindersPage() {
   return (
     <AppShell>
       <div className="page-shell" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div
+        <motion.div
+          variants={fadeUp} initial="hidden" animate="visible"
           style={{
-            background: 'rgba(255,255,255,0.86)',
-            border: '1px solid rgba(185,155,84,0.38)',
+            background: 'rgba(22,34,54,0.70)',
+            border: '1px solid rgba(201,168,76,0.15)',
             borderRadius: 16,
             padding: '16px 24px',
             display: 'flex',
             alignItems: 'center',
             gap: 12,
+            backdropFilter: 'blur(20px)',
           }}
         >
           <Clock size={32} strokeWidth={1.2} style={{ color: 'rgba(201,168,76,0.8)' }} />
           <div>
-            <h1 style={{ margin: 0, fontSize: '28px', fontWeight: 700, color: '#1E293B' }}>
-              Gestion des Rappels
-            </h1>
-            <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'rgba(71,85,105,0.8)' }}>
+            <AnimatedTitle text="Gestion des Rappels" className="text-gradient" style={{ margin: 0, fontSize: '28px', fontWeight: 400, fontFamily: 'var(--font-display)' }} />
+            <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.50)' }}>
               Journal et workflow des rendez-vous et tâches
             </p>
           </div>
-        </div>
+        </motion.div>
 
         {error && (
           <div
@@ -249,20 +252,22 @@ export default function RemindersPage() {
           </div>
         )}
 
-        <div
+        <motion.div
+          variants={staggerContainer} initial="hidden" animate="visible"
           style={{
-            border: '1px solid rgba(185,155,84,0.46)',
+            border: '1px solid rgba(201,168,76,0.12)',
             borderRadius: 12,
-            background: 'rgba(255,255,255,0.82)',
+            background: 'rgba(22,34,54,0.60)',
             padding: '12px',
+            backdropFilter: 'blur(20px)',
           }}
         >
           {loading && (
-            <p style={{ margin: 0, fontSize: 13, color: 'rgba(71,85,105,0.80)' }}>Chargement...</p>
+            <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.50)' }}>Chargement...</p>
           )}
 
           {!loading && reminders.length === 0 && (
-            <p style={{ margin: 0, fontSize: 13, color: 'rgba(71,85,105,0.80)' }}>
+            <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.50)' }}>
               Aucun rappel pour le moment.
             </p>
           )}
@@ -270,28 +275,32 @@ export default function RemindersPage() {
           {!loading && reminders.length > 0 && (
             <div style={{ display: 'grid' }}>
               {reminders.map((reminder, index) => (
-                <div
+                <motion.div
+                  variants={fadeUp}
                   key={reminder.id}
                   style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
                     alignItems: 'start',
                     gap: 12,
-                    padding: '12px 4px',
-                    borderTop: index === 0 ? '1px solid rgba(226,232,240,0.84)' : '1px solid rgba(226,232,240,0.75)',
+                    padding: '12px 16px',
+                    borderTop: index === 0 ? '1px solid rgba(201,168,76,0.12)' : '1px solid rgba(201,168,76,0.06)',
+                    transition: 'background 0.15s',
                   }}
+                  onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'rgba(212,175,55,0.03)'}
+                  onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}
                 >
                   <div>
-                    <p style={{ margin: 0, fontSize: 15, color: '#1E293B', fontWeight: 600 }}>
+                    <p style={{ margin: 0, fontSize: 15, color: '#e8ecf2', fontWeight: 600 }}>
                       {getClientLabel(reminder.user_id)}
                     </p>
-                    <p style={{ margin: '2px 0 0', fontSize: '11.5px', color: 'rgba(71,85,105,0.78)' }}>
+                    <p style={{ margin: '2px 0 0', fontSize: '11.5px', color: 'rgba(255,255,255,0.50)' }}>
                       {formatDateTime(reminder.reminder_at)}
                     </p>
                   </div>
 
                   <div>
-                    <p style={{ margin: 0, fontSize: 15, color: '#1E293B', fontWeight: 600 }}>
+                    <p style={{ margin: 0, fontSize: 15, color: '#e8ecf2', fontWeight: 600 }}>
                       {reminder.title}
                     </p>
                     {reminder.notes && (
@@ -299,7 +308,7 @@ export default function RemindersPage() {
                         style={{
                           margin: '2px 0 0',
                           fontSize: 12,
-                          color: 'rgba(71,85,105,0.86)',
+                          color: 'rgba(255,255,255,0.60)',
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -334,9 +343,9 @@ export default function RemindersPage() {
                           disabled={reminderSavingId === reminder.id}
                           style={{
                             borderRadius: '8px',
-                            border: '1px solid rgba(162,131,58,0.85)',
-                            background: 'rgba(201,168,76,0.82)',
-                            color: '#1E293B',
+                            border: '1px solid rgba(201,168,76,0.25)',
+                            background: 'rgba(201,168,76,0.15)',
+                            color: '#C9A84C',
                             fontSize: '12px',
                             fontWeight: 600,
                             padding: '6px 10px',
@@ -352,9 +361,9 @@ export default function RemindersPage() {
                           disabled={reminderSavingId === reminder.id}
                           style={{
                             borderRadius: '8px',
-                            border: '1px solid rgba(34,197,94,0.56)',
-                            background: 'rgba(34,197,94,0.15)',
-                            color: '#166534',
+                            border: '1px solid rgba(34,197,94,0.3)',
+                            background: 'rgba(34,197,94,0.12)',
+                            color: '#4ADE80',
                             fontSize: '12px',
                             fontWeight: 600,
                             padding: '6px 10px',
@@ -372,9 +381,9 @@ export default function RemindersPage() {
                       disabled={reminderSavingId === reminder.id}
                       style={{
                         borderRadius: '8px',
-                        border: '1px solid rgba(148,163,184,0.56)',
-                        background: 'rgba(255,255,255,0.90)',
-                        color: '#1E293B',
+                        border: '1px solid rgba(148,163,184,0.25)',
+                        background: 'rgba(148,163,184,0.12)',
+                        color: '#CBD5E1',
                         fontSize: '12px',
                         fontWeight: 600,
                         padding: '6px 10px',
@@ -391,9 +400,9 @@ export default function RemindersPage() {
                         disabled={reminderSavingId === reminder.id}
                         style={{
                           borderRadius: '8px',
-                          border: '1px solid rgba(220,38,38,0.56)',
-                          background: 'rgba(220,38,38,0.15)',
-                          color: '#7F1D1D',
+                          border: '1px solid rgba(220,38,38,0.25)',
+                          background: 'rgba(220,38,38,0.12)',
+                          color: '#FCA5A5',
                           fontSize: '12px',
                           fontWeight: 600,
                           padding: '6px 10px',
@@ -405,11 +414,11 @@ export default function RemindersPage() {
                       </button>
                     )}
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           )}
-        </div>
+        </motion.div>
       </div>
     </AppShell>
   );
