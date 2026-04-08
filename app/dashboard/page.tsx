@@ -155,9 +155,10 @@ export default function DashboardPage() {
       .gte('scheduled_at', `${today}T00:00:00`)
       .lt('scheduled_at', `${tomorrow}T00:00:00`)
       .order('scheduled_at', { ascending: true })
-      .then(({ data, error }) => {
+      .then((result: { data: Appointment[] | null; error: unknown | null }) => {
+        const { data, error } = result;
         if (!error && data) {
-          setAppointments(data as Appointment[]);
+          setAppointments(data);
         }
         setAppointmentsLoading(false);
       });
