@@ -3,7 +3,8 @@ import remarkGfm from 'remark-gfm';
 import ScalesOfJustice from '@/components/icons/ScalesOfJustice';
 import LegalRefTags, { type LegalRef } from '@/components/chat/LegalRefTags';
 import type { Message } from '@/lib/types';
-
+import { motion } from 'framer-motion';
+import { slideInLeft, slideInRight } from '@/lib/animations';
 /* Map citation data to LegalRef variants */
 function citationsToRefs(msg: Message): LegalRef[] {
   if (!msg.cited_articles || msg.cited_articles.length === 0) return [];
@@ -50,8 +51,8 @@ export default function ChatMessage({ msg }: { msg: Message }) {
       <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', alignSelf: 'flex-start' }}>
         <AssistantAvatar />
         <div style={{
-          background: '#e6e0d6', backdropFilter: 'blur(16px)',
-          border: '1px solid rgba(0,0,0,0.06)', borderRadius: '4px 18px 18px 18px',
+          background: 'rgba(22,34,54,0.85)', backdropFilter: 'blur(16px)',
+          border: '1px solid rgba(201,168,76,0.15)', borderRadius: '4px 18px 18px 18px',
           padding: '16px 22px', display: 'flex', gap: 6, alignItems: 'center',
         }}>
           {[0,1,2].map(i => (
@@ -68,13 +69,15 @@ export default function ChatMessage({ msg }: { msg: Message }) {
   const refs = citationsToRefs(msg);
 
   return (
-    <div
+    <motion.div
+      variants={isUser ? slideInRight : slideInLeft}
+      initial="hidden"
+      animate="visible"
       className="chat-msg"
       style={{
         display: 'flex', gap: 14, maxWidth: 760,
         alignSelf: isUser ? 'flex-end' : 'flex-start',
         flexDirection: isUser ? 'row-reverse' : 'row',
-        animation: 'fadeUp 0.3s ease forwards',
       }}
     >
       {isUser ? <UserAvatar /> : <AssistantAvatar />}
@@ -101,9 +104,9 @@ export default function ChatMessage({ msg }: { msg: Message }) {
             borderRadius: '4px 18px 18px 18px',
             background: '#e6e0d6', backdropFilter: 'blur(16px)',
             WebkitBackdropFilter: 'blur(16px)',
-            border: '1px solid rgba(0,0,0,0.06)',
+            border: '1px solid rgba(201,168,76,0.10)',
             color: '#1a2744',
-            boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
+            boxShadow: '0 2px 12px rgba(0,0,0,0.08)',
             fontFamily: "'DM Sans', sans-serif",
           }}>
             <div className="markdown-ai">
@@ -114,7 +117,7 @@ export default function ChatMessage({ msg }: { msg: Message }) {
         )}
 
         <span style={{
-          fontSize: 10, color: 'rgba(90,90,90,0.5)',
+          fontSize: 10, color: 'rgba(255,255,255,0.35)',
           marginTop: 4, paddingLeft: isUser ? 0 : 4,
           alignSelf: isUser ? 'flex-end' : 'flex-start',
           fontFamily: "'DM Sans', sans-serif",
@@ -122,6 +125,6 @@ export default function ChatMessage({ msg }: { msg: Message }) {
           {msg.timestamp.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
         </span>
       </div>
-    </div>
+    </motion.div>
   );
 }

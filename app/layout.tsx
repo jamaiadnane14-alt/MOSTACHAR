@@ -14,10 +14,15 @@ export const metadata: Metadata = {
   },
 };
 
+import { ParticlesBackground } from '@/components/ui/ParticlesBackground';
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" suppressHydrationWarning>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <ParticlesBackground count={20} />
+        {children}
+      </body>
     </html>
   );
 }

@@ -3,7 +3,9 @@ import { useRouter } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell';
 import { useConversations } from '@/hooks/useConversations';
 import type { Conversation } from '@/lib/types';
-
+import { motion } from 'framer-motion';
+import { fadeUp, staggerContainer, slideInRight } from '@/lib/animations';
+import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
 function TimeAgo({ date }: { date: string }) {
   const d    = new Date(date);
   const diff = (Date.now() - d.getTime()) / 1000;
@@ -15,29 +17,31 @@ function TimeAgo({ date }: { date: string }) {
 
 function ConvRow({ conv, onResume, onDelete }: { conv: Conversation; onResume: () => void; onDelete: () => void }) {
   return (
-    <div style={{
+    <motion.div variants={fadeUp} style={{
       padding: '14px 20px',
-      borderBottom: '1px solid rgba(201,168,76,0.08)',
+      borderBottom: '1px solid rgba(212,175,55,0.08)',
       display: 'flex', alignItems: 'center', gap: '14px',
       transition: 'background 0.15s', cursor: 'pointer',
+      position: 'relative', overflow: 'hidden'
     }}
-    onMouseEnter={e  => (e.currentTarget as HTMLElement).style.background = 'rgba(201,168,76,0.04)'}
+    className="group"
+    onMouseEnter={e  => (e.currentTarget as HTMLElement).style.background = 'rgba(212,175,55,0.04)'}
     onMouseLeave={e  => (e.currentTarget as HTMLElement).style.background = 'transparent'}
     onClick={onResume}
     >
       {/* Icon */}
-      <div style={{
+      <motion.div className="animate-bob" style={{
         width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
         background: 'radial-gradient(circle at 35% 35%, rgba(201,168,76,0.18) 0%, rgba(13,27,62,0.92) 100%)',
         border: '1px solid rgba(201,168,76,0.28)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         fontSize: '14px',
-      }}>⚖</div>
+      }}>⚖</motion.div>
 
       {/* Text */}
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{
-          fontSize: '13.5px', fontWeight: 500, color: '#0D1B3E',
+          fontSize: '13.5px', fontWeight: 500, color: '#e8ecf2',
           whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
           marginBottom: '3px',
         }}>{conv.title}</p>
@@ -45,8 +49,8 @@ function ConvRow({ conv, onResume, onDelete }: { conv: Conversation; onResume: (
           <span style={{ fontSize: '10.5px', color: 'rgba(201,168,76,0.70)' }}>
             {conv.message_count} message{conv.message_count !== 1 ? 's' : ''}
           </span>
-          <span style={{ fontSize: '10px', color: 'rgba(13,27,62,0.30)' }}>·</span>
-          <span style={{ fontSize: '10.5px', color: 'rgba(13,27,62,0.50)' }}>
+          <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.30)' }}>·</span>
+          <span style={{ fontSize: '10.5px', color: 'rgba(255,255,255,0.50)' }}>
             <TimeAgo date={conv.updated_at} />
           </span>
           {conv.language === 'ar' && (
@@ -54,14 +58,14 @@ function ConvRow({ conv, onResume, onDelete }: { conv: Conversation; onResume: (
           )}
         </div>
         {conv.last_message && (
-          <p style={{ fontSize: '11.5px', color: 'rgba(13,27,62,0.45)', marginTop: '3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <p style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.45)', marginTop: '3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {conv.last_message}
           </p>
         )}
       </div>
 
       {/* Actions */}
-      <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }} onClick={e => e.stopPropagation()}>
+      <motion.div variants={slideInRight} initial="hidden" whileHover="visible" style={{ display: 'flex', gap: '6px', flexShrink: 0, opacity: 1 /* the slide effect could be more tailored here */ }} onClick={e => e.stopPropagation()}>
         <button onClick={onResume} style={{
           padding: '5px 12px', borderRadius: '8px', cursor: 'pointer', fontSize: '11.5px',
           background: 'rgba(201,168,76,0.12)', border: '1px solid rgba(201,168,76,0.28)',
@@ -72,15 +76,15 @@ function ConvRow({ conv, onResume, onDelete }: { conv: Conversation; onResume: (
         >Reprendre</button>
         <button onClick={onDelete} style={{
           width: 28, height: 28, borderRadius: '7px', cursor: 'pointer',
-          background: 'rgba(13,27,62,0.05)', border: '1px solid rgba(13,27,62,0.12)',
-          color: 'rgba(13,27,62,0.35)', fontSize: '13px', display: 'flex',
+          background: 'rgba(22,34,54,0.60)', border: '1px solid rgba(255,255,255,0.12)',
+          color: 'rgba(255,255,255,0.45)', fontSize: '13px', display: 'flex',
           alignItems: 'center', justifyContent: 'center', transition: 'all 0.15s',
         }}
         onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = '#EF4444'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(239,68,68,0.30)'; }}
-        onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = 'rgba(13,27,62,0.35)'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(13,27,62,0.12)'; }}
+        onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.35)'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.12)'; }}
         >✕</button>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 
@@ -92,17 +96,15 @@ export default function HistoryPage() {
 
   return (
     <AppShell>
-      <div className="page-shell" style={{ background: 'transparent', color: '#0D1B3E' }}>
+      <div className="page-shell" style={{ background: 'transparent', color: '#f0f4f8' }}>
 
         {/* Header */}
-        <div style={{ marginBottom: '28px' }}>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', fontWeight: 400, color: '#0D1B3E', letterSpacing: '0.04em', marginBottom: '6px' }}>
-            Historique
-          </h1>
-          <p style={{ fontSize: '12.5px', color: 'rgba(201,168,76,0.55)' }}>
+        <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{ marginBottom: '28px' }}>
+          <AnimatedTitle text="Historique" className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '26px', fontWeight: 400, letterSpacing: '0.04em', marginBottom: '6px' }} />
+          <p style={{ fontSize: '12.5px', color: 'rgba(212,175,55,0.55)' }}>
             {conversations.length} conversation{conversations.length !== 1 ? 's' : ''} sauvegardée{conversations.length !== 1 ? 's' : ''}
           </p>
-        </div>
+        </motion.div>
 
         {/* New chat CTA */}
         <button onClick={() => router.push('/chat')} style={{
@@ -121,8 +123,8 @@ export default function HistoryPage() {
         </button>
 
         {/* List */}
-        <div style={{
-          background: 'rgba(255,255,255,0.82)',
+        <motion.div variants={staggerContainer} initial="hidden" animate="visible" style={{
+          background: 'rgba(22,34,54,0.70)',
           border: '1px solid rgba(201,168,76,0.12)',
           borderRadius: '16px',
           backdropFilter: 'blur(20px)',
@@ -142,7 +144,7 @@ export default function HistoryPage() {
           {!loading && !error && conversations.length === 0 && (
             <div style={{ padding: '48px', textAlign: 'center' }}>
               <div style={{ fontSize: '32px', marginBottom: '12px', opacity: 0.4 }}>⚖</div>
-              <p style={{ color: 'rgba(13,27,62,0.45)', fontSize: '13px' }}>Aucune conversation sauvegardée</p>
+              <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: '13px' }}>Aucune conversation sauvegardée</p>
               <p style={{ color: 'rgba(201,168,76,0.40)', fontSize: '12px', marginTop: '4px' }}>Commencez une nouvelle consultation pour la voir ici</p>
             </div>
           )}
@@ -154,7 +156,7 @@ export default function HistoryPage() {
               onDelete={() => remove(conv.id)}
             />
           ))}
-        </div>
+        </motion.div>
 
       </div>
     </AppShell>

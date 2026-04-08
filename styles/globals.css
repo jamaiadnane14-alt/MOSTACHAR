@@ -13,14 +13,14 @@
   --font-arabic:  'Noto Naskh Arabic', serif;
   --font-mono:    'JetBrains Mono', monospace;
 
-  /* Core palette — Obsidian & Gold Dark Mode */
-  --background:   #0a0a0a;
-  --bg:           #0a0a0a;
-  --bg-2:         #121212;
-  --bg-3:         #1a1a1a;
-  --card:         #121212;
-  --foreground:   #f0f4f8;
-  --sidebar-bg:   rgba(10,10,10,0.85);
+  /* Core palette — Navy & Gold Semi-Dark Mode */
+  --background:   #0f1a2e;
+  --bg:           #0f1a2e;
+  --bg-2:         #162236;
+  --bg-3:         #1a2744;
+  --card:         #162236;
+  --foreground:   #e8ecf2;
+  --sidebar-bg:   rgba(15,26,46,0.90);
   --accent:       #c9a84c;
   --accent-light: #e4cf8e;
   --accent-dim:   rgba(201,168,76,0.12);
@@ -29,19 +29,19 @@
   --gold-border:  rgba(201,168,76,0.30);
   --mustard:      #D4A017;
   --white:        #FFFFFF;
-  --muted:        hsl(220, 20%, 15%);
-  --muted-foreground: hsl(215, 15%, 65%);
+  --muted:        hsl(220, 25%, 18%);
+  --muted-foreground: hsl(215, 20%, 68%);
   --muted-2:      rgba(148,163,184,0.60);
 
   /* Secondary accents */
   --green:        #10B981;
   --orange:       #F97316;
 
-  /* Glass layers — dark mode with subtle gold tint */
-  --glass-1:      rgba(201,168,76,0.03);
-  --glass-2:      rgba(201,168,76,0.05);
-  --glass-3:      rgba(201,168,76,0.08);
-  --glass-border: rgba(201,168,76,0.10);
+  /* Glass layers — navy mode with subtle gold tint */
+  --glass-1:      rgba(201,168,76,0.04);
+  --glass-2:      rgba(201,168,76,0.06);
+  --glass-3:      rgba(201,168,76,0.10);
+  --glass-border: rgba(201,168,76,0.12);
   --glass-accent: rgba(201,168,76,0.08);
 
   /* Shadows */
@@ -303,7 +303,7 @@ body {
 
 /* Dark chat area — main message canvas */
 .chat-canvas {
-  background-color: rgba(8,12,20,0.60);
+  background-color: rgba(15,26,46,0.50);
   background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C9A84C' stroke-opacity='0.04' stroke-width='0.8'%3E%3Cpath d='M40 5 L55 25 L75 25 L62 40 L75 55 L55 55 L40 75 L25 55 L5 55 L18 40 L5 25 L25 25 Z'/%3E%3Ccircle cx='40' cy='40' r='15' stroke-opacity='0.03'/%3E%3C/g%3E%3C/svg%3E");
 }
 
@@ -638,3 +638,84 @@ body {
   .category-bar    { padding: 0 20px !important; }
   .chat-scroll     { padding: 24px 20px 16px !important; }
 }
+
+/* === LANDING PAGE ANIMATIONS → SAAS === */
+
+/* Particles (lighter version for SaaS) */
+@keyframes floatUp {
+  0%   { opacity: 0; transform: translateY(100vh) rotate(0deg); }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10vh) rotate(720deg); }
+}
+
+.particle {
+  position: fixed;
+  background: radial-gradient(circle, rgba(212,175,55,0.6), transparent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  animation: floatUp linear infinite;
+}
+
+/* Shimmer button (from landing page) */
+.shimmer-btn { position: relative; overflow: hidden; }
+.shimmer-btn::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  animation: shimmer-slide 3s ease-in-out infinite;
+}
+
+@keyframes shimmer-slide {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+/* Gold pulse glow for cards */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 10px rgba(212,175,55,0.1); }
+  50%      { box-shadow: 0 0 25px rgba(212,175,55,0.3); }
+}
+
+/* Bob float for icons */
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+.animate-bob { animation: bob 3s ease-in-out infinite; display: inline-block; }
+
+/* Gold gradient text */
+.text-gradient {
+  background: linear-gradient(135deg, #d4af37, #f5d060, #d4af37);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientShift 4s linear infinite;
+}
+
+@keyframes gradientShift {
+  0%   { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+/* Card hover glow */
+.card-glow { transition: all 0.3s ease; }
+.card-glow:hover {
+  border-color: rgba(212,175,55,0.3);
+  box-shadow: 0 0 20px rgba(212,175,55,0.1), 0 8px 32px rgba(0,0,0,0.3);
+  transform: translateY(-4px);
+}
+
+/* Animated border for search inputs */
+.input-glow { transition: all 0.3s ease; }
+.input-glow:focus {
+  border-color: rgba(212,175,55,0.5);
+  box-shadow: 0 0 15px rgba(212,175,55,0.15);
+  outline: none;
+}
+

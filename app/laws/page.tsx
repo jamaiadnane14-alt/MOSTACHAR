@@ -5,6 +5,10 @@ import { DOMAIN_CONFIG } from '@/lib/api';
 import { useLaws } from '@/hooks/useLaws';
 import { useStoragePDFs } from '@/hooks/useStoragePDFs';
 import type { LegalDomain } from '@/lib/types';
+import { motion } from 'framer-motion';
+import { staggerContainer, fadeUp } from '@/lib/animations';
+import { AnimatedCard } from '@/components/ui/AnimatedCard';
+import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
 
 const FOLDER_TO_DOMAIN: Record<string, LegalDomain> = {
   family:         'family',
@@ -55,14 +59,12 @@ export default function LawsPage() {
       <div style={{ padding: '32px', overflowY: 'auto', height: '100vh' }}>
 
         {/* Header */}
-        <div style={{ marginBottom: '28px' }}>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 400, color: '#0D1B3E' }}>
-            Sources Juridiques
-          </h1>
-          <p style={{ fontSize: '13px', color: 'rgba(15,23,42,0.45)', marginTop: '4px' }}>
+        <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{ marginBottom: '28px' }}>
+          <AnimatedTitle text="Sources Juridiques" className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 400 }} />
+          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)', marginTop: '4px' }}>
             {laws.length} lois indexées · {totalChunks.toLocaleString()} chunks · {pdfs.length} PDF{pdfs.length !== 1 ? 's' : ''}
           </p>
-        </div>
+        </motion.div>
 
         {/* Search + filter */}
         <div style={{ display: 'flex', gap: '12px', marginBottom: '24px', flexWrap: 'wrap' }}>
@@ -71,12 +73,13 @@ export default function LawsPage() {
             onChange={e => setSearch(e.target.value)}
             placeholder="Rechercher une loi ou un document..."
             style={{
-              flex: 1, minWidth: '240px', background: 'rgba(255,255,255,0.75)',
-              backdropFilter: 'blur(12px)', border: '1px solid rgba(15,23,42,0.08)',
-              borderRadius: '10px', padding: '10px 16px', color: '#0D1B3E',
+              flex: 1, minWidth: '240px', background: 'rgba(22,34,54,0.80)',
+              backdropFilter: 'blur(12px)', border: '1px solid rgba(201,168,76,0.15)',
+              borderRadius: '10px', padding: '10px 16px', color: '#e8ecf2',
               fontSize: '13px', outline: 'none', fontFamily: 'var(--font-body)',
-              boxShadow: '0 1px 4px rgba(15,23,42,0.04)',
+              boxShadow: '0 1px 4px rgba(0,0,0,0.15)',
             }}
+            className="input-glow"
           />
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
             {availableFilters.map(d => {
@@ -86,9 +89,9 @@ export default function LawsPage() {
                 <button key={d} onClick={() => setFilter(d)} style={{
                   padding: '8px 14px', borderRadius: '8px', cursor: 'pointer',
                   fontSize: '12px', fontWeight: 500, transition: 'all 0.2s',
-                  background: active ? (cfg ? `${cfg.color}10` : 'rgba(201,168,76,0.08)') : 'rgba(15,23,42,0.03)',
-                  color: active ? (cfg ? cfg.color : '#c9a84c') : 'rgba(15,23,42,0.50)',
-                  border: `1px solid ${active ? (cfg ? `${cfg.color}25` : 'rgba(201,168,76,0.20)') : 'rgba(15,23,42,0.08)'}`,
+                  background: active ? (cfg ? `${cfg.color}15` : 'rgba(201,168,76,0.12)') : 'rgba(22,34,54,0.60)',
+                  color: active ? (cfg ? cfg.color : '#c9a84c') : 'rgba(255,255,255,0.55)',
+                  border: `1px solid ${active ? (cfg ? `${cfg.color}35` : 'rgba(201,168,76,0.30)') : 'rgba(255,255,255,0.08)'}`,
                 }}>
                   {d === 'all' ? 'Tous' : cfg ? `${cfg.emoji} ${cfg.label}` : `📁 ${d}`}
                 </button>
@@ -101,7 +104,7 @@ export default function LawsPage() {
         {(lawsLoading || pdfsLoading) && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px', marginBottom: '16px' }}>
             {[1,2,3,4,5,6].map(i => (
-              <div key={i} style={{ background: 'rgba(255,255,255,0.60)', borderRadius: '16px', padding: '20px', height: '180px', animation: 'pulseGold 2s ease-in-out infinite', border: '1px solid rgba(15,23,42,0.06)' }} />
+              <div key={i} style={{ background: 'rgba(22,34,54,0.60)', borderRadius: '16px', padding: '20px', height: '180px', animation: 'pulseGlow 2s ease-in-out infinite', border: '1px solid rgba(201,168,76,0.08)' }} />
             ))}
           </div>
         )}
@@ -111,35 +114,26 @@ export default function LawsPage() {
 
         {/* Combined grid: law cards + PDF cards */}
         {!lawsLoading && !pdfsLoading && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
+          <motion.div variants={staggerContainer} initial="hidden" animate="visible" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
 
             {/* ── Indexed law cards ── */}
             {filteredLaws.map((law, i) => {
               const cfg = DOMAIN_CONFIG[law.domain];
               return (
-                <div key={`law-${i}`} style={{
-                  background: 'rgba(255,255,255,0.70)', backdropFilter: 'blur(20px)',
-                  border: '1px solid rgba(15,23,42,0.08)', borderRadius: '16px',
-                  padding: '20px', position: 'relative', overflow: 'hidden',
-                  transition: 'border-color 0.2s, transform 0.2s',
-                  boxShadow: '0 2px 12px rgba(15,23,42,0.04)',
-                }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = `${cfg.color}30`; (e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)'; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(15,23,42,0.08)'; (e.currentTarget as HTMLElement).style.transform = 'translateY(0)'; }}
-                >
-                  <div style={{ position: 'absolute', top: 0, right: 0, width: '60px', height: '60px', background: `radial-gradient(circle at top right, ${cfg.color}12, transparent 70%)` }} />
+                <AnimatedCard key={`law-${i}`} index={i} style={{ padding: '20px', position: 'relative' }}>
+                  <div style={{ position: 'absolute', top: 0, right: 0, width: '60px', height: '60px', background: `radial-gradient(circle at top right, ${cfg.color}25, transparent 70%)` }} />
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px' }}>
-                    <span style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '20px', background: `${cfg.color}10`, border: `1px solid ${cfg.color}25`, color: cfg.color, fontWeight: 500 }}>
-                      {cfg.emoji} {cfg.label}
+                    <span style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '20px', background: `${cfg.color}15`, border: `1px solid ${cfg.color}35`, color: cfg.color, fontWeight: 500 }}>
+                      <motion.span className="animate-bob" style={{ marginRight: 4 }}>{cfg.emoji}</motion.span> {cfg.label}
                     </span>
-                    <span style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '20px', background: 'rgba(15,23,42,0.04)', border: '1px solid rgba(15,23,42,0.08)', color: 'rgba(15,23,42,0.50)' }}>
+                    <span style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.60)' }}>
                       {law.language === 'ar' ? 'عربي' : 'Français'}
                     </span>
                   </div>
 
                   <h3 style={{
-                    fontSize: '14px', fontWeight: 500, color: '#0D1B3E',
+                    fontSize: '14px', fontWeight: 500, color: '#f0f4f8',
                     lineHeight: 1.4, marginBottom: '12px',
                     fontFamily: law.language === 'ar' ? 'var(--font-arabic)' : 'var(--font-body)',
                     direction: law.language === 'ar' ? 'rtl' : 'ltr',
@@ -148,11 +142,11 @@ export default function LawsPage() {
                   <div style={{ display: 'flex', gap: '16px' }}>
                     <div>
                       <span style={{ fontSize: '18px', fontFamily: 'var(--font-display)', color: cfg.color }}>{law.chunk_count}</span>
-                      <span style={{ fontSize: '11px', color: 'rgba(15,23,42,0.40)', marginLeft: '4px' }}>chunks</span>
+                      <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.40)', marginLeft: '4px' }}>chunks</span>
                     </div>
-                    <div style={{ width: '1px', background: 'rgba(15,23,42,0.08)' }} />
+                    <div style={{ width: '1px', background: 'rgba(255,255,255,0.10)' }} />
                     <div>
-                      <span style={{ fontSize: '11px', color: 'rgba(15,23,42,0.40)' }}>
+                      <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.40)' }}>
                         Indexé le {new Date(law.last_updated).toLocaleDateString('fr-FR')}
                       </span>
                     </div>
@@ -160,100 +154,84 @@ export default function LawsPage() {
 
                   <a href={law.source_url} target="_blank" rel="noreferrer" style={{
                     display: 'inline-flex', alignItems: 'center', gap: '4px',
-                    marginTop: '14px', fontSize: '11px', color: 'rgba(201,168,76,0.60)',
-                    textDecoration: 'none',
+                    marginTop: '14px', fontSize: '11px', color: 'rgba(212,175,55,0.80)',
+                    textDecoration: 'none', zIndex: 10, position: 'relative'
                   }}>
                     ◈ adala.justice.gov.ma
                   </a>
-                </div>
+                </AnimatedCard>
               );
             })}
 
             {/* ── PDF cards from Storage ── */}
-            {filteredPdfs.map((pdf) => {
+            {filteredPdfs.map((pdf, ix) => {
               const domain = FOLDER_TO_DOMAIN[pdf.folder];
               const cfg = domain ? DOMAIN_CONFIG[domain] : null;
               const sizeKb = pdf.size ? Math.round(pdf.size / 1024) : null;
               const displayName = pdf.name.replace(/\.pdf$/i, '').replace(/_/g, ' ');
               return (
-                <a
-                  key={`pdf-${pdf.path}`}
-                  href={pdf.publicUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{
-                    display: 'block', textDecoration: 'none',
-                    background: 'rgba(255,255,255,0.70)', backdropFilter: 'blur(20px)',
-                    border: `1px solid ${cfg ? `${cfg.color}20` : 'rgba(201,168,76,0.20)'}`,
-                    borderRadius: '16px', padding: '20px',
-                    position: 'relative', overflow: 'hidden',
-                    transition: 'border-color 0.2s, transform 0.2s, box-shadow 0.2s',
-                    boxShadow: '0 2px 12px rgba(15,23,42,0.04)',
-                  }}
-                  onMouseEnter={e => {
-                    const el = e.currentTarget as HTMLElement;
-                    el.style.transform = 'translateY(-2px)';
-                    el.style.borderColor = cfg ? `${cfg.color}45` : 'rgba(201,168,76,0.45)';
-                    el.style.boxShadow = `0 6px 20px ${cfg ? `${cfg.color}15` : 'rgba(201,168,76,0.12)'}`;
-                  }}
-                  onMouseLeave={e => {
-                    const el = e.currentTarget as HTMLElement;
-                    el.style.transform = 'translateY(0)';
-                    el.style.borderColor = cfg ? `${cfg.color}20` : 'rgba(201,168,76,0.20)';
-                    el.style.boxShadow = '0 2px 12px rgba(15,23,42,0.04)';
-                  }}
-                >
-                  {/* Color accent */}
-                  <div style={{ position: 'absolute', top: 0, right: 0, width: '60px', height: '60px', background: `radial-gradient(circle at top right, ${cfg ? `${cfg.color}12` : 'rgba(201,168,76,0.10)'}, transparent 70%)` }} />
+                <AnimatedCard key={`pdf-${pdf.path}`} index={ix + filteredLaws.length} style={{ padding: 0 }}>
+                  <a
+                    href={pdf.publicUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{
+                      display: 'block', textDecoration: 'none', padding: '20px',
+                      position: 'relative', overflow: 'hidden', height: '100%'
+                    }}
+                  >
+                    {/* Color accent */}
+                    <div style={{ position: 'absolute', top: 0, right: 0, width: '60px', height: '60px', background: `radial-gradient(circle at top right, ${cfg ? `${cfg.color}25` : 'rgba(212,175,55,0.2)'}, transparent 70%)` }} />
 
-                  {/* Top row: domain badge + PDF badge */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px' }}>
-                    {cfg ? (
-                      <span style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '20px', background: `${cfg.color}10`, border: `1px solid ${cfg.color}25`, color: cfg.color, fontWeight: 500 }}>
-                        {cfg.emoji} {cfg.label}
-                      </span>
-                    ) : (
-                      <span style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '20px', background: 'rgba(201,168,76,0.10)', border: '1px solid rgba(201,168,76,0.25)', color: '#C9A84C', fontWeight: 500 }}>
-                        📄 Document
-                      </span>
-                    )}
-                    <span style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '20px', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.20)', color: '#EF4444', fontWeight: 600 }}>
-                      PDF
-                    </span>
-                  </div>
-
-                  {/* File name */}
-                  <h3 style={{ fontSize: '14px', fontWeight: 500, color: '#0D1B3E', lineHeight: 1.4, marginBottom: '12px' }}>
-                    {displayName}
-                  </h3>
-
-                  {/* Meta row */}
-                  <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                    <span style={{ fontSize: '11px', color: 'rgba(15,23,42,0.40)' }}>
-                      {pdf.folder}
-                    </span>
-                    {sizeKb && (
-                      <>
-                        <div style={{ width: '1px', height: '12px', background: 'rgba(15,23,42,0.08)' }} />
-                        <span style={{ fontSize: '11px', color: 'rgba(15,23,42,0.40)' }}>
-                          {sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`}
+                    {/* Top row: domain badge + PDF badge */}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px' }}>
+                      {cfg ? (
+                        <span style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '20px', background: `${cfg.color}15`, border: `1px solid ${cfg.color}35`, color: cfg.color, fontWeight: 500 }}>
+                          <motion.span className="animate-bob" style={{ marginRight: 4 }}>{cfg.emoji}</motion.span> {cfg.label}
                         </span>
-                      </>
-                    )}
-                  </div>
+                      ) : (
+                        <span style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '20px', background: 'rgba(212,175,55,0.15)', border: '1px solid rgba(212,175,55,0.3)', color: '#D4AF37', fontWeight: 500 }}>
+                          📄 Document
+                        </span>
+                      )}
+                      <span style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '20px', background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.30)', color: '#EF4444', fontWeight: 600 }}>
+                        PDF
+                      </span>
+                    </div>
 
-                  {/* Open link indicator */}
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '14px', fontSize: '11px', color: 'rgba(201,168,76,0.80)', fontWeight: 500 }}>
-                    ↗ Ouvrir le PDF
-                  </div>
-                </a>
+                    {/* File name */}
+                    <h3 style={{ fontSize: '14px', fontWeight: 500, color: '#f0f4f8', lineHeight: 1.4, marginBottom: '12px' }}>
+                      {displayName}
+                    </h3>
+
+                    {/* Meta row */}
+                    <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+                      <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)' }}>
+                        {pdf.folder}
+                      </span>
+                      {sizeKb && (
+                        <>
+                          <div style={{ width: '1px', height: '12px', background: 'rgba(255,255,255,0.1)' }} />
+                          <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)' }}>
+                            {sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`}
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    {/* Open link indicator */}
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '14px', fontSize: '11px', color: 'rgba(212,175,55,0.80)', fontWeight: 500 }}>
+                      ↗ Ouvrir le PDF
+                    </div>
+                  </a>
+                </AnimatedCard>
               );
             })}
-          </div>
+          </motion.div>
         )}
 
         {!lawsLoading && !pdfsLoading && filteredLaws.length === 0 && filteredPdfs.length === 0 && (
-          <div style={{ textAlign: 'center', padding: '60px', color: 'rgba(15,23,42,0.30)' }}>
+          <div style={{ textAlign: 'center', padding: '60px', color: 'rgba(255,255,255,0.35)' }}>
             <div style={{ fontSize: '32px', marginBottom: '12px' }}>◫</div>
             <p>Aucun document trouvé pour cette recherche</p>
           </div>

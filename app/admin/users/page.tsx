@@ -3,6 +3,9 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell';
 import { getBrowserClient } from '@/lib/supabase-browser';
+import { motion } from 'framer-motion';
+import { fadeUp, staggerContainer } from '@/lib/animations';
+import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
 
 interface UserStat {
   id:                   string;
@@ -184,11 +187,9 @@ export default function AdminUsersPage() {
       <div className="page-shell">
 
         {/* Header */}
-        <div style={{ marginBottom: '28px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
+        <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{ marginBottom: '28px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
           <div>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 400, color: '#0D1B3E', letterSpacing: '0.04em', marginBottom: '4px' }}>
-              Utilisateurs
-            </h1>
+            <AnimatedTitle text="Utilisateurs" className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 400, letterSpacing: '0.04em', marginBottom: '4px' }} />
             <p style={{ fontSize: '12.5px', color: 'rgba(201,168,76,0.55)' }}>
               {users.length} client{users.length !== 1 ? 's' : ''} enregistré{users.length !== 1 ? 's' : ''}
             </p>
@@ -199,10 +200,11 @@ export default function AdminUsersPage() {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Rechercher…"
+              className="input-glow"
               style={{
                 padding: '8px 14px', borderRadius: '10px', outline: 'none',
-                background: 'rgba(201,168,76,0.04)', border: '1px solid rgba(201,168,76,0.20)',
-                color: '#0D1B3E', fontSize: '12.5px',
+                background: 'rgba(22,34,54,0.80)', border: '1px solid rgba(201,168,76,0.20)',
+                color: '#e8ecf2', fontSize: '12.5px',
                 fontFamily: 'var(--font-body)', width: '180px',
               }}
               onFocus={e => (e.target.style.borderColor = 'rgba(201,168,76,0.50)')}
@@ -213,16 +215,16 @@ export default function AdminUsersPage() {
               <button key={f} onClick={() => setFilter(f)} style={{
                 padding: '7px 14px', borderRadius: '8px', cursor: 'pointer',
                 fontSize: '12px', fontWeight: 500,
-                background: filter === f ? 'rgba(201,168,76,0.18)' : 'rgba(201,168,76,0.04)',
-                border: `1px solid ${filter === f ? 'rgba(201,168,76,0.40)' : 'rgba(201,168,76,0.18)'}`,
-                color: filter === f ? '#C9A84C' : 'rgba(13,27,62,0.50)',
+                background: filter === f ? 'rgba(201,168,76,0.18)' : 'rgba(22,34,54,0.60)',
+                border: `1px solid ${filter === f ? 'rgba(201,168,76,0.40)' : 'rgba(255,255,255,0.08)'}`,
+                color: filter === f ? '#C9A84C' : 'rgba(255,255,255,0.55)',
                 transition: 'all 0.15s',
               }}>
                 {f === 'all' ? 'Tous' : f.toUpperCase()}
               </button>
             ))}
           </div>
-        </div>
+        </motion.div>
 
         {loadWarning && (
           <div style={{
@@ -231,7 +233,7 @@ export default function AdminUsersPage() {
             borderRadius: '10px',
             border: '1px solid rgba(201,168,76,0.25)',
             background: 'rgba(201,168,76,0.08)',
-            color: '#0D1B3E',
+            color: '#e8ecf2',
             fontSize: '12px',
           }}>
             {loadWarning}
@@ -239,8 +241,8 @@ export default function AdminUsersPage() {
         )}
 
         {/* Table */}
-        <div style={{
-          background: 'rgba(255,255,255,0.80)', border: '1px solid rgba(201,168,76,0.10)',
+        <motion.div variants={staggerContainer} initial="hidden" animate="visible" style={{
+          background: 'rgba(22,34,54,0.70)', border: '1px solid rgba(201,168,76,0.12)',
           borderRadius: '16px', backdropFilter: 'blur(20px)', overflow: 'hidden',
         }}>
           {/* Table header */}
@@ -268,23 +270,24 @@ export default function AdminUsersPage() {
           )}
 
           {!loading && filtered.length === 0 && (
-            <div style={{ padding: '40px', textAlign: 'center', color: 'rgba(13,27,62,0.40)', fontSize: '13px' }}>
+            <div style={{ padding: '40px', textAlign: 'center', color: 'rgba(255,255,255,0.40)', fontSize: '13px' }}>
               Aucun utilisateur trouvé
             </div>
           )}
 
           {filtered.map((u, i) => (
-            <div
+            <motion.div
               key={u.id}
+              variants={fadeUp}
               style={{
                 display: 'grid',
                 gridTemplateColumns: '2fr 1fr 1fr 80px 80px 90px 60px',
                 padding: '12px 20px',
-                borderBottom: i < filtered.length - 1 ? '1px solid rgba(201,168,76,0.06)' : 'none',
+                borderBottom: i < filtered.length - 1 ? '1px solid rgba(201,168,76,0.08)' : 'none',
                 alignItems: 'center',
                 transition: 'background 0.15s', cursor: 'pointer',
               }}
-              onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'rgba(201,168,76,0.04)'}
+              onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'rgba(212,175,55,0.04)'}
               onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}
               onClick={() => router.push(`/admin/users/${u.id}`)}
             >
@@ -300,13 +303,13 @@ export default function AdminUsersPage() {
                   {u.full_name ? u.full_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : 'U'}
                 </div>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: '13px', fontWeight: 500, color: '#0D1B3E', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 500, color: '#e8ecf2', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {u.full_name || '—'}
                   </div>
-                  <div style={{ fontSize: '11px', color: 'rgba(13,27,62,0.45)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {u.email || 'Email non renseigné'}
                   </div>
-                  <div style={{ fontSize: '10.5px', color: 'rgba(13,27,62,0.40)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <div style={{ fontSize: '10.5px', color: 'rgba(255,255,255,0.35)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {[
                       u.phone,
                       u.city,
@@ -334,30 +337,30 @@ export default function AdminUsersPage() {
               </div>
 
               {/* Last active */}
-              <span style={{ fontSize: '12px', color: 'rgba(13,27,62,0.50)' }}>
+              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.50)' }}>
                 {timeAgo(u.last_active)}
               </span>
 
               {/* Conversations */}
-              <span style={{ fontSize: '13px', fontWeight: 500, color: '#0D1B3E', textAlign: 'center' }}>
+              <span style={{ fontSize: '13px', fontWeight: 500, color: '#e8ecf2', textAlign: 'center' }}>
                 {u.conversation_count}
               </span>
 
               {/* Messages */}
-              <span style={{ fontSize: '13px', fontWeight: 500, color: '#0D1B3E', textAlign: 'center' }}>
+              <span style={{ fontSize: '13px', fontWeight: 500, color: '#e8ecf2', textAlign: 'center' }}>
                 {u.total_messages}
               </span>
 
               {/* Created */}
-              <span style={{ fontSize: '11.5px', color: 'rgba(13,27,62,0.45)' }}>
+              <span style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.45)' }}>
                 {new Date(u.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: '2-digit' })}
               </span>
 
               {/* Arrow */}
               <span style={{ fontSize: '14px', color: 'rgba(201,168,76,0.30)', textAlign: 'right' }}>›</span>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
 
       </div>
     </AppShell>

@@ -4,6 +4,9 @@ import { useState, useEffect, useCallback } from 'react';
 import { Bot, Cog, Info, Search, UserRound } from 'lucide-react';
 import AppShell from '@/components/layout/AppShell';
 import { getBrowserClient } from '@/lib/supabase-browser';
+import { motion } from 'framer-motion';
+import { fadeUp, staggerContainer } from '@/lib/animations';
+import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
 
 const PROMPT_GROUPS = [
   {
@@ -263,10 +266,13 @@ export default function AssistantPage() {
   return (
     <AppShell>
       <div className="page-shell" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          animate="visible"
           style={{
-            background: 'rgba(255,255,255,0.86)',
-            border: '1px solid rgba(185,155,84,0.38)',
+            background: 'rgba(22,34,54,0.80)',
+            border: '1px solid rgba(201,168,76,0.20)',
             borderRadius: 16,
             padding: 14,
             backdropFilter: 'blur(16px)',
@@ -277,24 +283,22 @@ export default function AssistantPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Bot size={18} color="#1E293B" />
-                <h1
+                <Bot size={18} color="#D4AF37" />
+                <AnimatedTitle
+                  text="Assistant interne"
+                  className="text-gradient"
                   style={{
-                    margin: 0,
                     fontFamily: 'var(--font-display)',
                     fontWeight: 500,
                     fontSize: '30px',
                     lineHeight: 1.05,
-                    color: '#0D1B3E',
                   }}
-                >
-                  Assistant interne
-                </h1>
+                />
                 <span
                   style={{
-                    border: '1px solid rgba(185,155,84,0.34)',
-                    background: 'rgba(246,240,227,0.78)',
-                    color: '#8B5E00',
+                    border: '1px solid rgba(201,168,76,0.40)',
+                    background: 'rgba(201,168,76,0.12)',
+                    color: '#D4AF37',
                     borderRadius: 999,
                     padding: '3px 10px',
                     fontSize: 11,
@@ -304,7 +308,7 @@ export default function AssistantPage() {
                   cockpit
                 </span>
               </div>
-              <p style={{ marginTop: 8, fontSize: 12.5, color: 'rgba(13,27,62,0.75)' }}>
+              <p style={{ marginTop: 8, fontSize: 12.5, color: 'rgba(255,255,255,0.55)' }}>
                 Analyse des utilisateurs, conversations, cas et risques operationnels.
               </p>
             </div>
@@ -316,11 +320,12 @@ export default function AssistantPage() {
                   width: 38,
                   height: 38,
                   borderRadius: 10,
-                  border: '1px solid rgba(13,27,62,0.20)',
-                  background: 'rgba(255,255,255,0.78)',
+                  border: '1px solid rgba(255,255,255,0.12)',
+                  background: 'rgba(22,34,54,0.60)',
                   display: 'grid',
                   placeItems: 'center',
-                  color: '#0D1B3E',
+                  color: 'rgba(255,255,255,0.60)',
+                  cursor: 'pointer',
                 }}
               >
                 <Cog size={17} />
@@ -331,11 +336,12 @@ export default function AssistantPage() {
                   width: 38,
                   height: 38,
                   borderRadius: 10,
-                  border: '1px solid rgba(13,27,62,0.20)',
-                  background: 'rgba(255,255,255,0.78)',
+                  border: '1px solid rgba(255,255,255,0.12)',
+                  background: 'rgba(22,34,54,0.60)',
                   display: 'grid',
                   placeItems: 'center',
-                  color: '#0D1B3E',
+                  color: 'rgba(255,255,255,0.60)',
+                  cursor: 'pointer',
                 }}
               >
                 <UserRound size={17} />
@@ -345,7 +351,7 @@ export default function AssistantPage() {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
             <div style={{ position: 'relative' }}>
-              <p style={{ marginBottom: 6, fontSize: 15, fontWeight: 600, color: '#1E293B' }}>
+              <p style={{ marginBottom: 6, fontSize: 15, fontWeight: 600, color: '#e8ecf2' }}>
                 Client ciblé (facultatif)
               </p>
 
@@ -354,21 +360,21 @@ export default function AssistantPage() {
                 <div style={{
                   display: 'flex', alignItems: 'center', gap: 8,
                   padding: '7px 10px', borderRadius: 10,
-                  border: '2px solid rgba(185,155,84,0.60)',
-                  background: 'rgba(246,240,227,0.92)',
+                  border: '2px solid rgba(201,168,76,0.50)',
+                  background: 'rgba(201,168,76,0.10)',
                   marginBottom: 6,
                 }}>
-                  <UserRound size={14} color="#8B5E00" />
-                  <span style={{ flex: 1, fontSize: 13.5, color: '#0D1B3E', fontWeight: 500 }}>
+                  <UserRound size={14} color="#D4AF37" />
+                  <span style={{ flex: 1, fontSize: 13.5, color: '#e8ecf2', fontWeight: 500 }}>
                     {linkedClient?.full_name?.trim() || linkedClient?.email || clientSearch}
                   </span>
                   {linkedClient?.email && linkedClient.full_name && (
-                    <span style={{ fontSize: 11.5, color: 'rgba(13,27,62,0.45)' }}>{linkedClient.email}</span>
+                    <span style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.45)' }}>{linkedClient.email}</span>
                   )}
                   <button
                     type="button"
                     onClick={clearLinkedClient}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#8B5E00', padding: 0, lineHeight: 1 }}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#D4AF37', padding: 0, lineHeight: 1 }}
                   >
                     ✕
                   </button>
@@ -378,19 +384,20 @@ export default function AssistantPage() {
               {/* Search input */}
               {!targetUserId && (
                 <div style={{ position: 'relative' }}>
-                  <Search size={14} color="rgba(13,27,62,0.40)" style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+                  <Search size={14} color="rgba(255,255,255,0.40)" style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                   <input
                     value={clientSearch}
                     onChange={e => setClientSearch(e.target.value)}
                     placeholder="Rechercher un client par nom ou email…"
+                    className="input-glow"
                     style={{
                       width: '100%',
                       borderRadius: 10,
-                      border: '2px solid rgba(185,155,84,0.60)',
-                      background: 'rgba(255,255,255,0.86)',
+                      border: '2px solid rgba(201,168,76,0.30)',
+                      background: 'rgba(15,26,46,0.80)',
                       padding: '9px 10px 9px 32px',
                       fontSize: 13.5,
-                      color: '#0D1B3E',
+                      color: '#e8ecf2',
                       outline: 'none',
                     }}
                   />
@@ -401,9 +408,10 @@ export default function AssistantPage() {
               {!targetUserId && clientMatches.length > 0 && (
                 <div style={{
                   position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 20,
-                  background: '#fff', border: '1px solid rgba(185,155,84,0.45)',
-                  borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.10)',
+                  background: 'rgba(22,34,54,0.95)', border: '1px solid rgba(201,168,76,0.25)',
+                  borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.25)',
                   overflow: 'hidden', marginTop: 4,
+                  backdropFilter: 'blur(16px)',
                 }}>
                   {clientMatches.map(client => (
                     <button
@@ -412,18 +420,18 @@ export default function AssistantPage() {
                       onClick={() => selectClient(client)}
                       style={{
                         width: '100%', textAlign: 'left', background: 'none',
-                        border: 'none', borderBottom: '1px solid rgba(185,155,84,0.15)',
+                        border: 'none', borderBottom: '1px solid rgba(201,168,76,0.10)',
                         padding: '9px 12px', cursor: 'pointer',
                         display: 'flex', alignItems: 'center', gap: 8,
                       }}
-                      onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(246,240,227,0.80)'; }}
+                      onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(201,168,76,0.08)'; }}
                       onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'none'; }}
                     >
-                      <UserRound size={13} color="#8B5E00" style={{ flexShrink: 0 }} />
-                      <span style={{ fontSize: 13.5, fontWeight: 600, color: '#0D1B3E', flex: 1 }}>
+                      <UserRound size={13} color="#D4AF37" style={{ flexShrink: 0 }} />
+                      <span style={{ fontSize: 13.5, fontWeight: 600, color: '#e8ecf2', flex: 1 }}>
                         {client.full_name?.trim() || '—'}
                       </span>
-                      <span style={{ fontSize: 11.5, color: 'rgba(13,27,62,0.45)', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.45)', whiteSpace: 'nowrap' }}>
                         {client.email}
                       </span>
                     </button>
@@ -432,10 +440,10 @@ export default function AssistantPage() {
               )}
 
               {!targetUserId && clientSearching && (
-                <p style={{ marginTop: 4, fontSize: 11.5, color: 'rgba(13,27,62,0.40)' }}>Recherche…</p>
+                <p style={{ marginTop: 4, fontSize: 11.5, color: 'rgba(255,255,255,0.40)' }}>Recherche…</p>
               )}
 
-              <p style={{ marginTop: 5, fontSize: 11, color: 'rgba(13,27,62,0.40)' }}>
+              <p style={{ marginTop: 5, fontSize: 11, color: 'rgba(255,255,255,0.35)' }}>
                 Si sélectionné, la réponse sera liée à ce client dans le journal.
               </p>
             </div>
@@ -444,15 +452,16 @@ export default function AssistantPage() {
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Posez une question interne..."
+              className="input-glow"
               style={{
                 width: '100%',
                 minHeight: 106,
                 resize: 'vertical',
                 borderRadius: 10,
-                border: '1px solid rgba(148,163,184,0.42)',
-                background: 'linear-gradient(180deg, rgba(248,250,252,0.96) 0%, rgba(241,245,249,0.82) 100%)',
+                border: '1px solid rgba(201,168,76,0.20)',
+                background: 'rgba(15,26,46,0.80)',
                 padding: 12,
-                color: '#0D1B3E',
+                color: '#e8ecf2',
                 fontFamily: 'var(--font-body)',
                 fontSize: 15,
                 outline: 'none',
@@ -460,7 +469,10 @@ export default function AssistantPage() {
             />
           </div>
 
-          <div
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
@@ -469,8 +481,8 @@ export default function AssistantPage() {
             }}
           >
             {PROMPT_GROUPS.map(group => (
-              <div key={group.title}>
-                <p style={{ marginBottom: 8, fontSize: 18, color: '#1E293B', fontWeight: 600 }}>{group.title}</p>
+              <motion.div key={group.title} variants={fadeUp}>
+                <p style={{ marginBottom: 8, fontSize: 18, color: '#e8ecf2', fontWeight: 600 }}>{group.title}</p>
                 <div style={{ display: 'grid', gap: 8 }}>
                   {group.prompts.map(prompt => (
                     <button
@@ -478,27 +490,30 @@ export default function AssistantPage() {
                       onClick={() => setQuery(prompt)}
                       style={{
                         borderRadius: 999,
-                        border: '1px solid rgba(185,155,84,0.45)',
-                        background: 'rgba(246,240,227,0.92)',
-                        color: '#1E293B',
+                        border: '1px solid rgba(201,168,76,0.25)',
+                        background: 'rgba(201,168,76,0.08)',
+                        color: '#e8ecf2',
                         fontSize: 14,
                         textAlign: 'left',
                         padding: '8px 12px',
                         cursor: 'pointer',
                         lineHeight: 1.2,
+                        transition: 'all 0.2s',
                       }}
+                      onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(201,168,76,0.15)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(201,168,76,0.40)'; }}
+                      onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(201,168,76,0.08)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(201,168,76,0.25)'; }}
                     >
                       {prompt}
                     </button>
                   ))}
                 </div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
 
           <div
             style={{
-              borderTop: '1px solid rgba(185,155,84,0.45)',
+              borderTop: '1px solid rgba(201,168,76,0.15)',
               paddingTop: 10,
               display: 'flex',
               gap: 8,
@@ -508,15 +523,18 @@ export default function AssistantPage() {
             <button
               onClick={handleAsk}
               disabled={loading || !query.trim()}
+              className="shimmer-btn"
               style={{
                 padding: '9px 15px',
                 borderRadius: 10,
-                border: '1px solid rgba(162,131,58,0.85)',
-                background: loading ? 'rgba(201,168,76,0.50)' : 'rgba(201,168,76,0.82)',
-                color: '#1E293B',
+                border: '1px solid rgba(201,168,76,0.60)',
+                background: loading ? 'rgba(201,168,76,0.30)' : 'linear-gradient(140deg, #D4AF37, #a88632)',
+                color: '#fff',
                 fontSize: 16,
                 fontWeight: 600,
                 cursor: loading ? 'not-allowed' : 'pointer',
+                boxShadow: loading ? 'none' : '0 4px 16px rgba(201,168,76,0.25)',
+                transition: 'all 0.2s',
               }}
             >
               {loading ? 'Analyse...' : 'Demander a l\'assistant'}
@@ -533,33 +551,44 @@ export default function AssistantPage() {
               style={{
                 padding: '9px 15px',
                 borderRadius: 10,
-                border: '1px solid rgba(148,163,184,0.58)',
-                background: 'rgba(255,255,255,0.84)',
-                color: '#334155',
+                border: '1px solid rgba(255,255,255,0.12)',
+                background: 'rgba(22,34,54,0.60)',
+                color: 'rgba(255,255,255,0.70)',
                 fontSize: 16,
                 fontWeight: 500,
                 cursor: 'pointer',
+                transition: 'all 0.2s',
               }}
             >
               Effacer
             </button>
           </div>
 
+          {error && (
+            <div style={{
+              padding: '10px 14px', borderRadius: 10,
+              background: 'rgba(239,68,68,0.10)', border: '1px solid rgba(239,68,68,0.25)',
+              color: '#f87171', fontSize: 13,
+            }}>
+              ⚠ {error}
+            </div>
+          )}
+
           <div
             style={{
-              border: '1px solid rgba(185,155,84,0.52)',
+              border: '1px solid rgba(201,168,76,0.15)',
               borderRadius: 12,
-              background: 'rgba(255,255,255,0.86)',
+              background: 'rgba(15,26,46,0.60)',
               padding: '12px 12px 14px',
             }}
           >
-            <p style={{ marginBottom: 8, fontSize: 16, color: '#1E293B', fontWeight: 600 }}>Reponse</p>
+            <p style={{ marginBottom: 8, fontSize: 16, color: '#e8ecf2', fontWeight: 600 }}>Reponse</p>
             <pre
               style={{
                 margin: 0,
                 whiteSpace: 'pre-wrap',
                 wordBreak: 'break-word',
-                color: '#111827',
+                color: 'rgba(255,255,255,0.80)',
                 fontFamily: 'var(--font-body)',
                 fontSize: 14,
                 lineHeight: 1.52,
@@ -569,7 +598,7 @@ export default function AssistantPage() {
             </pre>
           </div>
 
-        </div>
+        </motion.div>
       </div>
     </AppShell>
   );

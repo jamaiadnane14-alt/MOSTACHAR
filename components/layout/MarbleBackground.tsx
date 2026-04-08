@@ -1,26 +1,26 @@
 export default function MarbleBackground() {
   return (
     <>
-      {/* Layer 1 — Deep space base gradient */}
+      {/* Layer 1 — Deep navy base gradient */}
       <div
         style={{
           position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none',
-          background: 'linear-gradient(135deg, #080c14 0%, #0a0f1e 40%, #080c14 70%, #050810 100%)',
+          background: 'linear-gradient(135deg, #0c1628 0%, #0f1a2e 35%, #132240 65%, #0c1628 100%)',
         }}
       />
 
-      {/* Layer 2 — Atmospheric blue orb (top-left focal glow) */}
+      {/* Layer 2 — Gold atmospheric orb (top-left focal glow) */}
       <div
         style={{
           position: 'fixed', zIndex: 0, pointerEvents: 'none',
           top: '-10%', left: '-5%',
           width: '55vw', height: '55vh',
-          background: 'radial-gradient(ellipse at center, rgba(201,168,76,0.12) 0%, rgba(201,168,76,0.04) 45%, transparent 70%)',
+          background: 'radial-gradient(ellipse at center, rgba(201,168,76,0.10) 0%, rgba(201,168,76,0.04) 45%, transparent 70%)',
           filter: 'blur(60px)',
         }}
       />
 
-      {/* Layer 3 — Secondary deep purple orb (bottom-right) */}
+      {/* Layer 3 — Secondary blue-indigo orb (bottom-right) */}
       <div
         style={{
           position: 'fixed', zIndex: 0, pointerEvents: 'none',
@@ -37,7 +37,7 @@ export default function MarbleBackground() {
           position: 'fixed', zIndex: 0, pointerEvents: 'none',
           top: '35%', left: '35%',
           width: '30vw', height: '30vh',
-          background: 'radial-gradient(ellipse at center, rgba(201,168,76,0.04) 0%, transparent 60%)',
+          background: 'radial-gradient(ellipse at center, rgba(201,168,76,0.05) 0%, transparent 60%)',
           filter: 'blur(40px)',
         }}
       />
@@ -57,7 +57,7 @@ export default function MarbleBackground() {
         preserveAspectRatio="none"
         style={{
           position: 'fixed', inset: 0, width: '100%', height: '100%',
-          zIndex: 0, pointerEvents: 'none', opacity: 0.35,
+          zIndex: 0, pointerEvents: 'none', opacity: 0.30,
         }}
       >
         <circle cx="120"  cy="80"  r="0.8" fill="white" />

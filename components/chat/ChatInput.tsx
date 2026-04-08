@@ -37,9 +37,9 @@ export default function ChatInput({ value, onChange, onSend, loading, placeholde
 
   const ICON_BTN: React.CSSProperties = {
     width: 38, height: 38, borderRadius: 12, border: 'none',
-    background: 'rgba(255,255,255,0.4)', cursor: 'pointer',
+    background: 'rgba(201,168,76,0.08)', cursor: 'pointer',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    color: '#6e6e73', transition: 'all 0.22s ease',
+    color: 'rgba(255,255,255,0.45)', transition: 'all 0.22s ease',
   };
 
   return (
@@ -47,13 +47,13 @@ export default function ChatInput({ value, onChange, onSend, loading, placeholde
       <div
         style={{
           display: 'flex', alignItems: 'flex-end', gap: 12,
-          background: '#e6e0d6',
+          background: 'rgba(22,34,54,0.85)',
           backdropFilter: 'saturate(160%) blur(24px)', WebkitBackdropFilter: 'saturate(160%) blur(24px)',
-          border: `1px solid ${focused ? 'rgba(10,132,255,0.45)' : 'rgba(60,60,67,0.18)'}`,
+          border: `1px solid ${focused ? 'rgba(201,168,76,0.45)' : 'rgba(201,168,76,0.15)'}`,
           borderRadius: 24, padding: '10px 10px 10px 22px',
           boxShadow: focused
-            ? '0 14px 34px rgba(0,0,0,0.12), 0 0 0 1px rgba(10,132,255,0.2), inset 0 1px 0 rgba(255,255,255,0.6)'
-            : '0 10px 28px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.5)',
+            ? '0 14px 34px rgba(0,0,0,0.20), 0 0 0 1px rgba(201,168,76,0.15)'
+            : '0 10px 28px rgba(0,0,0,0.12)',
           transition: 'border-color 0.24s ease, box-shadow 0.24s ease, background-color 0.24s ease',
         }}
       >
@@ -71,7 +71,7 @@ export default function ChatInput({ value, onChange, onSend, loading, placeholde
             flex: 1, border: 'none', background: 'transparent', outline: 'none',
             fontSize: 16,
             fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif",
-            color: '#1d1d1f', letterSpacing: '-0.01em',
+            color: '#e8ecf2', letterSpacing: '-0.01em',
             lineHeight: 1.45, resize: 'none',
             minHeight: 24, maxHeight: 120, padding: 0,
           }}
@@ -88,13 +88,13 @@ export default function ChatInput({ value, onChange, onSend, loading, placeholde
             <button key={i} style={ICON_BTN}
               onMouseEnter={e => {
                 const el = e.currentTarget as HTMLButtonElement;
-                el.style.background = 'rgba(120,120,128,0.16)';
-                el.style.color = '#1d1d1f';
+                el.style.background = 'rgba(201,168,76,0.18)';
+                el.style.color = '#e4cf8e';
               }}
               onMouseLeave={e => {
                 const el = e.currentTarget as HTMLButtonElement;
-                el.style.background = 'rgba(255,255,255,0.4)';
-                el.style.color = '#6e6e73';
+                el.style.background = 'rgba(201,168,76,0.08)';
+                el.style.color = 'rgba(255,255,255,0.45)';
               }}
             >
               {btn.icon}
@@ -108,27 +108,27 @@ export default function ChatInput({ value, onChange, onSend, loading, placeholde
             style={{
               width: 42, height: 42, borderRadius: 14, border: 'none',
               background: !value.trim() || loading
-                ? 'rgba(142,142,147,0.42)'
-                : 'linear-gradient(140deg, #0A84FF, #0066CC)',
+                ? 'rgba(142,142,147,0.25)'
+                : 'linear-gradient(140deg, #D4AF37, #a88632)',
               cursor: !value.trim() || loading ? 'not-allowed' : 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               boxShadow: !value.trim() || loading
                 ? 'none'
-                : '0 8px 18px rgba(10,132,255,0.32)',
+                : '0 8px 18px rgba(201,168,76,0.30)',
               transition: 'all 0.22s ease', flexShrink: 0,
             }}
             onMouseEnter={e => {
               if (!value.trim() || loading) return;
               const el = e.currentTarget as HTMLButtonElement;
               el.style.transform = 'translateY(-1px)';
-              el.style.boxShadow = '0 12px 24px rgba(10,132,255,0.4)';
+              el.style.boxShadow = '0 12px 24px rgba(201,168,76,0.35)';
             }}
             onMouseLeave={e => {
               const el = e.currentTarget as HTMLButtonElement;
               el.style.transform = 'translateY(0)';
               el.style.boxShadow = !value.trim() || loading
                 ? 'none'
-                : '0 8px 18px rgba(10,132,255,0.32)';
+                : '0 8px 18px rgba(201,168,76,0.30)';
             }}
           >
             <Send size={19} strokeWidth={2.2} color="#ffffff" />

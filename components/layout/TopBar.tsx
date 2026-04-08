@@ -314,7 +314,7 @@ export default function TopBar() {
         gridColumn: '1 / -1',
         gridRow: '1',
         height: 64,
-        background: 'rgba(8,12,20,0.60)',
+        background: 'rgba(12,22,40,0.75)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
         borderBottom: '1px solid rgba(255,255,255,0.06)',

@@ -2,6 +2,7 @@
 import { MessageSquare, FileText, Grid2x2, Users, Settings } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 
 const TOP_ITEMS = [
   { icon: <MessageSquare size={22} strokeWidth={1.8} />, href: '/chat',             label: 'Chat' },
@@ -23,11 +24,16 @@ function SidebarBtn({
     <Link href={href} title={label} style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       {/* Active indicator bar on left edge */}
       {active && (
-        <span style={{
-          position: 'absolute', left: -1, top: '50%', transform: 'translateY(-50%)',
-          width: 3, height: 22, borderRadius: '0 4px 4px 0',
-          background: 'linear-gradient(180deg, #e4cf8e, #c9a84c)',
-        }} />
+        <motion.span 
+          layoutId="sidebar-active"
+          style={{
+            position: 'absolute', left: -1, top: '50%', transform: 'translateY(-50%)',
+            width: 3, height: 22, borderRadius: '0 4px 4px 0',
+            background: 'linear-gradient(180deg, #D4AF37, #f5d060)',
+            zIndex: 10
+          }} 
+          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+        />
       )}
       <div
         style={{
@@ -70,7 +76,7 @@ export default function Sidebar() {
       style={{
         gridColumn: '1', gridRow: '2',
         width: 72, height: '100%',
-        background: 'rgba(0,0,0,0.40)',
+        background: 'rgba(12,22,40,0.65)',
         backdropFilter: 'blur(24px)',
         WebkitBackdropFilter: 'blur(24px)',
         borderRight: '1px solid rgba(255,255,255,0.06)',

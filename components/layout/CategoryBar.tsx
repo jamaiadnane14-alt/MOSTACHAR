@@ -31,7 +31,7 @@ export default function CategoryBar({ active, onChange }: CategoryBarProps) {
             style={{
               display: 'flex', alignItems: 'center', gap: 6,
               padding: '7px 18px', borderRadius: 50,
-              background: isActive ? '#1a1a1a' : 'transparent',
+              background: isActive ? 'rgba(22,34,54,0.90)' : 'transparent',
               border: `1px solid ${isActive ? 'rgba(201,168,76,0.3)' : 'transparent'}`,
               color: isActive ? '#e4cf8e' : '#888888',
               fontSize: 12.5, fontFamily: "'DM Sans', sans-serif", fontWeight: 500,
