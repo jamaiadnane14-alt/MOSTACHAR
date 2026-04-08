@@ -50,12 +50,8 @@ export default function ClientLoginPage() {
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: '36px' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
-            <ScalesOfJustice size={56} />
+            <img src="/images/app-logo.svg" alt="Al Moustachaar" style={{ height: 64, width: 'auto' }} />
           </div>
-          <div style={{ fontFamily: 'var(--font-arabic)', fontSize: '28px', fontWeight: 700, color: '#fff', direction: 'rtl', marginBottom: '4px' }}>
-            المستشار
-          </div>
-          <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.65)', letterSpacing: '0.20em' }}>CONSULTATION JURIDIQUE</div>
           <p style={{ fontSize: '13.5px', color: 'rgba(255,255,255,0.75)', marginTop: '12px' }}>
             Connectez-vous pour accéder à votre espace
           </p>

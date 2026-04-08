@@ -44,8 +44,11 @@ export default function ClientHistoryPage() {
         boxShadow: '0 1px 8px rgba(0,0,0,0.06)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontFamily: 'var(--font-arabic)', fontSize: '20px', fontWeight: 700, color: '#fff', direction: 'rtl' }}>المستشار</span>
-          <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.45)', letterSpacing: '0.16em', background: 'rgba(201,168,76,0.10)', padding: '2px 8px', borderRadius: '4px' }}>JURIDIQUE</span>
+          <img
+            src="/images/app-logo.svg"
+            alt="Al Moustachaar"
+            style={{ height: 46, width: 'auto', display: 'block' }}
+          />
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', width: isMobile ? '100%' : 'auto' }}>
           <button
