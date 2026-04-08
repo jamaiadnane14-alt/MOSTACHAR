@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import AppShell from '@/components/layout/AppShell';
 import { DOMAIN_CONFIG } from '@/lib/api';
 import { useDashboard } from '@/hooks/useDashboard';
@@ -102,6 +103,7 @@ const PLAN_COLOR: Record<string, string> = {
 };
 
 export default function DashboardPage() {
+  const { t } = useTranslation();
   const { stats: caseStats, loading: caseLoading } = useDashboard();
   const [analyticsStats, setAnalyticsStats] = useState<Stats | null>(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(true);
@@ -179,7 +181,7 @@ export default function DashboardPage() {
     return (
       <AppShell>
         <div style={{ padding: '32px', overflowY: 'auto', height: '100vh' }}>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 400, color: '#e8ecf2' }}>Tableau de Bord</h1>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 400, color: '#e8ecf2' }}>{t('dashboard.title', 'Tableau de Bord')}</h1>
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)', marginTop: '4px' }}>Chargement des données...</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginTop: '24px' }}>
             {[1, 2, 3, 4].map(i => (
@@ -198,22 +200,22 @@ export default function DashboardPage() {
       <div className="page-shell" style={{ paddingBottom: '32px' }}>
         {/* Header */}
         <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{ marginBottom: '32px' }}>
-          <AnimatedTitle text="Tableau de Bord" className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 400 }} />
+          <AnimatedTitle text="{t('dashboard.title', 'Tableau de Bord')}" className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 400 }} />
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)', marginTop: '4px' }}>
-            Vue d'ensemble complète · Analyse et rendez-vous d'aujourd'hui
+            {t('dashboard.subtitle', "Vue d'ensemble complète · Analyse et rendez-vous d'aujourd'hui")}
           </p>
         </motion.div>
 
         {/* ── LEGAL CASES SECTION ── */}
         <div style={{ marginBottom: '28px' }}>
-          <motion.h2 variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} style={{ fontSize: '16px', fontWeight: 500, color: '#f0f4f8', marginBottom: '16px', letterSpacing: '0.02em' }}>Consultations juridiques</motion.h2>
+          <motion.h2 variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} style={{ fontSize: '16px', fontWeight: 500, color: '#f0f4f8', marginBottom: '16px', letterSpacing: '0.02em' }}>{t('dashboard.legalConsultations', 'Consultations juridiques')}</motion.h2>
           <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }} className="dash-kpi-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '20px' }}>
             {caseStats && (
               <>
-                <StatCard value={caseStats.total_cases} label="Cas totaux" sub="Depuis le début" color="#D4AF37" icon="◈" />
+                <StatCard value={caseStats.total_cases} label="{t('dashboard.totalCases', 'Cas totaux')}" sub="Depuis le début" color="#D4AF37" icon="◈" />
                 <StatCard value={caseStats.cases_today} label="Aujourd'hui" sub="Dernières 24h" color="#F97316" icon="◉" />
-                <StatCard value={caseStats.escalations} label="Escalades" sub="Consultation urgente" color="#EF4444" icon="⚠" />
-                <StatCard value={`${Math.round(caseStats.avg_confidence * 100)}%`} label="Confiance moy." sub="Précision RAG" color="#10B981" icon="◎" />
+                <StatCard value={caseStats.escalations} label="{t('dashboard.escalations', 'Escalades')}" sub="{t('dashboard.urgentConsultation', 'Consultation urgente')}" color="#EF4444" icon="⚠" />
+                <StatCard value={`${Math.round(caseStats.avg_confidence * 100)}%`} label="{t('dashboard.avgConfidence', 'Confiance moy.')}" sub="{t('dashboard.ragPrecision', 'Précision RAG')}" color="#10B981" icon="◎" />
               </>
             )}
           </motion.div>
@@ -221,7 +223,7 @@ export default function DashboardPage() {
           {/* Domains + Timeline */}
           <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }} className="dash-charts-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '16px' }}>
             <AnimatedCard delayOverride={0} style={{ padding: '24px' }}>
-              <h3 style={{ fontSize: '14px', fontWeight: 500, color: '#f0f4f8', marginBottom: '20px' }}>Répartition par domaine</h3>
+              <h3 style={{ fontSize: '14px', fontWeight: 500, color: '#f0f4f8', marginBottom: '20px' }}>{t('dashboard.domainDistribution', 'Répartition par domaine')}</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {caseStats?.domain_breakdown.map(d => {
                   const cfg = DOMAIN_CONFIG[d.domain] ?? { label: d.domain, emoji: '📄', color: '#6B7280' };
@@ -242,7 +244,7 @@ export default function DashboardPage() {
             </AnimatedCard>
 
             <AnimatedCard delayOverride={1} style={{ padding: '24px' }}>
-              <h3 style={{ fontSize: '14px', fontWeight: 500, color: '#f0f4f8', marginBottom: '20px' }}>Activité — 7 derniers jours</h3>
+              <h3 style={{ fontSize: '14px', fontWeight: 500, color: '#f0f4f8', marginBottom: '20px' }}>{t('dashboard.activityLast7Days', 'Activité — 7 derniers jours')}</h3>
               <ResponsiveContainer width="100%" height={180}>
                 <LineChart data={caseStats?.timeline} margin={{ top: 0, right: 0, bottom: 0, left: -20 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
@@ -258,14 +260,14 @@ export default function DashboardPage() {
 
         {/* ── PLATFORM ANALYTICS SECTION ── */}
         <div style={{ marginBottom: '28px' }}>
-          <motion.h2 variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} style={{ fontSize: '16px', fontWeight: 500, color: '#f0f4f8', marginBottom: '16px', letterSpacing: '0.02em' }}>Analyse de la plateforme</motion.h2>
+          <motion.h2 variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} style={{ fontSize: '16px', fontWeight: 500, color: '#f0f4f8', marginBottom: '16px', letterSpacing: '0.02em' }}>{t('dashboard.platformAnalysis', 'Analyse de la plateforme')}</motion.h2>
           <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }} style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '14px', marginBottom: '20px' }}>
             {analyticsStats && (
               <>
-                <KpiCard label="UTILISATEURS TOTAL" value={analyticsStats.total_users} sub={`+${analyticsStats.users_today} aujourd'hui`} />
-                <KpiCard label="CONVERSATIONS" value={analyticsStats.total_conversations} />
-                <KpiCard label="MESSAGES TOTAL" value={analyticsStats.total_messages} />
-                <KpiCard label="MOY. MSG / CONVO" value={analyticsStats.avg_messages} />
+                <KpiCard label="{t('dashboard.totalUsers', 'UTILISATEURS TOTAL')}" value={analyticsStats.total_users} sub={`+${analyticsStats.users_today} aujourd'hui`} />
+                <KpiCard label="{t('dashboard.conversations', 'CONVERSATIONS')}" value={analyticsStats.total_conversations} />
+                <KpiCard label="{t('dashboard.totalMessages', 'MESSAGES TOTAL')}" value={analyticsStats.total_messages} />
+                <KpiCard label="{t('dashboard.avgMsgPerConvo', 'MOY. MSG / CONVO')}" value={analyticsStats.avg_messages} />
               </>
             )}
           </motion.div>
@@ -304,7 +306,7 @@ export default function DashboardPage() {
             {/* Plan breakdown */}
             <AnimatedCard delayOverride={1} style={{ padding: '22px 24px' }}>
               <div style={{ fontSize: '11px', color: 'rgba(212,175,55,0.7)', letterSpacing: '0.08em', marginBottom: '18px' }}>
-                RÉPARTITION PAR PLAN
+                {t('dashboard.planDistribution', 'RÉPARTITION PAR PLAN')}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {analyticsStats?.plan_breakdown.map(({ plan, count }, idx) => {
@@ -331,7 +333,7 @@ export default function DashboardPage() {
 
         {/* ── TODAY'S APPOINTMENTS SECTION ── */}
         <div>
-          <h2 style={{ fontSize: '16px', fontWeight: 500, color: '#e8ecf2', marginBottom: '16px', letterSpacing: '0.02em' }}>📅 Rendez-vous d'aujourd'hui</h2>
+          <h2 style={{ fontSize: '16px', fontWeight: 500, color: '#e8ecf2', marginBottom: '16px', letterSpacing: '0.02em' }}>📅 {t('dashboard.todaysAppointments', "Rendez-vous d'aujourd'hui")}</h2>
           <div style={{
             background: 'rgba(22,34,54,0.80)', border: '1px solid rgba(201,168,76,0.12)',
             borderRadius: '14px', backdropFilter: 'blur(20px)', padding: '20px 24px',
@@ -345,7 +347,7 @@ export default function DashboardPage() {
                 {appointments.map((appt, idx) => {
                   const time = new Date(appt.scheduled_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
                   const statusColor = appt.status === 'confirmed' ? '#10B981' : appt.status === 'cancelled' ? '#EF4444' : '#F97316';
-                  const statusLabel = appt.status === 'confirmed' ? 'Confirmé' : appt.status === 'cancelled' ? 'Annulé' : 'En attente';
+                  const statusLabel = appt.status === 'confirmed' ? 'Confirmé' : appt.status === 'cancelled' ? 'Annulé' : '{t('dashboard.pending', 'En attente')}';
                   return (
                     <div
                       key={appt.id}

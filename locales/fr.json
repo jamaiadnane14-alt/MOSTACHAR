@@ -1,0 +1,156 @@
+{
+  "nav": {
+    "newChat": "Nouveau chat",
+    "history": "Historique",
+    "inbox": "Inbox",
+    "assistant": "Assistant",
+    "reminders": "Rappels",
+    "logout": "Se déconnecter"
+  },
+  "sidebar": {
+    "chat": "Chat",
+    "documents": "Documents",
+    "dashboard": "Tableau de bord",
+    "users": "Utilisateurs",
+    "settings": "Paramètres"
+  },
+  "chat": {
+    "greeting": "Bonjour, comment puis-je vous aider ?",
+    "subtitle": "Posez votre question juridique. Je réponds avec références aux textes de loi marocains.",
+    "placeholder": "Posez une question juridique...",
+    "categories": {
+      "laborLaw": "Code du Travail",
+      "companyCreation": "Création de société",
+      "realEstate": "Droit immobilier",
+      "familyLaw": "Droit de la famille",
+      "adminProcedures": "Démarches administratives"
+    },
+    "bottomTabs": {
+      "work": "Travail",
+      "realEstate": "Immobilier",
+      "companies": "Sociétés",
+      "family": "Famille",
+      "more": "Plus"
+    }
+  },
+  "history": {
+    "title": "Historique",
+    "savedConversations": "{{count}} conversations sauvegardées",
+    "newConversation": "Nouvelle conversation",
+    "messages": "messages"
+  },
+  "documents": {
+    "title": "Sources Juridiques",
+    "stats": "{{laws}} lois indexées · {{chunks}} fragments · {{pdfs}} PDFs",
+    "search": "Rechercher une loi ou un document...",
+    "filters": {
+      "all": "Tous",
+      "criminalLaw": "Droit Pénal",
+      "familyLaw": "Droit de la Famille"
+    },
+    "openPdf": "Ouvrir le PDF"
+  },
+  "dashboard": {
+    "title": "Tableau de Bord",
+    "subtitle": "Vue d'ensemble complète · Analyse et rendez-vous d'aujourd'hui",
+    "legalConsultations": "Consultations juridiques",
+    "totalCases": "Cas totaux",
+    "today": "Aujourd'hui",
+    "escalations": "Escalades",
+    "avgConfidence": "Confiance moy.",
+    "sinceBeginning": "Depuis le début",
+    "last24h": "Dernières 24h",
+    "urgentConsultation": "Consultation urgente",
+    "ragPrecision": "Précision RAG",
+    "domainDistribution": "Répartition par domaine",
+    "activityLast7Days": "Activité — 7 derniers jours",
+    "platformAnalysis": "Analyse de la plateforme",
+    "totalUsers": "UTILISATEURS TOTAL",
+    "conversations": "CONVERSATIONS",
+    "totalMessages": "MESSAGES TOTAL",
+    "avgMsgPerConvo": "MOY. MSG / CONVO",
+    "planDistribution": "RÉPARTITION PAR PLAN",
+    "todaysAppointments": "Rendez-vous d'aujourd'hui",
+    "pending": "En attente"
+  },
+  "users": {
+    "title": "Utilisateurs",
+    "registeredClients": "{{count}} clients enregistrés",
+    "search": "Rechercher...",
+    "tableHeaders": {
+      "user": "UTILISATEATEUR",
+      "plan": "PLAN",
+      "lastActive": "DERNIER ACTIF",
+      "convos": "CONVOS",
+      "messages": "MESSAGES",
+      "registeredOn": "INSCRIT LE"
+    },
+    "profileIncomplete": "Profil incomplet"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "subtitle": "Gérez votre profil et vos préférences",
+    "profile": "Profil",
+    "name": "Nom",
+    "email": "Email",
+    "preferences": "Préférences",
+    "darkTheme": "Thème sombre",
+    "emailNotifications": "Notifications par email",
+    "defaultLanguage": "Langue par défaut",
+    "enabled": "Activé",
+    "disabled": "Désactivé",
+    "subscription": "Abonnement",
+    "currentPlan": "Plan actuel",
+    "nextBilling": "Prochaine facturation",
+    "viewHistory": "Voir l'historique"
+  },
+  "inbox": {
+    "title": "Inbox avocat",
+    "subtitle": "Demandes de suivi client en attente de traitement",
+    "filters": {
+      "all": "Toutes",
+      "new": "Nouvelles",
+      "inProgress": "En cours",
+      "processed": "Traitées",
+      "closed": "Clôturées"
+    },
+    "status": {
+      "requested": "Demandée",
+      "inProgress": "En cours",
+      "urgent": "Urgente",
+      "normal": "Normale"
+    },
+    "openClient": "Ouvrir le client"
+  },
+  "assistant": {
+    "title": "Assistant interne",
+    "badge": "cockpit",
+    "subtitle": "Analyse des utilisateurs, conversations, cas et risques operationnels.",
+    "targetClient": "Client ciblé (facultatif)",
+    "searchClient": "Rechercher un client par nom ou email...",
+    "linkedNote": "Si sélectionné, la réponse sera liée à ce client dans le journal.",
+    "sections": {
+      "users": "Utilisateurs",
+      "conversationsDossiers": "Conversations & Dossiers",
+      "analytics": "Analytiques"
+    },
+    "askAssistant": "Demander a l'assistant",
+    "clear": "Effacer",
+    "response": "Reponse",
+    "responsePlaceholder": "La reponse de l'assistant s'affichera ici."
+  },
+  "reminders": {
+    "title": "Gestion des Rappels",
+    "subtitle": "Journal et workflow des rendez-vous et tâches",
+    "status": {
+      "cancelled": "Annulé",
+      "pending": "En attente"
+    },
+    "actions": {
+      "postpone": "Reporter",
+      "done": "Fait",
+      "edit": "Modifier",
+      "cancel": "Annuler"
+    }
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "nav": {
+    "newChat": "New Chat",
+    "history": "History",
+    "inbox": "Inbox",
+    "assistant": "Assistant",
+    "reminders": "Reminders",
+    "logout": "Log out"
+  },
+  "sidebar": {
+    "chat": "Chat",
+    "documents": "Documents",
+    "dashboard": "Dashboard",
+    "users": "Users",
+    "settings": "Settings"
+  },
+  "chat": {
+    "greeting": "Hello, how can I help you?",
+    "subtitle": "Ask your legal question. I answer with references to Moroccan law texts.",
+    "placeholder": "Ask a legal question...",
+    "categories": {
+      "laborLaw": "Labor Law",
+      "companyCreation": "Company Creation",
+      "realEstate": "Real Estate Law",
+      "familyLaw": "Family Law",
+      "adminProcedures": "Admin Procedures"
+    },
+    "bottomTabs": {
+      "work": "Work",
+      "realEstate": "Real Estate",
+      "companies": "Companies",
+      "family": "Family",
+      "more": "More"
+    }
+  },
+  "history": {
+    "title": "History",
+    "savedConversations": "{{count}} saved conversations",
+    "newConversation": "New conversation",
+    "messages": "messages"
+  },
+  "documents": {
+    "title": "Legal Sources",
+    "stats": "{{laws}} indexed laws · {{chunks}} chunks · {{pdfs}} PDFs",
+    "search": "Search for a law or document...",
+    "filters": {
+      "all": "All",
+      "criminalLaw": "Criminal Law",
+      "familyLaw": "Family Law"
+    },
+    "openPdf": "Open PDF"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Complete overview · Analysis and today's appointments",
+    "legalConsultations": "Legal Consultations",
+    "totalCases": "Total Cases",
+    "today": "Today",
+    "escalations": "Escalations",
+    "avgConfidence": "Avg. Confidence",
+    "sinceBeginning": "Since beginning",
+    "last24h": "Last 24h",
+    "urgentConsultation": "Urgent consultation",
+    "ragPrecision": "RAG Precision",
+    "domainDistribution": "Domain Distribution",
+    "activityLast7Days": "Activity — Last 7 days",
+    "platformAnalysis": "Platform Analysis",
+    "totalUsers": "TOTAL USERS",
+    "conversations": "CONVERSATIONS",
+    "totalMessages": "TOTAL MESSAGES",
+    "avgMsgPerConvo": "AVG. MSG / CONVO",
+    "planDistribution": "PLAN DISTRIBUTION",
+    "todaysAppointments": "Today's Appointments",
+    "pending": "Pending"
+  },
+  "users": {
+    "title": "Users",
+    "registeredClients": "{{count}} registered clients",
+    "search": "Search...",
+    "tableHeaders": {
+      "user": "USER",
+      "plan": "PLAN",
+      "lastActive": "LAST ACTIVE",
+      "convos": "CONVOS",
+      "messages": "MESSAGES",
+      "registeredOn": "REGISTERED ON"
+    },
+    "profileIncomplete": "Profile incomplete"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your profile and preferences",
+    "profile": "Profile",
+    "name": "Name",
+    "email": "Email",
+    "preferences": "Preferences",
+    "darkTheme": "Dark theme",
+    "emailNotifications": "Email notifications",
+    "defaultLanguage": "Default language",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "subscription": "Subscription",
+    "currentPlan": "Current plan",
+    "nextBilling": "Next billing",
+    "viewHistory": "View history"
+  },
+  "inbox": {
+    "title": "Lawyer Inbox",
+    "subtitle": "Client follow-up requests pending processing",
+    "filters": {
+      "all": "All",
+      "new": "New",
+      "inProgress": "In Progress",
+      "processed": "Processed",
+      "closed": "Closed"
+    },
+    "status": {
+      "requested": "Requested",
+      "inProgress": "In Progress",
+      "urgent": "Urgent",
+      "normal": "Normal"
+    },
+    "openClient": "Open client"
+  },
+  "assistant": {
+    "title": "Internal Assistant",
+    "badge": "cockpit",
+    "subtitle": "Analysis of users, conversations, cases and operational risks.",
+    "targetClient": "Target client (optional)",
+    "searchClient": "Search client by name or email...",
+    "linkedNote": "If selected, the response will be linked to this client in the journal.",
+    "sections": {
+      "users": "Users",
+      "conversationsDossiers": "Conversations & Cases",
+      "analytics": "Analytics"
+    },
+    "askAssistant": "Ask the assistant",
+    "clear": "Clear",
+    "response": "Response",
+    "responsePlaceholder": "The assistant's response will appear here."
+  },
+  "reminders": {
+    "title": "Reminder Management",
+    "subtitle": "Appointment and task journal & workflow",
+    "status": {
+      "cancelled": "Cancelled",
+      "pending": "Pending"
+    },
+    "actions": {
+      "postpone": "Postpone",
+      "done": "Done",
+      "edit": "Edit",
+      "cancel": "Cancel"
+    }
+  }
+}

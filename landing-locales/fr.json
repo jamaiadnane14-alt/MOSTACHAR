@@ -1,0 +1,77 @@
+{
+  "hero": {
+    "title": "Votre Assistant Juridique Marocain Intelligent",
+    "subtitle": "Obtenez des réponses juridiques précises instantanément, propulsées par l'IA et basées sur le droit marocain.",
+    "cta": "Démarrer la Consultation",
+    "secondaryCta": "En Savoir Plus"
+  },
+  "features": {
+    "title": "Pourquoi Al Moustachaar ?",
+    "items": {
+      "accuracy": {
+        "title": "Haute Précision",
+        "desc": "Réponses appuyées par les textes juridiques officiels et la jurisprudence marocaine."
+      },
+      "speed": {
+        "title": "Réponses Instantanées",
+        "desc": "Obtenez des réponses à vos questions juridiques en quelques secondes, 24/7."
+      },
+      "privacy": {
+        "title": "Sécurisé et Privé",
+        "desc": "Vos données et consultations sont strictement confidentielles."
+      }
+    }
+  },
+  "howItWorks": {
+    "title": "Comment ça marche",
+    "steps": {
+      "1": "Posez votre question juridique en arabe, français ou anglais.",
+      "2": "Notre IA analyse la base de données juridique marocaine.",
+      "3": "Recevez une réponse juridique précise et documentée.",
+      "4": "Connectez-vous avec un avocat expert si nécessaire."
+    }
+  },
+  "audience": {
+    "title": "Pour Qui ?",
+    "lawyers": "Avocats",
+    "entrepreneurs": "Entrepreneurs",
+    "individuals": "Particuliers",
+    "companies": "Entreprises"
+  },
+  "benefits": {
+    "title": "Avantages & Comparaison",
+    "traditional": "Consultation Traditionnelle",
+    "ai": "Al Moustachaar IA",
+    "cost": "Coût élevé vs Abordable",
+    "time": "Jours d'attente vs Instantané"
+  },
+  "faq": {
+    "title": "Foire Aux Questions",
+    "q1": {
+      "q": "Le conseil juridique est-il contraignant ?",
+      "a": "Non, notre IA fournit des informations et une orientation juridiques, elle ne remplace pas un conseil juridique formel par un avocat."
+    },
+    "q2": {
+      "q": "Quelles langues sont prises en charge ?",
+      "a": "Nous prenons en charge l'arabe, le français et l'anglais."
+    },
+    "q3": {
+      "q": "Comment mes données sont-elles protégées ?",
+      "a": "Nous utilisons un chiffrement de niveau entreprise et ne partageons jamais vos données avec des tiers."
+    },
+    "q4": {
+      "q": "Puis-je parler à un vrai avocat ?",
+      "a": "Oui, vous pouvez facilement transmettre vos questions complexes à notre réseau d'avocats marocains certifiés."
+    }
+  },
+  "ctaSection": {
+    "title": "Prêt à être orienté ?",
+    "subtitle": "Rejoignez des milliers de Marocains qui bénéficient d'une aide juridique intelligente.",
+    "button": "Rejoindre Gratuitement"
+  },
+  "footer": {
+    "rights": "Tous droits réservés. Al Moustachaar.",
+    "terms": "Conditions de service",
+    "privacy": "Politique de confidentialité"
+  }
+}

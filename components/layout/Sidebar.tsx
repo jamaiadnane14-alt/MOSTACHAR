@@ -3,23 +3,16 @@ import { MessageSquare, FileText, Grid2x2, Users, Settings } from 'lucide-react'
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
-const TOP_ITEMS = [
-  { icon: <MessageSquare size={22} strokeWidth={1.8} />, href: '/chat',             label: 'Chat' },
-  { icon: <FileText      size={22} strokeWidth={1.8} />, href: '/laws',             label: 'Documents' },
-  { icon: <Grid2x2       size={22} strokeWidth={1.8} />, href: '/dashboard',        label: 'Tableau de bord' },
-  { icon: <Users         size={22} strokeWidth={1.8} />, href: '/admin/users',      label: 'Utilisateurs' },
-];
 
-const BOTTOM_ITEMS = [
-  { icon: <Settings size={22} strokeWidth={1.8} />, href: '/settings', label: 'Paramètres' },
-];
 
 function SidebarBtn({
   icon, href, label, active,
 }: {
   icon: React.ReactNode; href: string; label: string; active: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <Link href={href} title={label} style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       {/* Active indicator bar on left edge */}
@@ -70,6 +63,18 @@ function SidebarBtn({
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const { t } = useTranslation();
+
+  const TOP_ITEMS = [
+    { icon: <MessageSquare size={22} strokeWidth={1.8} />, href: '/chat',             label: t('sidebar.chat', 'Chat') },
+    { icon: <FileText      size={22} strokeWidth={1.8} />, href: '/laws',             label: t('sidebar.documents', 'Documents') },
+    { icon: <Grid2x2       size={22} strokeWidth={1.8} />, href: '/dashboard',        label: t('sidebar.dashboard', 'Tableau de bord') },
+    { icon: <Users         size={22} strokeWidth={1.8} />, href: '/admin/users',      label: t('sidebar.users', 'Utilisateurs') },
+  ];
+
+  const BOTTOM_ITEMS = [
+    { icon: <Settings size={22} strokeWidth={1.8} />, href: '/settings', label: t('sidebar.settings', 'Paramètres') },
+  ];
 
   return (
     <aside

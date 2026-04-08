@@ -1,0 +1,156 @@
+{
+  "nav": {
+    "newChat": "محادثة جديدة",
+    "history": "السجل",
+    "inbox": "صندوق الوارد",
+    "assistant": "المساعد",
+    "reminders": "التذكيرات",
+    "logout": "تسجيل الخروج"
+  },
+  "sidebar": {
+    "chat": "الدردشة",
+    "documents": "المستندات",
+    "dashboard": "لوحة التحكم",
+    "users": "المستخدمون",
+    "settings": "الإعدادات"
+  },
+  "chat": {
+    "greeting": "مرحباً، كيف يمكنني مساعدتك؟",
+    "subtitle": "اطرح سؤالك القانوني. أجيب مع مراجع من نصوص القانون المغربي.",
+    "placeholder": "اطرح سؤالاً قانونياً...",
+    "categories": {
+      "laborLaw": "قانون العمل",
+      "companyCreation": "إنشاء شركة",
+      "realEstate": "القانون العقاري",
+      "familyLaw": "قانون الأسرة",
+      "adminProcedures": "الإجراءات الإدارية"
+    },
+    "bottomTabs": {
+      "work": "العمل",
+      "realEstate": "العقار",
+      "companies": "الشركات",
+      "family": "الأسرة",
+      "more": "المزيد"
+    }
+  },
+  "history": {
+    "title": "السجل",
+    "savedConversations": "{{count}} محادثات محفوظة",
+    "newConversation": "محادثة جديدة",
+    "messages": "رسائل"
+  },
+  "documents": {
+    "title": "المصادر القانونية",
+    "stats": "{{laws}} قوانين مفهرسة · {{chunks}} نصوص · {{pdfs}} وثائق PDF",
+    "search": "البحث عن قانون أو مستند...",
+    "filters": {
+      "all": "الكل",
+      "criminalLaw": "القانون الجنائي",
+      "familyLaw": "قانون الأسرة"
+    },
+    "openPdf": "فتح PDF"
+  },
+  "dashboard": {
+    "title": "لوحة التحكم",
+    "subtitle": "نظرة شاملة · التحليل ومواعيد اليوم",
+    "legalConsultations": "الاستشارات القانونية",
+    "totalCases": "إجمالي الحالات",
+    "today": "اليوم",
+    "escalations": "التصعيدات",
+    "avgConfidence": "متوسط الثقة",
+    "sinceBeginning": "منذ البداية",
+    "last24h": "آخر 24 ساعة",
+    "urgentConsultation": "استشارة عاجلة",
+    "ragPrecision": "دقة RAG",
+    "domainDistribution": "توزيع حسب المجال",
+    "activityLast7Days": "النشاط — آخر 7 أيام",
+    "platformAnalysis": "تحليل المنصة",
+    "totalUsers": "إجمالي المستخدمين",
+    "conversations": "المحادثات",
+    "totalMessages": "إجمالي الرسائل",
+    "avgMsgPerConvo": "متوسط الرسائل / المحادثة",
+    "planDistribution": "توزيع الخطط",
+    "todaysAppointments": "مواعيد اليوم",
+    "pending": "في الانتظار"
+  },
+  "users": {
+    "title": "المستخدمون",
+    "registeredClients": "{{count}} عملاء مسجلين",
+    "search": "بحث...",
+    "tableHeaders": {
+      "user": "المستخدم",
+      "plan": "الخطة",
+      "lastActive": "آخر نشاط",
+      "convos": "المحادثات",
+      "messages": "الرسائل",
+      "registeredOn": "تاريخ التسجيل"
+    },
+    "profileIncomplete": "الملف غير مكتمل"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "subtitle": "إدارة ملفك الشخصي وتفضيلاتك",
+    "profile": "الملف الشخصي",
+    "name": "الاسم",
+    "email": "البريد الإلكتروني",
+    "preferences": "التفضيلات",
+    "darkTheme": "الوضع الداكن",
+    "emailNotifications": "إشعارات البريد",
+    "defaultLanguage": "اللغة الافتراضية",
+    "enabled": "مفعّل",
+    "disabled": "معطّل",
+    "subscription": "الاشتراك",
+    "currentPlan": "الخطة الحالية",
+    "nextBilling": "الفاتورة القادمة",
+    "viewHistory": "عرض السجل"
+  },
+  "inbox": {
+    "title": "صندوق وارد المحامي",
+    "subtitle": "طلبات متابعة العملاء في انتظار المعالجة",
+    "filters": {
+      "all": "الكل",
+      "new": "جديدة",
+      "inProgress": "قيد التنفيذ",
+      "processed": "تمت معالجتها",
+      "closed": "مغلقة"
+    },
+    "status": {
+      "requested": "مطلوبة",
+      "inProgress": "قيد التنفيذ",
+      "urgent": "عاجلة",
+      "normal": "عادية"
+    },
+    "openClient": "فتح العميل"
+  },
+  "assistant": {
+    "title": "المساعد الداخلي",
+    "badge": "cockpit",
+    "subtitle": "تحليل المستخدمين والمحادثات والحالات والمخاطر التشغيلية.",
+    "targetClient": "العميل المستهدف (اختياري)",
+    "searchClient": "البحث عن عميل بالاسم أو البريد...",
+    "linkedNote": "إذا تم التحديد، سيتم ربط الرد بهذا العميل في السجل.",
+    "sections": {
+      "users": "المستخدمون",
+      "conversationsDossiers": "المحادثات والملفات",
+      "analytics": "التحليلات"
+    },
+    "askAssistant": "اسأل المساعد",
+    "clear": "مسح",
+    "response": "الرد",
+    "responsePlaceholder": "سيظهر رد المساعد هنا."
+  },
+  "reminders": {
+    "title": "إدارة التذكيرات",
+    "subtitle": "سجل وسير عمل المواعيد والمهام",
+    "status": {
+      "cancelled": "ملغى",
+      "pending": "في الانتظار"
+    },
+    "actions": {
+      "postpone": "تأجيل",
+      "done": "تم",
+      "edit": "تعديل",
+      "cancel": "إلغاء"
+    }
+  }
+}

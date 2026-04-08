@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Bot, Cog, Info, Search, UserRound } from 'lucide-react';
 import AppShell from '@/components/layout/AppShell';
 import { getBrowserClient } from '@/lib/supabase-browser';
@@ -17,14 +18,14 @@ const PROMPT_GROUPS = [
     ],
   },
   {
-    title: 'Conversations & Dossiers',
+    title: '{t('assistant.sections.conversationsDossiers', 'Conversations & Dossiers')}',
     prompts: [
       'Propose un plan d\'appointments pour les dossiers en attente.',
       'Quels dossiers doivent passer en status "in_review" ?',
     ],
   },
   {
-    title: 'Analytiques',
+    title: '{t('assistant.sections.analytics', 'Analytiques')}',
     prompts: ['Fais un résumé business (activité, charge, signaux) de la semaine.'],
   },
 ];
@@ -89,6 +90,7 @@ function formatDateTime(date: string) {
 }
 
 export default function AssistantPage() {
+  const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [targetUserId, setTargetUserId] = useState('');
   const [persistJournal, setPersistJournal] = useState(true);
@@ -309,7 +311,7 @@ export default function AssistantPage() {
                 </span>
               </div>
               <p style={{ marginTop: 8, fontSize: 12.5, color: 'rgba(255,255,255,0.55)' }}>
-                Analyse des utilisateurs, conversations, cas et risques operationnels.
+                {t('assistant.subtitle', 'Analyse des utilisateurs, conversations, cas et risques operationnels.')}
               </p>
             </div>
 
@@ -352,7 +354,7 @@ export default function AssistantPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
             <div style={{ position: 'relative' }}>
               <p style={{ marginBottom: 6, fontSize: 15, fontWeight: 600, color: '#e8ecf2' }}>
-                Client ciblé (facultatif)
+                {t('assistant.targetClient', 'Client ciblé (facultatif)')}
               </p>
 
               {/* Selected client chip */}
@@ -444,7 +446,7 @@ export default function AssistantPage() {
               )}
 
               <p style={{ marginTop: 5, fontSize: 11, color: 'rgba(255,255,255,0.35)' }}>
-                Si sélectionné, la réponse sera liée à ce client dans le journal.
+                {t('assistant.linkedNote', 'Si sélectionné, la réponse sera liée à ce client dans le journal.')}
               </p>
             </div>
 
@@ -582,7 +584,7 @@ export default function AssistantPage() {
               padding: '12px 12px 14px',
             }}
           >
-            <p style={{ marginBottom: 8, fontSize: 16, color: '#e8ecf2', fontWeight: 600 }}>Reponse</p>
+            <p style={{ marginBottom: 8, fontSize: 16, color: '#e8ecf2', fontWeight: 600 }}>{t('assistant.response', 'Reponse')}</p>
             <pre
               style={{
                 margin: 0,

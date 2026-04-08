@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 'use client';
 import { useRouter } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell';
@@ -89,6 +90,7 @@ function ConvRow({ conv, onResume, onDelete }: { conv: Conversation; onResume: (
 }
 
 export default function HistoryPage() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { conversations, loading, error, remove } = useConversations();
 

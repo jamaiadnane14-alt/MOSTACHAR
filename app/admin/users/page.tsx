@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell';
 import { getBrowserClient } from '@/lib/supabase-browser';
@@ -69,6 +70,7 @@ function timeAgo(date: string | null) {
 }
 
 export default function AdminUsersPage() {
+  const { t } = useTranslation();
   const router = useRouter();
   const [users,   setUsers]   = useState<UserStat[]>([]);
   const [loading, setLoading] = useState(true);
@@ -254,12 +256,12 @@ export default function AdminUsersPage() {
             fontSize: '10.5px', fontWeight: 600,
             color: 'rgba(201,168,76,0.55)', letterSpacing: '0.08em',
           }}>
-            <span>UTILISATEUR</span>
-            <span>PLAN</span>
-            <span>DERNIER ACTIF</span>
-            <span style={{ textAlign: 'center' }}>CONVOS</span>
-            <span style={{ textAlign: 'center' }}>MESSAGES</span>
-            <span>INSCRIT LE</span>
+            <span>{t('users.tableHeaders.user', 'UTILISATEUR')}</span>
+            <span>{t('users.tableHeaders.plan', 'PLAN')}</span>
+            <span>{t('users.tableHeaders.lastActive', 'DERNIER ACTIF')}</span>
+            <span style={{ textAlign: 'center' }}>{t('users.tableHeaders.convos', 'CONVOS')}</span>
+            <span style={{ textAlign: 'center' }}>{t('users.tableHeaders.messages', 'MESSAGES')}</span>
+            <span>{t('users.tableHeaders.registeredOn', 'INSCRIT LE')}</span>
             <span></span>
           </div>
 
@@ -315,7 +317,7 @@ export default function AdminUsersPage() {
                       u.city,
                       u.preferred_language === 'ar' ? 'Arabe' : u.preferred_language === 'fr' ? 'Français' : null,
                       u.primary_legal_need,
-                    ].filter(Boolean).join(' • ') || 'Profil incomplet'}
+                    ].filter(Boolean).join(' • ') || '{t('users.profileIncomplete', 'Profil incomplet')}'}
                   </div>
                 </div>
               </div>

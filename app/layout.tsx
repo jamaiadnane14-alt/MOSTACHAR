@@ -15,13 +15,18 @@ export const metadata: Metadata = {
 };
 
 import { ParticlesBackground } from '@/components/ui/ParticlesBackground';
+import I18nProvider from '@/components/I18nProvider';
+import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" suppressHydrationWarning>
       <body className="antialiased">
         <ParticlesBackground count={20} />
-        {children}
+        <I18nProvider>
+          {children}
+          <LanguageSwitcher />
+        </I18nProvider>
       </body>
     </html>
   );

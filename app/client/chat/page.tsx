@@ -1,5 +1,6 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -81,6 +82,7 @@ function NavBtn({
 }
 
 export default function ClientChatPage() {
+  const { t } = useTranslation();
   const router  = useRouter();
   const { user, profile } = useAuth();
   const { messages, loading, convLoading, conversationId, sendMessage, clearChat, bottomRef } = useChat();

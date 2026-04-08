@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Clock } from 'lucide-react';
 import AppShell from '@/components/layout/AppShell';
 import { getBrowserClient } from '@/lib/supabase-browser';
@@ -67,6 +68,7 @@ function toLocalDateTimeInput(date: string) {
 }
 
 export default function RemindersPage() {
+  const { t } = useTranslation();
   const [reminders, setReminders] = useState<UserReminder[]>([]);
   const [clientDirectory, setClientDirectory] = useState<Record<string, ClientLite>>({});
   const [loading, setLoading] = useState(true);
@@ -230,9 +232,9 @@ export default function RemindersPage() {
         >
           <Clock size={32} strokeWidth={1.2} style={{ color: 'rgba(201,168,76,0.8)' }} />
           <div>
-            <AnimatedTitle text="Gestion des Rappels" className="text-gradient" style={{ margin: 0, fontSize: '28px', fontWeight: 400, fontFamily: 'var(--font-display)' }} />
+            <AnimatedTitle text="{t('reminders.title', 'Gestion des Rappels')}" className="text-gradient" style={{ margin: 0, fontSize: '28px', fontWeight: 400, fontFamily: 'var(--font-display)' }} />
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.50)' }}>
-              Journal et workflow des rendez-vous et tâches
+              {t('reminders.subtitle', 'Journal et workflow des rendez-vous et tâches')}
             </p>
           </div>
         </motion.div>

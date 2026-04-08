@@ -6,15 +6,13 @@ import { usePathname, useRouter } from 'next/navigation';
 import { listAdminHandoffs } from '@/lib/case-management';
 import { useAuth } from '@/hooks/useAuth';
 import { signOut } from '@/lib/auth';
+import { useTranslation } from 'react-i18next';
 
 const INBOX_HREF = '/admin/inbox';
 
 const GOLD_SHADOW = '0 0 6px rgba(201,168,76,1), 0 0 16px rgba(201,168,76,0.75), 0 0 32px rgba(201,168,76,0.45)';
 
-const BASE_NAV = [
-  { icon: <Plus  size={18} strokeWidth={1.8} />, label: 'Nouveau chat', href: '/chat' },
-  { icon: <Clock size={18} strokeWidth={1.8} />, label: 'Historique',   href: '/history' },
-];
+
 
 /** Pulsing red dot */
 function PulseDot() {
@@ -52,7 +50,13 @@ const LS_KEY = 'inbox_last_seen';
 
 function NavItems() {
   const pathname = usePathname();
+  const { t } = useTranslation();
   const [unread, setUnread] = useState(0);
+
+  const BASE_NAV = [
+    { icon: <Plus  size={18} strokeWidth={1.8} />, label: t('nav.newChat', 'Nouveau chat'), href: '/chat' },
+    { icon: <Clock size={18} strokeWidth={1.8} />, label: t('nav.history', 'Historique'),   href: '/history' },
+  ];
 
   const computeUnread = (rows: { requested_at: string }[]) => {
     const raw = localStorage.getItem(LS_KEY);
@@ -165,12 +169,13 @@ function NavItems() {
 
 function AssistantBtn() {
   const pathname = usePathname();
+  const { t } = useTranslation();
   const active = !!pathname?.startsWith('/admin/assistant');
 
   return (
     <Link
       href="/admin/assistant"
-      title="Assistant interne"
+      title={t('nav.assistant', 'Assistant interne')}
       style={{
         display: 'flex', alignItems: 'center', gap: 6,
         padding: '7px 14px', borderRadius: 8,
@@ -199,19 +204,20 @@ function AssistantBtn() {
       }}
     >
       <Bot size={15} strokeWidth={1.8} />
-      Assistant
+      {t('nav.assistant', 'Assistant')}
     </Link>
   );
 }
 
 function RemindersBtn() {
   const pathname = usePathname();
+  const { t } = useTranslation();
   const active = !!pathname?.startsWith('/admin/reminders');
 
   return (
     <Link
       href="/admin/reminders"
-      title="Gestion des rappels"
+      title={t('nav.reminders', 'Gestion des rappels')}
       style={{
         display: 'flex', alignItems: 'center', gap: 6,
         padding: '7px 14px', borderRadius: 8,
@@ -239,7 +245,7 @@ function RemindersBtn() {
       }}
     >
       <Clock size={15} strokeWidth={1.8} />
-      Rappels
+      {t('nav.reminders', 'Rappels')}
     </Link>
   );
 }
@@ -247,6 +253,7 @@ function RemindersBtn() {
 function UserPill() {
   const router = useRouter();
   const { profile } = useAuth();
+  const { t } = useTranslation();
 
   const displayName = profile?.full_name?.trim() || profile?.email || 'Admin';
   const initials = displayName
@@ -263,7 +270,7 @@ function UserPill() {
   return (
     <button
       onClick={handleSignOut}
-      title="Se déconnecter"
+      title={t('nav.logout', 'Se déconnecter')}
       style={{
         display: 'flex', alignItems: 'center', gap: 10,
         padding: '6px 8px 6px 16px', borderRadius: 40,

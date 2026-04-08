@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell';
 import {
@@ -30,6 +31,7 @@ function formatDate(date: string) {
 }
 
 export default function AdminInboxPage() {
+  const { t } = useTranslation();
   const router = useRouter();
   const [items, setItems] = useState<AdminHandoffItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,7 +88,7 @@ export default function AdminInboxPage() {
           <div>
             <AnimatedTitle text="Inbox avocat" className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 400, letterSpacing: '0.04em', marginBottom: '4px' }} />
             <p style={{ fontSize: '12.5px', color: 'rgba(201,168,76,0.55)', display: 'flex', alignItems: 'center', gap: 6 }}>
-              Demandes de suivi client en attente de traitement
+              {t('inbox.subtitle', 'Demandes de suivi client en attente de traitement')}
               {syncing && (
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'rgba(201,168,76,0.45)' }}>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
@@ -197,8 +199,8 @@ export default function AdminInboxPage() {
                     outline: 'none',
                   }}
                 >
-                  <option value="requested">Demandée</option>
-                  <option value="in_review">En cours</option>
+                  <option value="requested">{t('inbox.status.requested', 'Demandée')}</option>
+                  <option value="in_review">{t('inbox.filters.inProgress', 'En cours')}</option>
                   <option value="resolved">Traitée</option>
                   <option value="closed">Clôturée</option>
                 </select>
@@ -219,7 +221,7 @@ export default function AdminInboxPage() {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  Ouvrir le client
+                  {t('inbox.openClient', 'Ouvrir le client')}
                 </button>
               </div>
             </motion.div>
