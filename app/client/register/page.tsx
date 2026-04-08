@@ -68,11 +68,11 @@ export default function ClientRegisterPage() {
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
             <ScalesOfJustice size={56} />
           </div>
-          <div style={{ fontFamily: 'var(--font-arabic)', fontSize: '28px', fontWeight: 700, color: '#e8ecf2', direction: 'rtl', marginBottom: '4px' }}>
+          <div style={{ fontFamily: 'var(--font-arabic)', fontSize: '28px', fontWeight: 700, color: '#fff', direction: 'rtl', marginBottom: '4px' }}>
             المستشار
           </div>
-          <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)', letterSpacing: '0.20em' }}>CONSULTATION JURIDIQUE</div>
-          <p style={{ fontSize: '13.5px', color: 'rgba(255,255,255,0.55)', marginTop: '12px' }}>
+          <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.65)', letterSpacing: '0.20em' }}>CONSULTATION JURIDIQUE</div>
+          <p style={{ fontSize: '13.5px', color: 'rgba(255,255,255,0.75)', marginTop: '12px' }}>
             Créez votre compte personnel pour poser vos questions juridiques
           </p>
         </div>

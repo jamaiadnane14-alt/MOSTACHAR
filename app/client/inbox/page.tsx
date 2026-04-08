@@ -152,7 +152,7 @@ export default function ClientInboxPage() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontFamily: 'var(--font-arabic)', fontSize: '20px', fontWeight: 700, color: '#e8ecf2', direction: 'rtl' }}>المستشار</span>
+          <span style={{ fontFamily: 'var(--font-arabic)', fontSize: '20px', fontWeight: 700, color: '#fff', direction: 'rtl' }}>المستشار</span>
           <span
             style={{
               fontSize: '10px',
@@ -176,7 +176,7 @@ export default function ClientInboxPage() {
               cursor: 'pointer',
               background: 'transparent',
               border: '1px solid rgba(201,168,76,0.20)',
-              color: 'rgba(255,255,255,0.55)',
+              color: '#fff',
               fontSize: isMobile ? '11.5px' : '12.5px',
               fontWeight: 500,
             }}
@@ -191,7 +191,7 @@ export default function ClientInboxPage() {
               cursor: 'pointer',
               background: 'transparent',
               border: '1px solid rgba(201,168,76,0.20)',
-              color: 'rgba(255,255,255,0.55)',
+              color: '#fff',
               fontSize: isMobile ? '11.5px' : '12.5px',
               fontWeight: 500,
             }}
@@ -206,7 +206,7 @@ export default function ClientInboxPage() {
               cursor: 'pointer',
               background: 'transparent',
               border: '1px solid rgba(201,168,76,0.20)',
-              color: 'rgba(255,255,255,0.55)',
+              color: '#fff',
               fontSize: isMobile ? '11.5px' : '12.5px',
               fontWeight: 500,
             }}
@@ -246,7 +246,7 @@ export default function ClientInboxPage() {
       <div style={{ maxWidth: 840, margin: '0 auto', padding: '32px 16px' }}>
         <div style={{ marginBottom: '20px' }}>
           <h1 style={{ fontSize: '22px', fontWeight: 600, color: '#e8ecf2', marginBottom: '4px' }}>Inbox avocat</h1>
-          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.55)' }}>Suivez l'etat de vos demandes de suivi.</p>
+          <p style={{ fontSize: '13px', color: '#fff' }}>Suivez l'etat de vos demandes de suivi.</p>
         </div>
 
         {loading && <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.45)', padding: '48px', fontSize: '14px' }}>Chargement...</div>}
@@ -254,7 +254,7 @@ export default function ClientInboxPage() {
         {!loading && items.length === 0 && (
           <div style={{ textAlign: 'center', padding: '64px 16px', background: 'rgba(22,34,54,0.70)', border: '1px solid rgba(201,168,76,0.20)', borderRadius: '14px' }}>
             <div style={{ fontSize: '38px', marginBottom: '10px' }}>📭</div>
-            <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: '14px' }}>Aucune demande pour le moment.</p>
+            <p style={{ color: '#fff', fontSize: '14px' }}>Aucune demande pour le moment.</p>
             <button
               onClick={() => router.push('/client/chat')}
               style={{
@@ -305,7 +305,7 @@ export default function ClientInboxPage() {
                   >
                     {item.conversation_title || 'Conversation'}
                   </p>
-                  <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)', marginBottom: '5px' }}>{item.reason}</p>
+                  <p style={{ fontSize: '12px', color: '#fff', marginBottom: '5px' }}>{item.reason}</p>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                     <span
                       style={{
@@ -345,7 +345,7 @@ export default function ClientInboxPage() {
                       cursor: 'pointer',
                       background: 'transparent',
                       border: '1px solid rgba(201,168,76,0.20)',
-                      color: 'rgba(255,255,255,0.55)',
+                      color: '#fff',
                       fontSize: '12px',
                       fontWeight: 600,
                     }}
@@ -382,7 +382,7 @@ export default function ClientInboxPage() {
           {appointmentsLoading && <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.45)', padding: '24px', fontSize: '13px' }}>Chargement...</div>}
 
           {!appointmentsLoading && appointments.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '40px 16px', background: 'rgba(22,34,54,0.70)', border: '1px solid rgba(201,168,76,0.20)', borderRadius: '12px', color: 'rgba(255,255,255,0.55)', fontSize: '14px' }}>
+            <div style={{ textAlign: 'center', padding: '40px 16px', background: 'rgba(22,34,54,0.70)', border: '1px solid rgba(201,168,76,0.20)', borderRadius: '12px', color: '#fff', fontSize: '14px' }}>
               Aucun rendez-vous pour le moment.
             </div>
           )}
@@ -405,7 +405,7 @@ export default function ClientInboxPage() {
                 >
                   <div>
                     <p style={{ fontSize: '14px', fontWeight: 600, color: '#e8ecf2', marginBottom: '4px' }}>{apt.title}</p>
-                    <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)' }}>
+                    <p style={{ fontSize: '12px', color: '#fff' }}>
                       {new Date(apt.scheduled_at).toLocaleString('fr-FR', {
                         day: '2-digit',
                         month: 'long',
@@ -462,7 +462,7 @@ export default function ClientInboxPage() {
             <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#e8ecf2', marginBottom: '16px' }}>Réserver un rendez-vous</h3>
 
             <div style={{ marginBottom: '12px' }}>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'rgba(255,255,255,0.55)', marginBottom: '4px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#fff', marginBottom: '4px' }}>
                 Objet
               </label>
               <input
@@ -483,7 +483,7 @@ export default function ClientInboxPage() {
             </div>
 
             <div style={{ marginBottom: '12px' }}>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'rgba(255,255,255,0.55)', marginBottom: '4px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#fff', marginBottom: '4px' }}>
                 Date
               </label>
               <input
@@ -504,7 +504,7 @@ export default function ClientInboxPage() {
             </div>
 
             <div style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'rgba(255,255,255,0.55)', marginBottom: '4px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#fff', marginBottom: '4px' }}>
                 Heure
               </label>
               <input
@@ -533,7 +533,7 @@ export default function ClientInboxPage() {
                   borderRadius: '8px',
                   border: '1px solid rgba(201,168,76,0.20)',
                   background: 'transparent',
-                  color: 'rgba(255,255,255,0.55)',
+                  color: '#fff',
                   fontSize: '13px',
                   fontWeight: 600,
                   cursor: bookingSubmitting ? 'not-allowed' : 'pointer',

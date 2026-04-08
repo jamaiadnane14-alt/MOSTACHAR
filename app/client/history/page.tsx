@@ -44,7 +44,7 @@ export default function ClientHistoryPage() {
         boxShadow: '0 1px 8px rgba(0,0,0,0.06)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontFamily: 'var(--font-arabic)', fontSize: '20px', fontWeight: 700, color: '#e8ecf2', direction: 'rtl' }}>المستشار</span>
+          <span style={{ fontFamily: 'var(--font-arabic)', fontSize: '20px', fontWeight: 700, color: '#fff', direction: 'rtl' }}>المستشار</span>
           <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.45)', letterSpacing: '0.16em', background: 'rgba(201,168,76,0.10)', padding: '2px 8px', borderRadius: '4px' }}>JURIDIQUE</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', width: isMobile ? '100%' : 'auto' }}>
@@ -63,7 +63,7 @@ export default function ClientHistoryPage() {
             style={{
               padding: isMobile ? '6px 10px' : '6px 14px', borderRadius: '8px', cursor: 'pointer',
               background: 'transparent', border: '1px solid rgba(201,168,76,0.20)',
-              color: 'rgba(255,255,255,0.55)', fontSize: isMobile ? '11.5px' : '12.5px', fontWeight: 500,
+              color: '#fff', fontSize: isMobile ? '11.5px' : '12.5px', fontWeight: 500,
             }}
           >
             Inbox avocat
@@ -73,7 +73,7 @@ export default function ClientHistoryPage() {
             style={{
               padding: isMobile ? '6px 10px' : '6px 14px', borderRadius: '8px', cursor: 'pointer',
               background: 'transparent', border: '1px solid rgba(201,168,76,0.20)',
-              color: 'rgba(255,255,255,0.55)', fontSize: isMobile ? '11.5px' : '12.5px', fontWeight: 500,
+              color: '#fff', fontSize: isMobile ? '11.5px' : '12.5px', fontWeight: 500,
             }}
           >
             Suivi
@@ -91,7 +91,7 @@ export default function ClientHistoryPage() {
       <div style={{ maxWidth: 720, margin: '0 auto', padding: '32px 16px' }}>
         <div style={{ marginBottom: '24px' }}>
           <h1 style={{ fontSize: '22px', fontWeight: 600, color: '#e8ecf2', marginBottom: '4px' }}>Mes consultations</h1>
-          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.55)' }}>
+          <p style={{ fontSize: '13px', color: '#fff' }}>
             {conversations.length} consultation{conversations.length !== 1 ? 's' : ''} sauvegardée{conversations.length !== 1 ? 's' : ''}
           </p>
         </div>
@@ -103,7 +103,7 @@ export default function ClientHistoryPage() {
         {!loading && conversations.length === 0 && (
           <div style={{ textAlign: 'center', padding: '64px 16px' }}>
             <div style={{ fontSize: '48px', marginBottom: '16px' }}>⚖️</div>
-            <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: '14px', marginBottom: '20px' }}>Vous n'avez pas encore de consultations sauvegardées</p>
+            <p style={{ color: '#fff', fontSize: '14px', marginBottom: '20px' }}>Vous n'avez pas encore de consultations sauvegardées</p>
             <button
               onClick={() => router.push('/client/chat')}
               style={{

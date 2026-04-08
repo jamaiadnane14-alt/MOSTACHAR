@@ -58,7 +58,7 @@ function NavBtn({
       style={{
         padding: compact ? '6px 10px' : '6px 14px', borderRadius: 8, cursor: 'pointer',
         background: 'transparent', border: '1px solid rgba(201,168,76,0.25)',
-        color: 'rgba(255,255,255,0.65)', fontSize: compact ? 11.5 : 12.5,
+        color: '#fff', fontSize: compact ? 11.5 : 12.5,
         fontFamily: "'DM Sans', sans-serif", fontWeight: 500,
         transition: 'all 0.2s', textShadow: GOLD_SHADOW,
       }}
@@ -267,12 +267,12 @@ export default function ClientChatPage() {
             <div>
               <div style={{
                 fontFamily: "'Playfair Display', serif",
-                fontSize: isMobile ? 14 : 16, fontWeight: 700, color: '#c9a84c',
+                fontSize: isMobile ? 14 : 16, fontWeight: 700, color: '#fff',
                 letterSpacing: '2px', lineHeight: 1.1, textShadow: GOLD_SHADOW,
               }}>AL MOUSTACHAAR</div>
               <div style={{
                 fontFamily: "'Cormorant Garamond', serif",
-                fontSize: isMobile ? 9 : 10, color: '#e4cf8e', letterSpacing: isMobile ? '2px' : '4px',
+                fontSize: isMobile ? 9 : 10, color: '#fff', letterSpacing: isMobile ? '2px' : '4px',
                 textTransform: 'uppercase', opacity: 0.8, lineHeight: 1,
                 textShadow: GOLD_SHADOW,
               }}>المستشار القانوني</div>
