@@ -37,7 +37,9 @@
     "title": "History",
     "savedConversations": "{{count}} saved conversations",
     "newConversation": "New conversation",
-    "messages": "messages"
+    "messages": "messages",
+    "resume": "Resume",
+    "noConversations": "No saved conversations"
   },
   "documents": {
     "title": "Legal Sources",
@@ -71,7 +73,8 @@
     "avgMsgPerConvo": "AVG. MSG / CONVO",
     "planDistribution": "PLAN DISTRIBUTION",
     "todaysAppointments": "Today's Appointments",
-    "pending": "Pending"
+    "pending": "Pending",
+    "noAppointments": "No appointments scheduled for today"
   },
   "users": {
     "title": "Users",
@@ -137,7 +140,8 @@
     "askAssistant": "Ask the assistant",
     "clear": "Clear",
     "response": "Response",
-    "responsePlaceholder": "The assistant's response will appear here."
+    "responsePlaceholder": "The assistant's response will appear here.",
+    "loading": "Analyzing..."
   },
   "reminders": {
     "title": "Reminder Management",

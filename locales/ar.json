@@ -37,7 +37,9 @@
     "title": "السجل",
     "savedConversations": "{{count}} محادثات محفوظة",
     "newConversation": "محادثة جديدة",
-    "messages": "رسائل"
+    "messages": "رسائل",
+    "resume": "استئناف",
+    "noConversations": "ليس لديك محادثات محفوظة"
   },
   "documents": {
     "title": "المصادر القانونية",
@@ -71,7 +73,8 @@
     "avgMsgPerConvo": "متوسط الرسائل / المحادثة",
     "planDistribution": "توزيع الخطط",
     "todaysAppointments": "مواعيد اليوم",
-    "pending": "في الانتظار"
+    "pending": "في الانتظار",
+    "noAppointments": "لا توجد مواعيد مجدولة لليوم"
   },
   "users": {
     "title": "المستخدمون",
@@ -137,7 +140,8 @@
     "askAssistant": "اسأل المساعد",
     "clear": "مسح",
     "response": "الرد",
-    "responsePlaceholder": "سيظهر رد المساعد هنا."
+    "responsePlaceholder": "سيظهر رد المساعد هنا.",
+    "loading": "جارٍ التحليل..."
   },
   "reminders": {
     "title": "إدارة التذكيرات",

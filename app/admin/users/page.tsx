@@ -191,9 +191,9 @@ export default function AdminUsersPage() {
         {/* Header */}
         <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{ marginBottom: '28px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
           <div>
-            <AnimatedTitle text="Utilisateurs" className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 400, letterSpacing: '0.04em', marginBottom: '4px' }} />
+            <AnimatedTitle text={t('users.title', 'Utilisateurs')} className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 400, letterSpacing: '0.04em', marginBottom: '4px' }} />
             <p style={{ fontSize: '12.5px', color: 'rgba(201,168,76,0.55)' }}>
-              {users.length} client{users.length !== 1 ? 's' : ''} enregistré{users.length !== 1 ? 's' : ''}
+              {t('users.registeredClients', '{{count}} clients enregistrés', { count: users.length })}
             </p>
           </div>
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -201,7 +201,7 @@ export default function AdminUsersPage() {
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Rechercher…"
+              placeholder={t('users.search', 'Rechercher…')}
               className="input-glow"
               style={{
                 padding: '8px 14px', borderRadius: '10px', outline: 'none',
@@ -222,7 +222,7 @@ export default function AdminUsersPage() {
                 color: filter === f ? '#C9A84C' : 'rgba(255,255,255,0.85)',
                 transition: 'all 0.15s',
               }}>
-                {f === 'all' ? 'Tous' : f.toUpperCase()}
+                {f === 'all' ? t('documents.filters.all', 'Tous') : f.toUpperCase()}
               </button>
             ))}
           </div>

@@ -27,11 +27,15 @@ interface ClientLite {
   email: string | null;
 }
 
-const STATUS_LABEL: Record<ReminderStatus, string> = {
-  pending: 'En attente',
-  done: 'Fait',
-  canceled: 'Annulé',
-};
+function getStatusLabel(t: (key: string, fallback: string) => string, status: ReminderStatus): string {
+  const labels: Record<ReminderStatus, [string, string]> = {
+    pending: ['reminders.status.pending', 'En attente'],
+    done: ['reminders.actions.done', 'Fait'],
+    canceled: ['reminders.status.cancelled', 'Annulé'],
+  };
+  const [key, fallback] = labels[status];
+  return t(key, fallback);
+}
 
 const STATUS_THEME: Record<ReminderStatus, { color: string; bg: string; border: string }> = {
   pending: {
@@ -235,7 +239,7 @@ export default function RemindersPage() {
         >
           <Clock size={32} strokeWidth={1.2} style={{ color: 'rgba(201,168,76,0.8)' }} />
           <div>
-            <AnimatedTitle text="{t('reminders.title', 'Gestion des Rappels')}" className="text-gradient" style={{ margin: 0, fontSize: '28px', fontWeight: 400, fontFamily: 'var(--font-display)' }} />
+            <AnimatedTitle text={t('reminders.title', 'Gestion des Rappels')} className="text-gradient" style={{ margin: 0, fontSize: '28px', fontWeight: 400, fontFamily: 'var(--font-display)' }} />
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.50)' }}>
               {t('reminders.subtitle', 'Journal et workflow des rendez-vous et tâches')}
             </p>
@@ -336,7 +340,7 @@ export default function RemindersPage() {
                       border: `1px solid ${STATUS_THEME[reminder.status].border}`,
                     }}
                   >
-                    {STATUS_LABEL[reminder.status]}
+                    {getStatusLabel(t, reminder.status)}
                   </span>
 
                   <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
@@ -358,7 +362,7 @@ export default function RemindersPage() {
                             opacity: reminderSavingId === reminder.id ? 0.6 : 1,
                           }}
                         >
-                          Reporter
+                          {t('reminders.actions.postpone', 'Reporter')}
                         </button>
                         <button
                           type="button"
@@ -376,7 +380,7 @@ export default function RemindersPage() {
                             opacity: reminderSavingId === reminder.id ? 0.6 : 1,
                           }}
                         >
-                          Fait
+                          {t('reminders.actions.done', 'Fait')}
                         </button>
                       </>
                     )}
@@ -396,7 +400,7 @@ export default function RemindersPage() {
                         opacity: reminderSavingId === reminder.id ? 0.6 : 1,
                       }}
                     >
-                      Modifier
+                      {t('reminders.actions.edit', 'Modifier')}
                     </button>
                     {reminder.status !== 'canceled' && (
                       <button
@@ -415,7 +419,7 @@ export default function RemindersPage() {
                           opacity: reminderSavingId === reminder.id ? 0.6 : 1,
                         }}
                       >
-                        Annuler
+                        {t('reminders.actions.cancel', 'Annuler')}
                       </button>
                     )}
                   </div>

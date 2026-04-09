@@ -9,26 +9,28 @@ import { motion } from 'framer-motion';
 import { fadeUp, staggerContainer } from '@/lib/animations';
 import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
 
-const PROMPT_GROUPS = [
-  {
-    title: 'Utilisateurs',
-    prompts: [
-      'Quels utilisateurs ont besoin d\'un suivi urgent aujourd\'hui ?',
-      'Donne-moi les 5 risques clients les plus prioritaires.',
-    ],
-  },
-  {
-    title: 'Conversations & Dossiers',
-    prompts: [
-      'Propose un plan d\'appointments pour les dossiers en attente.',
-      'Quels dossiers doivent passer en status "in_review" ?',
-    ],
-  },
-  {
-    title: 'Analytiques',
-    prompts: ['Fais un résumé business (activité, charge, signaux) de la semaine.'],
-  },
-];
+function getPromptGroups(t: (key: string, fallback: string) => string) {
+  return [
+    {
+      title: t('assistant.sections.users', 'Utilisateurs'),
+      prompts: [
+        'Quels utilisateurs ont besoin d\'un suivi urgent aujourd\'hui ?',
+        'Donne-moi les 5 risques clients les plus prioritaires.',
+      ],
+    },
+    {
+      title: t('assistant.sections.conversationsDossiers', 'Conversations & Dossiers'),
+      prompts: [
+        'Propose un plan d\'appointments pour les dossiers en attente.',
+        'Quels dossiers doivent passer en status "in_review" ?',
+      ],
+    },
+    {
+      title: t('assistant.sections.analytics', 'Analytiques'),
+      prompts: ['Fais un résumé business (activité, charge, signaux) de la semaine.'],
+    },
+  ];
+}
 
 type ReminderStatus = 'pending' | 'done' | 'canceled';
 
@@ -287,7 +289,7 @@ export default function AssistantPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Bot size={18} color="#D4AF37" />
                 <AnimatedTitle
-                  text="Assistant interne"
+                  text={t('assistant.title', 'Assistant interne')}
                   className="text-gradient"
                   style={{
                     fontFamily: 'var(--font-display)',
@@ -307,7 +309,7 @@ export default function AssistantPage() {
                     fontWeight: 600,
                   }}
                 >
-                  cockpit
+                  {t('assistant.badge', 'cockpit')}
                 </span>
               </div>
               <p style={{ marginTop: 8, fontSize: 12.5, color: 'rgba(255,255,255,0.85)' }}>
@@ -482,7 +484,7 @@ export default function AssistantPage() {
               alignItems: 'start',
             }}
           >
-            {PROMPT_GROUPS.map(group => (
+            {getPromptGroups(t).map(group => (
               <motion.div key={group.title} variants={fadeUp}>
                 <p style={{ marginBottom: 8, fontSize: 18, color: '#e8ecf2', fontWeight: 600 }}>{group.title}</p>
                 <div style={{ display: 'grid', gap: 8 }}>
@@ -539,7 +541,7 @@ export default function AssistantPage() {
                 transition: 'all 0.2s',
               }}
             >
-              {loading ? 'Analyse...' : 'Demander a l\'assistant'}
+              {loading ? t('assistant.loading', 'Analyse...') : t('assistant.askAssistant', 'Demander a l\'assistant')}
             </button>
 
             <button
@@ -562,7 +564,7 @@ export default function AssistantPage() {
                 transition: 'all 0.2s',
               }}
             >
-              Effacer
+              {t('assistant.clear', 'Effacer')}
             </button>
           </div>
 
@@ -596,7 +598,7 @@ export default function AssistantPage() {
                 lineHeight: 1.52,
               }}
             >
-              {response || 'La reponse de l\'assistant s\'affichera ici.'}
+              {response || t('assistant.responsePlaceholder', 'La reponse de l\'assistant s\'affichera ici.')}
             </pre>
           </div>
 

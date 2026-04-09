@@ -14,7 +14,7 @@ export default function SettingsPage() {
       <div className="page-shell" style={{ color: '#f0f4f8' }}>
         {/* Header */}
         <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{ marginBottom: '28px' }}>
-          <AnimatedTitle text="Paramètres" className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 400 }} />
+          <AnimatedTitle text={t('settings.title', 'Paramètres')} className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 400 }} />
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)', marginTop: '4px' }}>
             {t('settings.subtitle', 'Gérez votre profil et vos préférences')}
           </p>
@@ -24,7 +24,7 @@ export default function SettingsPage() {
           {/* Profil */}
           <AnimatedCard delayOverride={0}>
             <h2 style={{ fontSize: '16px', fontWeight: 500, color: '#f0f4f8', marginBottom: '16px', borderBottom: '1px solid rgba(212,175,55,0.1)', paddingBottom: '12px' }}>
-              Profil
+              {t('settings.profile', 'Profil')}
             </h2>
             <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
               <div style={{
@@ -51,7 +51,7 @@ export default function SettingsPage() {
           {/* Préférences */}
           <AnimatedCard delayOverride={1}>
             <h2 style={{ fontSize: '16px', fontWeight: 500, color: '#f0f4f8', marginBottom: '16px', borderBottom: '1px solid rgba(212,175,55,0.1)', paddingBottom: '12px' }}>
-              Préférences
+              {t('settings.preferences', 'Préférences')}
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -72,7 +72,7 @@ export default function SettingsPage() {
           {/* Abonnement */}
           <AnimatedCard delayOverride={2}>
             <h2 style={{ fontSize: '16px', fontWeight: 500, color: '#f0f4f8', marginBottom: '16px', borderBottom: '1px solid rgba(212,175,55,0.1)', paddingBottom: '12px' }}>
-              Abonnement
+              {t('settings.subscription', 'Abonnement')}
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

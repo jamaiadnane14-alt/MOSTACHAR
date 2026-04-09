@@ -62,9 +62,9 @@ export default function LawsPage() {
 
         {/* Header */}
         <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{ marginBottom: '28px' }}>
-          <AnimatedTitle text="Sources Juridiques" className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 400 }} />
+          <AnimatedTitle text={t('documents.title', 'Sources Juridiques')} className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 400 }} />
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)', marginTop: '4px' }}>
-            {laws.length} lois indexées · {totalChunks.toLocaleString()} chunks · {pdfs.length} PDF{pdfs.length !== 1 ? 's' : ''}
+            {t('documents.stats', '{{laws}} lois indexées · {{chunks}} chunks · {{pdfs}} PDFs', { laws: laws.length, chunks: totalChunks.toLocaleString(), pdfs: pdfs.length })}
           </p>
         </motion.div>
 

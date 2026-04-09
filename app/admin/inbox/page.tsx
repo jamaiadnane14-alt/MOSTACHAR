@@ -13,13 +13,15 @@ import { motion } from 'framer-motion';
 import { fadeUp, staggerContainer } from '@/lib/animations';
 import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
 
-const STATUS_FILTERS: Array<{ value: 'all' | HandoffStatus; label: string }> = [
-  { value: 'all', label: 'Toutes' },
-  { value: 'requested', label: 'Nouvelles' },
-  { value: 'in_review', label: 'En cours' },
-  { value: 'resolved', label: 'Traitées' },
-  { value: 'closed', label: 'Clôturées' },
-];
+function getStatusFilters(t: (key: string, fallback: string) => string): Array<{ value: 'all' | HandoffStatus; label: string }> {
+  return [
+    { value: 'all', label: t('inbox.filters.all', 'Toutes') },
+    { value: 'requested', label: t('inbox.filters.new', 'Nouvelles') },
+    { value: 'in_review', label: t('inbox.filters.inProgress', 'En cours') },
+    { value: 'resolved', label: t('inbox.filters.processed', 'Traitées') },
+    { value: 'closed', label: t('inbox.filters.closed', 'Clôturées') },
+  ];
+}
 
 function formatDate(date: string) {
   return new Date(date).toLocaleString('fr-FR', {
@@ -86,7 +88,7 @@ export default function AdminInboxPage() {
       <div className="page-shell">
         <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
           <div>
-            <AnimatedTitle text="Inbox avocat" className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 400, letterSpacing: '0.04em', marginBottom: '4px' }} />
+            <AnimatedTitle text={t('inbox.title', 'Inbox avocat')} className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 400, letterSpacing: '0.04em', marginBottom: '4px' }} />
             <p style={{ fontSize: '12.5px', color: 'rgba(201,168,76,0.55)', display: 'flex', alignItems: 'center', gap: 6 }}>
               {t('inbox.subtitle', 'Demandes de suivi client en attente de traitement')}
               {syncing && (
@@ -107,7 +109,7 @@ export default function AdminInboxPage() {
           </div>
 
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-            {STATUS_FILTERS.map(filter => (
+            {getStatusFilters(t).map(filter => (
               <button
                 key={filter.value}
                 onClick={() => setStatusFilter(filter.value)}
@@ -138,13 +140,13 @@ export default function AdminInboxPage() {
         }}>
           {loading && (
             <div style={{ padding: '40px', textAlign: 'center', color: 'rgba(201,168,76,0.45)' }}>
-              Chargement…
+              {t('clientInbox.loading', 'Chargement…')}
             </div>
           )}
 
           {!loading && items.length === 0 && (
             <div style={{ padding: '40px', textAlign: 'center', color: 'rgba(13,27,62,0.45)' }}>
-              Aucune demande pour ce filtre.
+              {t('clientInbox.noRequests', 'Aucune demande pour ce filtre.')}
             </div>
           )}
 
@@ -176,7 +178,7 @@ export default function AdminInboxPage() {
                 </p>
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                   <span style={{ fontSize: '11px', borderRadius: '99px', padding: '2px 8px', background: item.priority === 'urgent' ? 'rgba(220,38,38,0.18)' : 'rgba(201,168,76,0.18)', color: item.priority === 'urgent' ? '#FCA5A5' : '#C9A84C' }}>
-                    {item.priority === 'urgent' ? 'Urgente' : 'Normale'}
+                    {item.priority === 'urgent' ? t('inbox.status.urgent', 'Urgente') : t('inbox.status.normal', 'Normale')}
                   </span>
                   <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)' }}>
                     {formatDate(item.requested_at)}

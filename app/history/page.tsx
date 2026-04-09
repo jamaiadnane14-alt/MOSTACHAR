@@ -19,6 +19,7 @@ function TimeAgo({ date }: { date: string }) {
 }
 
 function ConvRow({ conv, onResume, onDelete }: { conv: Conversation; onResume: () => void; onDelete: () => void }) {
+  const { t } = useTranslation();
   return (
     <motion.div variants={fadeUp} style={{
       padding: '14px 20px',
@@ -76,7 +77,7 @@ function ConvRow({ conv, onResume, onDelete }: { conv: Conversation; onResume: (
         }}
         onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(201,168,76,0.22)'; }}
         onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(201,168,76,0.12)'; }}
-        >Reprendre</button>
+        >{t('history.resume', 'Reprendre')}</button>
         <button onClick={onDelete} style={{
           width: 28, height: 28, borderRadius: '7px', cursor: 'pointer',
           background: 'rgba(22,34,54,0.60)', border: '1px solid rgba(255,255,255,0.12)',
@@ -104,9 +105,9 @@ export default function HistoryPage() {
 
         {/* Header */}
         <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{ marginBottom: '28px' }}>
-          <AnimatedTitle text="Historique" className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '26px', fontWeight: 400, letterSpacing: '0.04em', marginBottom: '6px' }} />
+          <AnimatedTitle text={t('history.title', 'Historique')} className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '26px', fontWeight: 400, letterSpacing: '0.04em', marginBottom: '6px' }} />
           <p style={{ fontSize: '12.5px', color: 'rgba(212,175,55,0.55)' }}>
-            {conversations.length} conversation{conversations.length !== 1 ? 's' : ''} sauvegardée{conversations.length !== 1 ? 's' : ''}
+            {t('history.savedConversations', '{{count}} conversations sauvegardées', { count: conversations.length })}
           </p>
         </motion.div>
 
@@ -123,7 +124,7 @@ export default function HistoryPage() {
         onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'linear-gradient(90deg, rgba(201,168,76,0.20) 0%, rgba(201,168,76,0.10) 100%)'}
         >
           <span style={{ fontSize: '18px', lineHeight: 1 }}>+</span>
-          Nouvelle conversation
+          {t('history.newConversation', 'Nouvelle conversation')}
         </button>
 
         {/* List */}
@@ -148,7 +149,7 @@ export default function HistoryPage() {
           {!loading && !error && conversations.length === 0 && (
             <div style={{ padding: '48px', textAlign: 'center' }}>
               <div style={{ fontSize: '32px', marginBottom: '12px', opacity: 0.4 }}>⚖</div>
-              <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: '13px' }}>Aucune conversation sauvegardée</p>
+              <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: '13px' }}>{t('history.noConversations', 'Aucune conversation sauvegardée')}</p>
               <p style={{ color: 'rgba(201,168,76,0.40)', fontSize: '12px', marginTop: '4px' }}>Commencez une nouvelle consultation pour la voir ici</p>
             </div>
           )}

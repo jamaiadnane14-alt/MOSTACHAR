@@ -37,7 +37,9 @@
     "title": "Historique",
     "savedConversations": "{{count}} conversations sauvegardées",
     "newConversation": "Nouvelle conversation",
-    "messages": "messages"
+    "messages": "messages",
+    "resume": "Reprendre",
+    "noConversations": "Aucune conversation sauvegardée"
   },
   "documents": {
     "title": "Sources Juridiques",
@@ -71,7 +73,8 @@
     "avgMsgPerConvo": "MOY. MSG / CONVO",
     "planDistribution": "RÉPARTITION PAR PLAN",
     "todaysAppointments": "Rendez-vous d'aujourd'hui",
-    "pending": "En attente"
+    "pending": "En attente",
+    "noAppointments": "Aucun rendez-vous prévu pour aujourd'hui"
   },
   "users": {
     "title": "Utilisateurs",
@@ -137,7 +140,8 @@
     "askAssistant": "Demander a l'assistant",
     "clear": "Effacer",
     "response": "Reponse",
-    "responsePlaceholder": "La reponse de l'assistant s'affichera ici."
+    "responsePlaceholder": "La reponse de l'assistant s'affichera ici.",
+    "loading": "Analyse..."
   },
   "reminders": {
     "title": "Gestion des Rappels",

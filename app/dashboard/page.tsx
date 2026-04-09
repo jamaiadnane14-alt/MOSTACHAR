@@ -200,7 +200,7 @@ export default function DashboardPage() {
       <div className="page-shell" style={{ paddingBottom: '32px' }}>
         {/* Header */}
         <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{ marginBottom: '32px' }}>
-          <AnimatedTitle text="{t('dashboard.title', 'Tableau de Bord')}" className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 400 }} />
+          <AnimatedTitle text={t('dashboard.title', 'Tableau de Bord')} className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 400 }} />
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)', marginTop: '4px' }}>
             {t('dashboard.subtitle', "Vue d'ensemble complète · Analyse et rendez-vous d'aujourd'hui")}
           </p>
@@ -212,10 +212,10 @@ export default function DashboardPage() {
           <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }} className="dash-kpi-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '20px' }}>
             {caseStats && (
               <>
-                <StatCard value={caseStats.total_cases} label="{t('dashboard.totalCases', 'Cas totaux')}" sub="Depuis le début" color="#D4AF37" icon="◈" />
-                <StatCard value={caseStats.cases_today} label="Aujourd'hui" sub="Dernières 24h" color="#F97316" icon="◉" />
-                <StatCard value={caseStats.escalations} label="{t('dashboard.escalations', 'Escalades')}" sub="{t('dashboard.urgentConsultation', 'Consultation urgente')}" color="#EF4444" icon="⚠" />
-                <StatCard value={`${Math.round(caseStats.avg_confidence * 100)}%`} label="{t('dashboard.avgConfidence', 'Confiance moy.')}" sub="{t('dashboard.ragPrecision', 'Précision RAG')}" color="#10B981" icon="◎" />
+                <StatCard value={caseStats.total_cases} label={t('dashboard.totalCases', 'Cas totaux')} sub={t('dashboard.sinceBeginning', 'Depuis le début')} color="#D4AF37" icon="◈" />
+                <StatCard value={caseStats.cases_today} label={t('dashboard.today', "Aujourd'hui")} sub={t('dashboard.last24h', 'Dernières 24h')} color="#F97316" icon="◉" />
+                <StatCard value={caseStats.escalations} label={t('dashboard.escalations', 'Escalades')} sub={t('dashboard.urgentConsultation', 'Consultation urgente')} color="#EF4444" icon="⚠" />
+                <StatCard value={`${Math.round(caseStats.avg_confidence * 100)}%`} label={t('dashboard.avgConfidence', 'Confiance moy.')} sub={t('dashboard.ragPrecision', 'Précision RAG')} color="#10B981" icon="◎" />
               </>
             )}
           </motion.div>
@@ -264,10 +264,10 @@ export default function DashboardPage() {
           <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }} style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '14px', marginBottom: '20px' }}>
             {analyticsStats && (
               <>
-                <KpiCard label="{t('dashboard.totalUsers', 'UTILISATEURS TOTAL')}" value={analyticsStats.total_users} sub={`+${analyticsStats.users_today} aujourd'hui`} />
-                <KpiCard label="{t('dashboard.conversations', 'CONVERSATIONS')}" value={analyticsStats.total_conversations} />
-                <KpiCard label="{t('dashboard.totalMessages', 'MESSAGES TOTAL')}" value={analyticsStats.total_messages} />
-                <KpiCard label="{t('dashboard.avgMsgPerConvo', 'MOY. MSG / CONVO')}" value={analyticsStats.avg_messages} />
+                <KpiCard label={t('dashboard.totalUsers', 'UTILISATEURS TOTAL')} value={analyticsStats.total_users} sub={`+${analyticsStats.users_today} ${t('dashboard.today', "aujourd'hui")}`} />
+                <KpiCard label={t('dashboard.conversations', 'CONVERSATIONS')} value={analyticsStats.total_conversations} />
+                <KpiCard label={t('dashboard.totalMessages', 'MESSAGES TOTAL')} value={analyticsStats.total_messages} />
+                <KpiCard label={t('dashboard.avgMsgPerConvo', 'MOY. MSG / CONVO')} value={analyticsStats.avg_messages} />
               </>
             )}
           </motion.div>
@@ -276,7 +276,7 @@ export default function DashboardPage() {
             {/* Activity chart */}
             <AnimatedCard delayOverride={0} style={{ padding: '22px 24px' }}>
               <div style={{ fontSize: '11px', color: 'rgba(212,175,55,0.7)', letterSpacing: '0.08em', marginBottom: '18px' }}>
-                ACTIVITÉ — 7 DERNIERS JOURS
+                {t('dashboard.activityLast7Days', 'Activité — 7 derniers jours').toUpperCase()}
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-end', gap: '8px', height: '100px' }}>
                 {analyticsStats?.daily_activity.map((d, idx) => (
@@ -340,7 +340,7 @@ export default function DashboardPage() {
           }}>
             {appointments.length === 0 ? (
               <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)', textAlign: 'center', padding: '20px' }}>
-                Aucun rendez-vous prévu pour aujourd&apos;hui
+                {t('dashboard.noAppointments', "Aucun rendez-vous prévu pour aujourd'hui")}
               </p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
