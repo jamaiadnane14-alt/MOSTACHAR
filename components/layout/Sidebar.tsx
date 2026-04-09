@@ -1,5 +1,5 @@
 'use client';
-import { MessageSquare, FileText, Grid2x2, Users, Settings } from 'lucide-react';
+import { MessageSquare, FileText, Grid2x2, Users, Settings, Calendar } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -70,6 +70,7 @@ export default function Sidebar() {
     { icon: <FileText      size={22} strokeWidth={1.8} />, href: '/laws',             label: t('sidebar.documents', 'Documents') },
     { icon: <Grid2x2       size={22} strokeWidth={1.8} />, href: '/dashboard',        label: t('sidebar.dashboard', 'Tableau de bord') },
     { icon: <Users         size={22} strokeWidth={1.8} />, href: '/admin/users',      label: t('sidebar.users', 'Utilisateurs') },
+    { icon: <Calendar      size={22} strokeWidth={1.8} />, href: '/admin/availability', label: t('sidebar.availability', 'Disponibilités') },
   ];
 
   const BOTTOM_ITEMS = [

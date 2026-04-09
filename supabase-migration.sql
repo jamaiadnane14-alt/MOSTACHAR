@@ -549,3 +549,30 @@ create policy "appointments_user_insert" on client_appointments
 drop policy if exists "appointments_admin_select" on client_appointments;
 create policy "appointments_admin_select" on client_appointments
   for select using (auth_is_admin());
+
+-- ── Admin Availability ─────────────────────────────────────────
+create table if not exists admin_availability (
+  id uuid default gen_random_uuid() primary key,
+  admin_id uuid not null references auth.users(id) on delete cascade,
+  start_time timestamptz not null,
+  end_time timestamptz not null,
+  status text not null default 'busy' check (status in ('available', 'busy')),
+  title text,
+  created_at timestamptz default now()
+);
+
+create index if not exists idx_admin_availability_time
+  on admin_availability(start_time, end_time);
+
+alter table admin_availability enable row level security;
+
+-- Admins can manage their availability
+drop policy if exists "availability_admin_all" on admin_availability;
+create policy "availability_admin_all" on admin_availability
+  for all using (auth_is_admin()) with check (auth_is_admin());
+
+-- Users (clients or anonymous) can view availability so they can book
+drop policy if exists "availability_public_read" on admin_availability;
+create policy "availability_public_read" on admin_availability
+  for select using (true);
+

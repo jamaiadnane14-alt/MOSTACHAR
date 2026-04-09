@@ -12,7 +12,8 @@
     "documents": "Documents",
     "dashboard": "Dashboard",
     "users": "Users",
-    "settings": "Settings"
+    "settings": "Settings",
+    "availability": "Availability"
   },
   "chat": {
     "greeting": "Hello, how can I help you?",
@@ -248,5 +249,25 @@
       "pending": "Pending",
       "cancelled": "Cancelled"
     }
+  },
+  "availability": {
+    "title": "Availability",
+    "subtitle": "Manage your availability for client appointments",
+    "addBlock": "Add an unavailable period",
+    "date": "Date",
+    "startTime": "Start Time",
+    "endTime": "End Time",
+    "reason": "Reason (Optional)",
+    "reasonPlaceholder": "e.g., Meeting, Out of office...",
+    "save": "Block this period",
+    "saving": "Saving...",
+    "blockedList": "My blocked periods",
+    "blocks": "block(s)",
+    "loading": "Loading...",
+    "noBlocks": "No blocked periods.",
+    "alwaysAvailable": "You are currently available for all dates.",
+    "statusBusy": "Busy",
+    "defaultBusy": "Busy",
+    "confirmDelete": "Are you sure you want to delete this unavailable period?"
   }
 }

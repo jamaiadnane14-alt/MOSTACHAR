@@ -12,7 +12,8 @@
     "documents": "Documents",
     "dashboard": "Tableau de bord",
     "users": "Utilisateurs",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "availability": "Disponibilités"
   },
   "chat": {
     "greeting": "Bonjour, comment puis-je vous aider ?",
@@ -248,5 +249,25 @@
       "pending": "En attente",
       "cancelled": "Annulé"
     }
+  },
+  "availability": {
+    "title": "Disponibilités",
+    "subtitle": "Gérez vos périodes d'indisponibilité pour les prises de rendez-vous clients",
+    "addBlock": "Ajouter une indisponibilité (Bloquer une période)",
+    "date": "Date",
+    "startTime": "Heure de début",
+    "endTime": "Heure de fin",
+    "reason": "Motif (Optionnel)",
+    "reasonPlaceholder": "Ex: Réunion, Audience, Déplacement...",
+    "save": "Bloquer cette période",
+    "saving": "Enregistrement...",
+    "blockedList": "Mes périodes bloquées",
+    "blocks": "bloc(s)",
+    "loading": "Chargement...",
+    "noBlocks": "Aucune période bloquée.",
+    "alwaysAvailable": "Vous êtes actuellement disponible pour toutes les dates.",
+    "statusBusy": "Occupé",
+    "defaultBusy": "Occupé",
+    "confirmDelete": "Voulez-vous vraiment supprimer ce bloc d'indisponibilité ?"
   }
 }
