@@ -73,7 +73,7 @@ export default function LawsPage() {
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="{t('documents.search', 'Rechercher une loi ou un document...')}"
+            placeholder={t('documents.search', 'Rechercher une loi ou un document...')}
             style={{
               flex: 1, minWidth: '240px', background: 'rgba(22,34,54,0.80)',
               backdropFilter: 'blur(12px)', border: '1px solid rgba(201,168,76,0.15)',
@@ -95,7 +95,7 @@ export default function LawsPage() {
                   color: active ? (cfg ? cfg.color : '#c9a84c') : 'rgba(255,255,255,0.55)',
                   border: `1px solid ${active ? (cfg ? `${cfg.color}35` : 'rgba(201,168,76,0.30)') : 'rgba(255,255,255,0.08)'}`,
                 }}>
-                  {d === 'all' ? '{t('documents.filters.all', 'Tous')}' : cfg ? `${cfg.emoji} ${cfg.label}` : `📁 ${d}`}
+                  {d === 'all' ? t('documents.filters.all', 'Tous') : cfg ? `${cfg.emoji} ${cfg.label}` : `📁 ${d}`}
                 </button>
               );
             })}

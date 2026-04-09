@@ -317,7 +317,7 @@ export default function AdminUsersPage() {
                       u.city,
                       u.preferred_language === 'ar' ? 'Arabe' : u.preferred_language === 'fr' ? 'Français' : null,
                       u.primary_legal_need,
-                    ].filter(Boolean).join(' • ') || '{t('users.profileIncomplete', 'Profil incomplet')}'}
+                    ].filter(Boolean).join(' • ') || t('users.profileIncomplete', 'Profil incomplet')}
                   </div>
                 </div>
               </div>

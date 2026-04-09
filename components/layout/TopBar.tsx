@@ -52,6 +52,8 @@ function NavItems() {
   const pathname = usePathname();
   const { t } = useTranslation();
   const [unread, setUnread] = useState(0);
+  const isInboxRoute = !!pathname?.startsWith(INBOX_HREF);
+  const visibleUnread = isInboxRoute ? 0 : unread;
 
   const BASE_NAV = [
     { icon: <Plus  size={18} strokeWidth={1.8} />, label: t('nav.newChat', 'Nouveau chat'), href: '/chat' },
@@ -86,11 +88,10 @@ function NavItems() {
 
   /* Clear badge when already on the inbox page */
   useEffect(() => {
-    if (pathname?.startsWith(INBOX_HREF)) {
+    if (isInboxRoute) {
       localStorage.setItem(LS_KEY, new Date().toISOString());
-      setUnread(0);
     }
-  }, [pathname]);
+  }, [isInboxRoute]);
 
   const markSeen = () => {
     localStorage.setItem(LS_KEY, new Date().toISOString());
@@ -152,14 +153,14 @@ function NavItems() {
           >
             <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
               <Inbox size={18} strokeWidth={1.8} />
-              {unread > 0 && (
+              {visibleUnread > 0 && (
                 <span style={{ position: 'absolute', top: -6, right: -8 }}>
-                  {unread <= 9 ? <PulseDot /> : <Badge count={unread} />}
+                  {visibleUnread <= 9 ? <PulseDot /> : <Badge count={visibleUnread} />}
                 </span>
               )}
             </span>
-            Inbox
-            {unread > 9 && <Badge count={unread} />}
+            {t('nav.inbox', 'Inbox')}
+            {visibleUnread > 9 && <Badge count={visibleUnread} />}
           </Link>
         );
       })()}

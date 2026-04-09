@@ -1,5 +1,5 @@
-import { useTranslation } from 'react-i18next';
 "use client";
+import { useTranslation } from 'react-i18next';
 
 import { motion } from "framer-motion";
 import AppShell from "@/components/layout/AppShell";

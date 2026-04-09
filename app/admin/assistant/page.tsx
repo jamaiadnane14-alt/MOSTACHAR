@@ -18,14 +18,14 @@ const PROMPT_GROUPS = [
     ],
   },
   {
-    title: '{t('assistant.sections.conversationsDossiers', 'Conversations & Dossiers')}',
+    title: 'Conversations & Dossiers',
     prompts: [
       'Propose un plan d\'appointments pour les dossiers en attente.',
       'Quels dossiers doivent passer en status "in_review" ?',
     ],
   },
   {
-    title: '{t('assistant.sections.analytics', 'Analytiques')}',
+    title: 'Analytiques',
     prompts: ['Fais un résumé business (activité, charge, signaux) de la semaine.'],
   },
 ];

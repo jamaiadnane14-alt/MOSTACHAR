@@ -118,7 +118,10 @@ export default function RemindersPage() {
   }, []);
 
   useEffect(() => {
-    loadReminders();
+    const timeoutId = window.setTimeout(() => {
+      void loadReminders();
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
   }, [loadReminders]);
 
   const getClientLabel = (userId: string) => {

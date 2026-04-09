@@ -152,5 +152,97 @@
       "edit": "Modifier",
       "cancel": "Annuler"
     }
+  },
+  "login": {
+    "subtitle": "Connectez-vous pour accéder à votre espace",
+    "email": "Email",
+    "password": "Mot de passe",
+    "connecting": "Connexion…",
+    "submit": "Se connecter",
+    "noAccount": "Pas encore de compte ?",
+    "register": "S'inscrire",
+    "error": "Identifiants incorrects."
+  },
+  "register": {
+    "subtitle": "Créez votre compte personnel pour poser vos questions juridiques",
+    "fullName": "Nom complet *",
+    "idNumber": "Numéro CIN *",
+    "phone": "Téléphone *",
+    "city": "Ville *",
+    "preferredLanguage": "Langue préférée *",
+    "langFr": "Français",
+    "langAr": "Arabe",
+    "primaryLegalNeed": "Besoin juridique principal *",
+    "selectLegalNeed": "Sélectionner...",
+    "legalNeeds": {
+      "laborLaw": "Droit du travail",
+      "familyLaw": "Droit de la famille",
+      "commercialLaw": "Droit commercial",
+      "realEstate": "Droit immobilier",
+      "criminalLaw": "Droit pénal",
+      "other": "Autre"
+    },
+    "password": "Mot de passe *",
+    "passwordHint": "8+ caractères",
+    "confirmPassword": "Confirmer *",
+    "repeatPassword": "Répéter",
+    "creating": "Création…",
+    "submit": "Créer mon compte",
+    "terms": "En créant un compte vous acceptez nos conditions d'utilisation et notre politique de confidentialité.",
+    "alreadyRegistered": "Déjà inscrit ?",
+    "signIn": "Se connecter",
+    "verifyEmail": "Vérifiez votre email",
+    "confirmationSent": "Un lien de confirmation a été envoyé à",
+    "activateAccount": "Cliquez sur le lien pour activer votre compte.",
+    "goToLogin": "Aller à la connexion",
+    "errors": {
+      "passwordMismatch": "Les mots de passe ne correspondent pas.",
+      "passwordTooShort": "Le mot de passe doit faire au moins 8 caractères.",
+      "cinRequired": "Le numéro CIN est obligatoire.",
+      "phoneRequired": "Le téléphone est obligatoire.",
+      "cityRequired": "La ville est obligatoire.",
+      "legalNeedRequired": "Le besoin juridique principal est obligatoire.",
+      "generic": "Erreur lors de l'inscription."
+    }
+  },
+  "clientNav": {
+    "newConsultation": "+ Nouvelle consultation",
+    "lawyerInbox": "Inbox avocat",
+    "followUp": "Suivi",
+    "myConsultations": "Mes consultations",
+    "loading": "Chargement…",
+    "noConsultations": "Vous n'avez pas encore de consultations sauvegardées",
+    "startConsultation": "Commencer une consultation",
+    "resume": "Reprendre",
+    "messages": "message"
+  },
+  "clientInbox": {
+    "title": "Inbox avocat",
+    "subtitle": "Suivez l'état de vos demandes de suivi.",
+    "loading": "Chargement...",
+    "noRequests": "Aucune demande pour le moment.",
+    "openChat": "Ouvrir le chat",
+    "open": "Ouvrir",
+    "urgent": "Urgente",
+    "normal": "Normale",
+    "appointments": "Rendez-vous",
+    "book": "Réserver",
+    "noAppointments": "Aucun rendez-vous pour le moment.",
+    "fillAllFields": "Veuillez remplir tous les champs.",
+    "bookModal": {
+      "title": "Réserver un rendez-vous",
+      "subject": "Objet",
+      "subjectPlaceholder": "ex. Consultation droit du travail",
+      "date": "Date",
+      "time": "Heure",
+      "submit": "Confirmer",
+      "submitting": "Envoi...",
+      "cancel": "Annuler"
+    },
+    "appointmentStatus": {
+      "confirmed": "Confirmé",
+      "pending": "En attente",
+      "cancelled": "Annulé"
+    }
   }
 }

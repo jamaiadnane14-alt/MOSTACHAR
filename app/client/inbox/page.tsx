@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
 import { listClientHandoffs, type ClientHandoffItem, type HandoffStatus } from '@/lib/case-management';
 import { useAuth } from '@/hooks/useAuth';
 import { signOut } from '@/lib/auth';
@@ -39,6 +40,7 @@ function formatDate(date: string) {
 
 export default function ClientInboxPage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { user, profile } = useAuth();
   const [items, setItems] = useState<ClientHandoffItem[]>([]);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -84,7 +86,7 @@ export default function ClientInboxPage() {
 
   const handleBookAppointment = async () => {
     if (!bookingTitle.trim() || !bookingDate || !bookingTime) {
-      alert('Veuillez remplir tous les champs.');
+      alert(t('clientInbox.fillAllFields', 'Veuillez remplir tous les champs.'));
       return;
     }
 
@@ -188,7 +190,7 @@ export default function ClientInboxPage() {
               fontWeight: 500,
             }}
           >
-            Historique
+            {t('clientNav.myConsultations', 'Historique')}
           </button>
           <button
             onClick={() => router.push('/client/chat?suivi=1')}
@@ -203,7 +205,7 @@ export default function ClientInboxPage() {
               fontWeight: 500,
             }}
           >
-            Suivi
+            {t('clientNav.followUp', 'Suivi')}
           </button>
           <div
             style={{
@@ -237,16 +239,16 @@ export default function ClientInboxPage() {
 
       <div style={{ maxWidth: 840, margin: '0 auto', padding: '32px 16px' }}>
         <div style={{ marginBottom: '20px' }}>
-          <h1 style={{ fontSize: '22px', fontWeight: 600, color: '#e8ecf2', marginBottom: '4px' }}>Inbox avocat</h1>
-          <p style={{ fontSize: '13px', color: '#fff' }}>Suivez l'etat de vos demandes de suivi.</p>
+          <h1 style={{ fontSize: '22px', fontWeight: 600, color: '#e8ecf2', marginBottom: '4px' }}>{t('clientInbox.title', 'Inbox avocat')}</h1>
+          <p style={{ fontSize: '13px', color: '#fff' }}>{t('clientInbox.subtitle', "Suivez l'état de vos demandes de suivi.")}</p>
         </div>
 
-        {loading && <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.45)', padding: '48px', fontSize: '14px' }}>Chargement...</div>}
+        {loading && <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.45)', padding: '48px', fontSize: '14px' }}>{t('clientInbox.loading', 'Chargement...')}</div>}
 
         {!loading && items.length === 0 && (
           <div style={{ textAlign: 'center', padding: '64px 16px', background: 'rgba(22,34,54,0.70)', border: '1px solid rgba(201,168,76,0.20)', borderRadius: '14px' }}>
             <div style={{ fontSize: '38px', marginBottom: '10px' }}>📭</div>
-            <p style={{ color: '#fff', fontSize: '14px' }}>Aucune demande pour le moment.</p>
+            <p style={{ color: '#fff', fontSize: '14px' }}>{t('clientInbox.noRequests', 'Aucune demande pour le moment.')}</p>
             <button
               onClick={() => router.push('/client/chat')}
               style={{
@@ -261,7 +263,7 @@ export default function ClientInboxPage() {
                 cursor: 'pointer',
               }}
             >
-              Ouvrir le chat
+              {t('clientInbox.openChat', 'Ouvrir le chat')}
             </button>
           </div>
         )}
@@ -309,7 +311,7 @@ export default function ClientInboxPage() {
                         border: `1px solid ${item.priority === 'urgent' ? '#FCA5A5' : 'rgba(201,168,76,0.35)'}`,
                       }}
                     >
-                      {item.priority === 'urgent' ? 'Urgente' : 'Normale'}
+                      {item.priority === 'urgent' ? t('clientInbox.urgent', 'Urgente') : t('clientInbox.normal', 'Normale')}
                     </span>
                     <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)' }}>{formatDate(item.requested_at)}</span>
                   </div>
@@ -342,7 +344,7 @@ export default function ClientInboxPage() {
                       fontWeight: 600,
                     }}
                   >
-                    Ouvrir
+                    {t('clientInbox.open', 'Ouvrir')}
                   </button>
                 </div>
               </div>
@@ -353,7 +355,7 @@ export default function ClientInboxPage() {
         {/* Appointments Section */}
         <div style={{ marginTop: '48px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <h2 style={{ fontSize: '18px', fontWeight: 600, color: '#e8ecf2' }}>Rendez-vous</h2>
+            <h2 style={{ fontSize: '18px', fontWeight: 600, color: '#e8ecf2' }}>{t('clientInbox.appointments', 'Rendez-vous')}</h2>
             <button
               onClick={() => setShowBookingModal(true)}
               style={{
@@ -367,15 +369,15 @@ export default function ClientInboxPage() {
                 cursor: 'pointer',
               }}
             >
-              Réserver
+              {t('clientInbox.book', 'Réserver')}
             </button>
           </div>
 
-          {appointmentsLoading && <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.45)', padding: '24px', fontSize: '13px' }}>Chargement...</div>}
+          {appointmentsLoading && <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.45)', padding: '24px', fontSize: '13px' }}>{t('clientInbox.loading', 'Chargement...')}</div>}
 
           {!appointmentsLoading && appointments.length === 0 && (
             <div style={{ textAlign: 'center', padding: '40px 16px', background: 'rgba(22,34,54,0.70)', border: '1px solid rgba(201,168,76,0.20)', borderRadius: '12px', color: '#fff', fontSize: '14px' }}>
-              Aucun rendez-vous pour le moment.
+              {t('clientInbox.noAppointments', 'Aucun rendez-vous pour le moment.')}
             </div>
           )}
 
@@ -417,7 +419,7 @@ export default function ClientInboxPage() {
                       fontWeight: 600,
                     }}
                   >
-                    {apt.status === 'confirmed' ? 'Confirmé' : apt.status === 'pending' ? 'En attente' : 'Annulé'}
+                    {apt.status === 'confirmed' ? t('clientInbox.appointmentStatus.confirmed', 'Confirmé') : apt.status === 'pending' ? t('clientInbox.appointmentStatus.pending', 'En attente') : t('clientInbox.appointmentStatus.cancelled', 'Annulé')}
                   </span>
                 </div>
               ))}
@@ -451,17 +453,17 @@ export default function ClientInboxPage() {
             }}
             onClick={e => e.stopPropagation()}
           >
-            <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#e8ecf2', marginBottom: '16px' }}>Réserver un rendez-vous</h3>
+            <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#e8ecf2', marginBottom: '16px' }}>{t('clientInbox.bookModal.title', 'Réserver un rendez-vous')}</h3>
 
             <div style={{ marginBottom: '12px' }}>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#fff', marginBottom: '4px' }}>
-                Objet
+                {t('clientInbox.bookModal.subject', 'Objet')}
               </label>
               <input
                 type="text"
                 value={bookingTitle}
                 onChange={e => setBookingTitle(e.target.value)}
-                placeholder="Ex: Consultation juridique"
+                placeholder={t('clientInbox.bookModal.subjectPlaceholder', 'Ex: Consultation juridique')}
                 style={{
                   width: '100%',
                   padding: '10px',
@@ -476,7 +478,7 @@ export default function ClientInboxPage() {
 
             <div style={{ marginBottom: '12px' }}>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#fff', marginBottom: '4px' }}>
-                Date
+                {t('clientInbox.bookModal.date', 'Date')}
               </label>
               <input
                 type="date"
@@ -497,7 +499,7 @@ export default function ClientInboxPage() {
 
             <div style={{ marginBottom: '16px' }}>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#fff', marginBottom: '4px' }}>
-                Heure
+                {t('clientInbox.bookModal.time', 'Heure')}
               </label>
               <input
                 type="time"
@@ -532,7 +534,7 @@ export default function ClientInboxPage() {
                   opacity: bookingSubmitting ? 0.6 : 1,
                 }}
               >
-                Annuler
+                {t('clientInbox.bookModal.cancel', 'Annuler')}
               </button>
               <button
                 onClick={handleBookAppointment}
@@ -550,7 +552,7 @@ export default function ClientInboxPage() {
                   opacity: bookingSubmitting ? 0.6 : 1,
                 }}
               >
-                {bookingSubmitting ? 'Création...' : 'Réserver'}
+                {bookingSubmitting ? t('clientInbox.bookModal.submitting', 'Création...') : t('clientInbox.bookModal.submit', 'Réserver')}
               </button>
             </div>
           </div>

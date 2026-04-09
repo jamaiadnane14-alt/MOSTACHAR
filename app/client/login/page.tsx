@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import { signIn } from '@/lib/auth';
 import type { User } from '@/lib/auth';
 import { getBrowserClient } from '@/lib/supabase-browser';
@@ -9,6 +10,7 @@ import ScalesOfJustice from '@/components/icons/ScalesOfJustice';
 
 export default function ClientLoginPage() {
   const router  = useRouter();
+  const { t } = useTranslation();
   const [email,    setEmail]    = useState('');
   const [password, setPassword] = useState('');
   const [error,    setError]    = useState('');
@@ -33,7 +35,7 @@ export default function ClientLoginPage() {
       const next = new URLSearchParams(window.location.search).get('next') || '/client/chat';
       router.replace(next);
     } catch (err: any) {
-      setError(err.message || 'Identifiants incorrects.');
+      setError(err.message || t('login.error', 'Identifiants incorrects.'));
     } finally {
       setLoading(false);
     }
@@ -53,7 +55,7 @@ export default function ClientLoginPage() {
             <img src="/images/app-logo.svg" alt="Al Moustachaar" style={{ height: 64, width: 'auto' }} />
           </div>
           <p style={{ fontSize: '13.5px', color: 'rgba(255,255,255,0.75)', marginTop: '12px' }}>
-            Connectez-vous pour accéder à votre espace
+            {t('login.subtitle', 'Connectez-vous pour accéder à votre espace')}
           </p>
         </div>
 
@@ -65,7 +67,7 @@ export default function ClientLoginPage() {
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#e8ecf2', marginBottom: '6px' }}>
-                Email
+                {t('login.email', 'Email')}
               </label>
               <input
                 type="email" required value={email} onChange={e => setEmail(e.target.value)}
@@ -82,7 +84,7 @@ export default function ClientLoginPage() {
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#e8ecf2', marginBottom: '6px' }}>
-                Mot de passe
+                {t('login.password', 'Mot de passe')}
               </label>
               <input
                 type="password" required value={password} onChange={e => setPassword(e.target.value)}
@@ -115,14 +117,14 @@ export default function ClientLoginPage() {
                 transition: 'background 0.2s', marginTop: '4px',
               }}
             >
-              {loading ? 'Connexion…' : 'Se connecter'}
+              {loading ? t('login.connecting', 'Connexion…') : t('login.submit', 'Se connecter')}
             </button>
           </form>
 
           <div style={{ marginTop: '20px', textAlign: 'center', paddingTop: '16px', borderTop: '1px solid rgba(201,168,76,0.10)' }}>
-            <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)' }}>Pas encore de compte ? </span>
+            <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)' }}>{t('login.noAccount', 'Pas encore de compte ?')} </span>
             <Link href="/client/register" style={{ fontSize: '13px', color: '#C9A84C', textDecoration: 'none', fontWeight: 600 }}>
-              S'inscrire
+              {t('login.register', "S'inscrire")}
             </Link>
           </div>
         </div>

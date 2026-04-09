@@ -1,6 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useConversations } from '@/hooks/useConversations';
 import { signOut } from '@/lib/auth';
@@ -16,6 +17,7 @@ function timeAgo(date: string) {
 
 export default function ClientHistoryPage() {
   const router  = useRouter();
+  const { t } = useTranslation();
   const { user, profile } = useAuth();
   const { conversations, loading, remove } = useConversations();
   const [isMobile, setIsMobile] = useState(false);
@@ -59,7 +61,7 @@ export default function ClientHistoryPage() {
               color: '#fff', fontSize: isMobile ? '11.5px' : '12.5px', fontWeight: 600,
             }}
           >
-            + Nouvelle consultation
+            {t('clientNav.newConsultation', '+ Nouvelle consultation')}
           </button>
           <button
             onClick={() => router.push('/client/inbox')}
@@ -69,7 +71,7 @@ export default function ClientHistoryPage() {
               color: '#fff', fontSize: isMobile ? '11.5px' : '12.5px', fontWeight: 500,
             }}
           >
-            Inbox avocat
+            {t('clientNav.lawyerInbox', 'Inbox avocat')}
           </button>
           <button
             onClick={() => router.push('/client/chat?suivi=1')}
@@ -79,7 +81,7 @@ export default function ClientHistoryPage() {
               color: '#fff', fontSize: isMobile ? '11.5px' : '12.5px', fontWeight: 500,
             }}
           >
-            Suivi
+            {t('clientNav.followUp', 'Suivi')}
           </button>
           <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#C9A84C', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 700 }}>{initials}</div>
           <button onClick={handleSignOut} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.45)', padding: '4px' }} title="Se déconnecter">
@@ -93,20 +95,20 @@ export default function ClientHistoryPage() {
       {/* Content */}
       <div style={{ maxWidth: 720, margin: '0 auto', padding: '32px 16px' }}>
         <div style={{ marginBottom: '24px' }}>
-          <h1 style={{ fontSize: '22px', fontWeight: 600, color: '#e8ecf2', marginBottom: '4px' }}>Mes consultations</h1>
+          <h1 style={{ fontSize: '22px', fontWeight: 600, color: '#e8ecf2', marginBottom: '4px' }}>{t('clientNav.myConsultations', 'Mes consultations')}</h1>
           <p style={{ fontSize: '13px', color: '#fff' }}>
-            {conversations.length} consultation{conversations.length !== 1 ? 's' : ''} sauvegardée{conversations.length !== 1 ? 's' : ''}
+            {t('history.savedConversations', { count: conversations.length })}
           </p>
         </div>
 
         {loading && (
-          <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.45)', padding: '48px', fontSize: '14px' }}>Chargement…</div>
+          <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.45)', padding: '48px', fontSize: '14px' }}>{t('clientNav.loading', 'Chargement…')}</div>
         )}
 
         {!loading && conversations.length === 0 && (
           <div style={{ textAlign: 'center', padding: '64px 16px' }}>
             <div style={{ fontSize: '48px', marginBottom: '16px' }}>⚖️</div>
-            <p style={{ color: '#fff', fontSize: '14px', marginBottom: '20px' }}>Vous n'avez pas encore de consultations sauvegardées</p>
+            <p style={{ color: '#fff', fontSize: '14px', marginBottom: '20px' }}>{t('clientNav.noConsultations', "Vous n'avez pas encore de consultations sauvegardées")}</p>
             <button
               onClick={() => router.push('/client/chat')}
               style={{
@@ -115,7 +117,7 @@ export default function ClientHistoryPage() {
                 fontSize: '14px', fontWeight: 600,
               }}
             >
-              Commencer une consultation
+              {t('clientNav.startConsultation', 'Commencer une consultation')}
             </button>
           </div>
         )}
@@ -169,7 +171,7 @@ export default function ClientHistoryPage() {
                   onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(201,168,76,0.22)'; }}
                   onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(201,168,76,0.10)'; }}
                 >
-                  Reprendre
+                  {t('clientNav.resume', 'Reprendre')}
                 </button>
                 <button
                   onClick={() => remove(conv.id)}

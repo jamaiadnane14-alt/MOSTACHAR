@@ -2,11 +2,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import { signUp } from '@/lib/auth';
 import ScalesOfJustice from '@/components/icons/ScalesOfJustice';
 
 export default function ClientRegisterPage() {
   const router    = useRouter();
+  const { t } = useTranslation();
   const [fullName,  setFullName]  = useState('');
   const [idNumber, setIdNumber] = useState('');
   const [phone,     setPhone]     = useState('');
@@ -23,12 +25,12 @@ export default function ClientRegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (password !== confirm) { setError('Les mots de passe ne correspondent pas.'); return; }
-    if (password.length < 8)  { setError('Le mot de passe doit faire au moins 8 caractères.'); return; }
-    if (!idNumber.trim()) { setError('Le numéro CIN est obligatoire.'); return; }
-    if (!phone.trim()) { setError('Le téléphone est obligatoire.'); return; }
-    if (!city.trim()) { setError('La ville est obligatoire.'); return; }
-    if (!primaryLegalNeed.trim()) { setError('Le besoin juridique principal est obligatoire.'); return; }
+    if (password !== confirm) { setError(t('register.errors.passwordMismatch', 'Les mots de passe ne correspondent pas.')); return; }
+    if (password.length < 8)  { setError(t('register.errors.passwordTooShort', 'Le mot de passe doit faire au moins 8 caractères.')); return; }
+    if (!idNumber.trim()) { setError(t('register.errors.cinRequired', 'Le numéro CIN est obligatoire.')); return; }
+    if (!phone.trim()) { setError(t('register.errors.phoneRequired', 'Le téléphone est obligatoire.')); return; }
+    if (!city.trim()) { setError(t('register.errors.cityRequired', 'La ville est obligatoire.')); return; }
+    if (!primaryLegalNeed.trim()) { setError(t('register.errors.legalNeedRequired', 'Le besoin juridique principal est obligatoire.')); return; }
 
     setLoading(true);
     try {
@@ -42,7 +44,7 @@ export default function ClientRegisterPage() {
       });
       setSuccess(true);
     } catch (err: any) {
-      setError(err.message || 'Erreur lors de l\'inscription.');
+      setError(err.message || t('register.errors.generic', "Erreur lors de l'inscription."));
     } finally {
       setLoading(false);
     }
@@ -69,7 +71,7 @@ export default function ClientRegisterPage() {
             <img src="/images/app-logo.svg" alt="Al Moustachaar" style={{ height: 64, width: 'auto' }} />
           </div>
           <p style={{ fontSize: '13.5px', color: 'rgba(255,255,255,0.75)', marginTop: '12px' }}>
-            Créez votre compte personnel pour poser vos questions juridiques
+            {t('register.subtitle', 'Créez votre compte personnel pour poser vos questions juridiques')}
           </p>
         </div>
 
@@ -81,10 +83,10 @@ export default function ClientRegisterPage() {
           {success ? (
             <div style={{ textAlign: 'center', padding: '12px 0' }}>
               <div style={{ fontSize: '44px', marginBottom: '16px' }}>✉️</div>
-              <p style={{ color: '#C9A84C', fontSize: '16px', fontWeight: 600, marginBottom: '8px' }}>Vérifiez votre email</p>
+              <p style={{ color: '#C9A84C', fontSize: '16px', fontWeight: 600, marginBottom: '8px' }}>{t('register.verifyEmail', 'Vérifiez votre email')}</p>
               <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: '13.5px', lineHeight: 1.6, marginBottom: '24px' }}>
-                Un lien de confirmation a été envoyé à <strong style={{ color: '#e8ecf2' }}>{email}</strong>.
-                Cliquez sur le lien pour activer votre compte.
+                {t('register.confirmationSent', 'Un lien de confirmation a été envoyé à')} <strong style={{ color: '#e8ecf2' }}>{email}</strong>.
+                {t('register.activateAccount', 'Cliquez sur le lien pour activer votre compte.')}
               </p>
               <button
                 onClick={() => router.push('/client/login')}
@@ -94,14 +96,14 @@ export default function ClientRegisterPage() {
                   fontWeight: 600, cursor: 'pointer',
                 }}
               >
-                Aller à la connexion
+                {t('register.goToLogin', 'Aller à la connexion')}
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#e8ecf2', marginBottom: '6px' }}>
-                  Nom complet *
+                  {t('register.fullName', 'Nom complet *')}
                 </label>
                 <input
                   required value={fullName} onChange={e => setFullName(e.target.value)}
@@ -113,7 +115,7 @@ export default function ClientRegisterPage() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#e8ecf2', marginBottom: '6px' }}>
-                  Numéro CIN *
+                  {t('register.idNumber', 'Numéro CIN *')}
                 </label>
                 <input
                   required value={idNumber} onChange={e => setIdNumber(e.target.value)}
@@ -125,7 +127,7 @@ export default function ClientRegisterPage() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#e8ecf2', marginBottom: '6px' }}>
-                  Téléphone *
+                  {t('register.phone', 'Téléphone *')}
                 </label>
                 <input
                   type="tel" required value={phone} onChange={e => setPhone(e.target.value)}
@@ -137,7 +139,7 @@ export default function ClientRegisterPage() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#e8ecf2', marginBottom: '6px' }}>
-                  Ville *
+                  {t('register.city', 'Ville *')}
                 </label>
                 <input
                   required value={city} onChange={e => setCity(e.target.value)}
@@ -149,7 +151,7 @@ export default function ClientRegisterPage() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#e8ecf2', marginBottom: '6px' }}>
-                  Langue préférée *
+                  {t('register.preferredLanguage', 'Langue préférée *')}
                 </label>
                 <select
                   value={preferredLanguage}
@@ -158,14 +160,14 @@ export default function ClientRegisterPage() {
                   onFocus={e => (e.target.style.borderColor = '#C9A84C')}
                   onBlur={e  => (e.target.style.borderColor = 'rgba(201,168,76,0.20)')}
                 >
-                  <option value="fr">Français</option>
-                  <option value="ar">Arabe</option>
+                  <option value="fr">{t('register.langFr', 'Français')}</option>
+                  <option value="ar">{t('register.langAr', 'Arabe')}</option>
                 </select>
               </div>
 
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#e8ecf2', marginBottom: '6px' }}>
-                  Besoin juridique principal *
+                  {t('register.primaryLegalNeed', 'Besoin juridique principal *')}
                 </label>
                 <select
                   required
@@ -175,19 +177,19 @@ export default function ClientRegisterPage() {
                   onFocus={e => (e.target.style.borderColor = '#C9A84C')}
                   onBlur={e  => (e.target.style.borderColor = 'rgba(201,168,76,0.20)')}
                 >
-                  <option value="">Sélectionner...</option>
-                  <option value="Droit du travail">Droit du travail</option>
-                  <option value="Droit de la famille">Droit de la famille</option>
-                  <option value="Droit commercial">Droit commercial</option>
-                  <option value="Droit immobilier">Droit immobilier</option>
-                  <option value="Droit pénal">Droit pénal</option>
-                  <option value="Autre">Autre</option>
+                  <option value="">{t('register.selectLegalNeed', 'Sélectionner...')}</option>
+                  <option value="Droit du travail">{t('register.legalNeeds.laborLaw', 'Droit du travail')}</option>
+                  <option value="Droit de la famille">{t('register.legalNeeds.familyLaw', 'Droit de la famille')}</option>
+                  <option value="Droit commercial">{t('register.legalNeeds.commercialLaw', 'Droit commercial')}</option>
+                  <option value="Droit immobilier">{t('register.legalNeeds.realEstate', 'Droit immobilier')}</option>
+                  <option value="Droit pénal">{t('register.legalNeeds.criminalLaw', 'Droit pénal')}</option>
+                  <option value="Autre">{t('register.legalNeeds.other', 'Autre')}</option>
                 </select>
               </div>
 
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#e8ecf2', marginBottom: '6px' }}>
-                  Email *
+                  {t('login.email', 'Email')} *
                 </label>
                 <input
                   type="email" required value={email} onChange={e => setEmail(e.target.value)}
@@ -199,19 +201,19 @@ export default function ClientRegisterPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#e8ecf2', marginBottom: '6px' }}>Mot de passe *</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#e8ecf2', marginBottom: '6px' }}>{t('register.password', 'Mot de passe *')}</label>
                   <input
                     type="password" required value={password} onChange={e => setPassword(e.target.value)}
-                    placeholder="8+ caractères" style={inputStyle}
+                    placeholder={t('register.passwordHint', '8+ caractères')} style={inputStyle}
                     onFocus={e => (e.target.style.borderColor = '#C9A84C')}
                     onBlur={e  => (e.target.style.borderColor = 'rgba(201,168,76,0.20)')}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#e8ecf2', marginBottom: '6px' }}>Confirmer *</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#e8ecf2', marginBottom: '6px' }}>{t('register.confirmPassword', 'Confirmer *')}</label>
                   <input
                     type="password" required value={confirm} onChange={e => setConfirm(e.target.value)}
-                    placeholder="Répéter" style={inputStyle}
+                    placeholder={t('register.repeatPassword', 'Répéter')} style={inputStyle}
                     onFocus={e => (e.target.style.borderColor = '#C9A84C')}
                     onBlur={e  => (e.target.style.borderColor = 'rgba(201,168,76,0.20)')}
                   />
@@ -235,20 +237,20 @@ export default function ClientRegisterPage() {
                   transition: 'background 0.2s', marginTop: '4px',
                 }}
               >
-                {loading ? 'Création…' : 'Créer mon compte'}
+                {loading ? t('register.creating', 'Création…') : t('register.submit', 'Créer mon compte')}
               </button>
 
               <p style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.45)', textAlign: 'center', lineHeight: 1.5 }}>
-                En créant un compte vous acceptez nos conditions d'utilisation et notre politique de confidentialité.
+                {t('register.terms', "En créant un compte vous acceptez nos conditions d'utilisation et notre politique de confidentialité.")}
               </p>
             </form>
           )}
 
           {!success && (
             <div style={{ marginTop: '16px', textAlign: 'center', paddingTop: '14px', borderTop: '1px solid rgba(201,168,76,0.10)' }}>
-              <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)' }}>Déjà inscrit ? </span>
+              <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)' }}>{t('register.alreadyRegistered', 'Déjà inscrit ?')} </span>
               <Link href="/client/login" style={{ fontSize: '13px', color: '#C9A84C', textDecoration: 'none', fontWeight: 600 }}>
-                Se connecter
+                {t('register.signIn', 'Se connecter')}
               </Link>
             </div>
           )}

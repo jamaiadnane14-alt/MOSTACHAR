@@ -1,5 +1,5 @@
-import { useTranslation } from 'react-i18next';
 'use client';
+import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell';
 import { useConversations } from '@/hooks/useConversations';
@@ -8,12 +8,14 @@ import { motion } from 'framer-motion';
 import { fadeUp, staggerContainer, slideInRight } from '@/lib/animations';
 import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
 function TimeAgo({ date }: { date: string }) {
-  const d    = new Date(date);
-  const diff = (Date.now() - d.getTime()) / 1000;
-  if (diff < 60)    return <>À l&apos;instant</>;
-  if (diff < 3600)  return <>{Math.floor(diff / 60)} min</>;
-  if (diff < 86400) return <>{Math.floor(diff / 3600)}h</>;
-  return <>{d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}</>;
+  const d = new Date(date);
+  if (Number.isNaN(d.getTime())) return <>-</>;
+  return (
+    <>
+      {d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}{' '}
+      {d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+    </>
+  );
 }
 
 function ConvRow({ conv, onResume, onDelete }: { conv: Conversation; onResume: () => void; onDelete: () => void }) {

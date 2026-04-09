@@ -677,7 +677,7 @@ export default function ClientChatPage() {
                   el.style.boxShadow = 'none';
                 }}
               >
-                Demander un suivi avec l'avocat
+                Demander un suivi avec l&apos;avocat
               </button>
             </div>
 

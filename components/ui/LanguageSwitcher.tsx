@@ -14,6 +14,7 @@ export function LanguageSwitcher() {
   const [isOpen, setIsOpen] = useState(false);
   const [ripple, setRipple] = useState<{ x: number, y: number, id: number } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const rippleIdRef = useRef(0);
 
   const currentLang = languages.find(l => l.code === i18n.language?.split('-')[0]) || languages[1];
 
@@ -31,8 +32,9 @@ export function LanguageSwitcher() {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    
-    setRipple({ x, y, id: Date.now() });
+
+    rippleIdRef.current += 1;
+    setRipple({ x, y, id: rippleIdRef.current });
     
     setTimeout(() => {
       i18n.changeLanguage(lng);

@@ -1,20 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 
 export function ParticlesBackground({ count = 20 }: { count?: number }) {
-  const [particles, setParticles] = useState<Array<{ id: number; left: string; size: number; duration: number; delay: number }>>([]);
-
-  useEffect(() => {
-    const newParticles = Array.from({ length: count }).map((_, i) => ({
-      id: i,
-      left: `${Math.random() * 100}%`,
-      size: Math.random() * 3 + 1, // 1px to 4px
-      duration: Math.random() * 10 + 10, // 10s to 20s
-      delay: Math.random() * -20, // Negative delay to start immediately
-    }));
-    setParticles(newParticles);
-  }, [count]);
+  const particles = useMemo(
+    () =>
+      Array.from({ length: count }).map((_, i) => ({
+        id: i,
+        left: `${(i * 37) % 100}%`,
+        size: ((i * 13) % 3) + 1,
+        duration: ((i * 17) % 10) + 10,
+        delay: -((i * 19) % 20),
+      })),
+    [count]
+  );
 
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">

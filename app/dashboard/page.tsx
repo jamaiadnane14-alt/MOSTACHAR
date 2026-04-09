@@ -340,14 +340,14 @@ export default function DashboardPage() {
           }}>
             {appointments.length === 0 ? (
               <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)', textAlign: 'center', padding: '20px' }}>
-                Aucun rendez-vous prévu pour aujourd'hui
+                Aucun rendez-vous prévu pour aujourd&apos;hui
               </p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {appointments.map((appt, idx) => {
                   const time = new Date(appt.scheduled_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
                   const statusColor = appt.status === 'confirmed' ? '#10B981' : appt.status === 'cancelled' ? '#EF4444' : '#F97316';
-                  const statusLabel = appt.status === 'confirmed' ? 'Confirmé' : appt.status === 'cancelled' ? 'Annulé' : '{t('dashboard.pending', 'En attente')}';
+                  const statusLabel = appt.status === 'confirmed' ? 'Confirmé' : appt.status === 'cancelled' ? 'Annulé' : t('dashboard.pending', 'En attente');
                   return (
                     <div
                       key={appt.id}

@@ -152,5 +152,97 @@
       "edit": "تعديل",
       "cancel": "إلغاء"
     }
+  },
+  "login": {
+    "subtitle": "سجّل دخولك للوصول إلى مساحتك",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "connecting": "جارٍ الاتصال…",
+    "submit": "تسجيل الدخول",
+    "noAccount": "ليس لديك حساب بعد؟",
+    "register": "إنشاء حساب",
+    "error": "بيانات الاعتماد غير صحيحة."
+  },
+  "register": {
+    "subtitle": "أنشئ حسابك الشخصي لطرح أسئلتك القانونية",
+    "fullName": "الاسم الكامل *",
+    "idNumber": "رقم بطاقة الهوية *",
+    "phone": "الهاتف *",
+    "city": "المدينة *",
+    "preferredLanguage": "اللغة المفضلة *",
+    "langFr": "الفرنسية",
+    "langAr": "العربية",
+    "primaryLegalNeed": "الحاجة القانونية الرئيسية *",
+    "selectLegalNeed": "اختر...",
+    "legalNeeds": {
+      "laborLaw": "قانون العمل",
+      "familyLaw": "قانون الأسرة",
+      "commercialLaw": "القانون التجاري",
+      "realEstate": "القانون العقاري",
+      "criminalLaw": "القانون الجنائي",
+      "other": "أخرى"
+    },
+    "password": "كلمة المرور *",
+    "passwordHint": "8+ أحرف",
+    "confirmPassword": "تأكيد *",
+    "repeatPassword": "تكرار",
+    "creating": "جارٍ الإنشاء…",
+    "submit": "إنشاء حسابي",
+    "terms": "بإنشاء حساب فإنك توافق على شروط الاستخدام وسياسة الخصوصية.",
+    "alreadyRegistered": "لديك حساب بالفعل؟",
+    "signIn": "تسجيل الدخول",
+    "verifyEmail": "تحقق من بريدك الإلكتروني",
+    "confirmationSent": "تم إرسال رابط التأكيد إلى",
+    "activateAccount": "انقر على الرابط لتفعيل حسابك.",
+    "goToLogin": "الذهاب إلى تسجيل الدخول",
+    "errors": {
+      "passwordMismatch": "كلمتا المرور غير متطابقتين.",
+      "passwordTooShort": "يجب أن تكون كلمة المرور 8 أحرف على الأقل.",
+      "cinRequired": "رقم بطاقة الهوية مطلوب.",
+      "phoneRequired": "رقم الهاتف مطلوب.",
+      "cityRequired": "المدينة مطلوبة.",
+      "legalNeedRequired": "الحاجة القانونية الرئيسية مطلوبة.",
+      "generic": "خطأ أثناء التسجيل."
+    }
+  },
+  "clientNav": {
+    "newConsultation": "+ استشارة جديدة",
+    "lawyerInbox": "صندوق المحامي",
+    "followUp": "متابعة",
+    "myConsultations": "استشاراتي",
+    "loading": "جارٍ التحميل…",
+    "noConsultations": "ليس لديك استشارات محفوظة بعد",
+    "startConsultation": "ابدأ استشارة",
+    "resume": "استئناف",
+    "messages": "رسالة"
+  },
+  "clientInbox": {
+    "title": "صندوق المحامي",
+    "subtitle": "تتبع حالة طلبات المتابعة الخاصة بك.",
+    "loading": "جارٍ التحميل...",
+    "noRequests": "لا توجد طلبات في الوقت الحالي.",
+    "openChat": "فتح الدردشة",
+    "open": "فتح",
+    "urgent": "عاجل",
+    "normal": "عادي",
+    "appointments": "المواعيد",
+    "book": "حجز",
+    "noAppointments": "لا توجد مواعيد في الوقت الحالي.",
+    "fillAllFields": "يرجى ملء جميع الحقول.",
+    "bookModal": {
+      "title": "حجز موعد",
+      "subject": "الموضوع",
+      "subjectPlaceholder": "مثال: استشارة قانون العمل",
+      "date": "التاريخ",
+      "time": "الوقت",
+      "submit": "تأكيد",
+      "submitting": "جارٍ الإرسال...",
+      "cancel": "إلغاء"
+    },
+    "appointmentStatus": {
+      "confirmed": "مؤكد",
+      "pending": "في الانتظار",
+      "cancelled": "ملغى"
+    }
   }
 }
