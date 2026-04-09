@@ -415,7 +415,7 @@ export default function ClientInboxPage() {
                       borderRadius: '999px',
                       padding: '3px 9px',
                       background: apt.status === 'confirmed' ? 'rgba(16,185,129,0.15)' : apt.status === 'pending' ? 'rgba(201,168,76,0.15)' : 'rgba(201,168,76,0.20)',
-                      color: apt.status === 'confirmed' ? '#34d399' : apt.status === 'pending' ? '#C9A84C' : 'rgba(255,255,255,0.55)',
+                      color: apt.status === 'confirmed' ? '#34d399' : apt.status === 'pending' ? '#C9A84C' : 'rgba(255,255,255,0.85)',
                       fontWeight: 600,
                     }}
                   >

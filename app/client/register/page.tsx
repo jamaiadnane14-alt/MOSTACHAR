@@ -84,7 +84,7 @@ export default function ClientRegisterPage() {
             <div style={{ textAlign: 'center', padding: '12px 0' }}>
               <div style={{ fontSize: '44px', marginBottom: '16px' }}>✉️</div>
               <p style={{ color: '#C9A84C', fontSize: '16px', fontWeight: 600, marginBottom: '8px' }}>{t('register.verifyEmail', 'Vérifiez votre email')}</p>
-              <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: '13.5px', lineHeight: 1.6, marginBottom: '24px' }}>
+              <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: '13.5px', lineHeight: 1.6, marginBottom: '24px' }}>
                 {t('register.confirmationSent', 'Un lien de confirmation a été envoyé à')} <strong style={{ color: '#e8ecf2' }}>{email}</strong>.
                 {t('register.activateAccount', 'Cliquez sur le lien pour activer votre compte.')}
               </p>

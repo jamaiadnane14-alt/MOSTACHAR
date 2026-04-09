@@ -34,7 +34,7 @@ function SidebarBtn({
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           background: active ? 'rgba(201,168,76,0.15)' : 'transparent',
           border: active ? '1px solid rgba(201,168,76,0.25)' : '1px solid transparent',
-          color: active ? '#c9a84c' : 'rgba(255,255,255,0.35)',
+          color: active ? '#c9a84c' : 'rgba(255,255,255,0.75)',
           transition: 'all 0.25s', cursor: 'pointer',
           boxShadow: active ? '0 0 12px rgba(201,168,76,0.15)' : 'none',
         }}
@@ -50,7 +50,7 @@ function SidebarBtn({
           if (!active) {
             const el = e.currentTarget as HTMLDivElement;
             el.style.background = 'transparent';
-            el.style.color = 'rgba(255,255,255,0.35)';
+            el.style.color = 'rgba(255,255,255,0.75)';
             el.style.borderColor = 'transparent';
           }
         }}

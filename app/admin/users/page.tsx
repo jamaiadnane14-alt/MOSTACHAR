@@ -219,7 +219,7 @@ export default function AdminUsersPage() {
                 fontSize: '12px', fontWeight: 500,
                 background: filter === f ? 'rgba(201,168,76,0.18)' : 'rgba(22,34,54,0.60)',
                 border: `1px solid ${filter === f ? 'rgba(201,168,76,0.40)' : 'rgba(255,255,255,0.08)'}`,
-                color: filter === f ? '#C9A84C' : 'rgba(255,255,255,0.55)',
+                color: filter === f ? '#C9A84C' : 'rgba(255,255,255,0.85)',
                 transition: 'all 0.15s',
               }}>
                 {f === 'all' ? 'Tous' : f.toUpperCase()}

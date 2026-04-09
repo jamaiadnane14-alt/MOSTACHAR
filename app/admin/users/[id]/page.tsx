@@ -648,7 +648,7 @@ export default function UserDetailPage() {
                     padding: '10px 12px',
                   }}
                 >
-                  <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.55)', marginBottom: '6px' }}>Derniere reponse</p>
+                  <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.85)', marginBottom: '6px' }}>Derniere reponse</p>
                   <p style={{ fontSize: '12.5px', color: '#e8ecf2', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{assistantReply}</p>
                 </div>
               )}

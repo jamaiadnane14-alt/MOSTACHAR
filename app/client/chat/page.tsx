@@ -382,7 +382,7 @@ export default function ClientChatPage() {
                 </h2>
                 <p style={{
                   fontFamily: "'Cormorant Garamond', serif",
-                  fontSize: isMobile ? 15 : 16, color: 'rgba(255,255,255,0.55)',
+                  fontSize: isMobile ? 15 : 16, color: 'rgba(255,255,255,0.85)',
                   maxWidth: 400, margin: '0 auto 28px', lineHeight: 1.6,
                   textShadow: '0 0 10px rgba(201,168,76,0.70), 0 0 24px rgba(201,168,76,0.40)',
                 }}>
@@ -486,8 +486,8 @@ export default function ClientChatPage() {
                               {msg.metadata.domain && (
                                 <span style={{
                                   fontSize: 11, fontWeight: 600, padding: '2px 9px', borderRadius: 5,
-                                  background: `${DOMAIN_CONFIG[msg.metadata.domain as keyof typeof DOMAIN_CONFIG]?.color ?? 'rgba(255,255,255,0.55)'}18`,
-                                  color: DOMAIN_CONFIG[msg.metadata.domain as keyof typeof DOMAIN_CONFIG]?.color ?? 'rgba(255,255,255,0.55)',
+                                  background: `${DOMAIN_CONFIG[msg.metadata.domain as keyof typeof DOMAIN_CONFIG]?.color ?? 'rgba(255,255,255,0.85)'}18`,
+                                  color: DOMAIN_CONFIG[msg.metadata.domain as keyof typeof DOMAIN_CONFIG]?.color ?? 'rgba(255,255,255,0.85)',
                                   fontFamily: "'DM Sans', sans-serif",
                                 }}>
                                   {DOMAIN_CONFIG[msg.metadata.domain as keyof typeof DOMAIN_CONFIG]?.label ?? msg.metadata.domain}
@@ -543,7 +543,7 @@ export default function ClientChatPage() {
                               background: 'rgba(22,34,54,0.60)', backdropFilter: 'blur(8px)',
                               border: '1px solid rgba(201,168,76,0.20)', borderRadius: 6,
                               padding: '3px 10px', cursor: 'pointer', fontSize: 12,
-                              color: 'rgba(255,255,255,0.55)', transition: 'all 0.2s',
+                              color: 'rgba(255,255,255,0.85)', transition: 'all 0.2s',
                               fontFamily: "'DM Sans', sans-serif",
                             }}
                             onMouseEnter={e => {
@@ -555,7 +555,7 @@ export default function ClientChatPage() {
                             onMouseLeave={e => {
                               const el = e.currentTarget as HTMLButtonElement;
                               el.style.borderColor = 'rgba(201,168,76,0.20)';
-                              el.style.color = 'rgba(255,255,255,0.55)';
+                              el.style.color = 'rgba(255,255,255,0.85)';
                               el.style.background = 'rgba(22,34,54,0.60)';
                             }}
                             >{icon}</button>
@@ -716,7 +716,7 @@ export default function ClientChatPage() {
               Demande de suivi avocat
             </h3>
             <p style={{
-              fontSize: 13, color: 'rgba(255,255,255,0.55)', marginBottom: 16,
+              fontSize: 13, color: 'rgba(255,255,255,0.85)', marginBottom: 16,
               fontFamily: "'DM Sans', sans-serif",
             }}>
               Décrivez brièvement pourquoi vous souhaitez un suivi humain.
@@ -773,7 +773,7 @@ export default function ClientChatPage() {
                   flex: isMobile ? 1 : '0 0 auto',
                   padding: '9px 16px', borderRadius: 10,
                   border: '1px solid rgba(201,168,76,0.25)', background: 'transparent',
-                  color: 'rgba(255,255,255,0.55)', fontSize: 13, fontWeight: 600, cursor: 'pointer',
+                  color: 'rgba(255,255,255,0.85)', fontSize: 13, fontWeight: 600, cursor: 'pointer',
                   fontFamily: "'DM Sans', sans-serif", transition: 'all 0.2s',
                 }}
                 onMouseEnter={e => (e.currentTarget.style.borderColor = '#c9a84c')}
@@ -841,7 +841,7 @@ export default function ClientChatPage() {
                 }}>
                   Suivi avocat
                 </h3>
-                <p style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.55)', fontFamily: "'DM Sans', sans-serif" }}>
+                <p style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.85)', fontFamily: "'DM Sans', sans-serif" }}>
                   Réservez un rendez-vous et suivez les mises à jour du dossier.
                 </p>
               </div>
@@ -986,7 +986,7 @@ export default function ClientChatPage() {
                   <p style={{
                     marginTop: 8,
                     fontSize: 12,
-                    color: 'rgba(255,255,255,0.55)',
+                    color: 'rgba(255,255,255,0.85)',
                     fontFamily: "'DM Sans', sans-serif",
                   }}>
                     {followUpMsg}

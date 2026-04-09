@@ -92,7 +92,7 @@ export default function LawsPage() {
                   padding: '8px 14px', borderRadius: '8px', cursor: 'pointer',
                   fontSize: '12px', fontWeight: 500, transition: 'all 0.2s',
                   background: active ? (cfg ? `${cfg.color}15` : 'rgba(201,168,76,0.12)') : 'rgba(22,34,54,0.60)',
-                  color: active ? (cfg ? cfg.color : '#c9a84c') : 'rgba(255,255,255,0.55)',
+                  color: active ? (cfg ? cfg.color : '#c9a84c') : 'rgba(255,255,255,0.85)',
                   border: `1px solid ${active ? (cfg ? `${cfg.color}35` : 'rgba(201,168,76,0.30)') : 'rgba(255,255,255,0.08)'}`,
                 }}>
                   {d === 'all' ? t('documents.filters.all', 'Tous') : cfg ? `${cfg.emoji} ${cfg.label}` : `📁 ${d}`}

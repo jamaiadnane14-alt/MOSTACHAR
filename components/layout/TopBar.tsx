@@ -108,7 +108,7 @@ function NavItems() {
             display: 'flex', alignItems: 'center', gap: 7,
             padding: '8px 16px', borderRadius: 8,
             background: active ? 'rgba(255,255,255,0.08)' : 'transparent',
-            color: active ? '#e4cf8e' : 'rgba(255,255,255,0.55)',
+            color: active ? '#e4cf8e' : 'rgba(255,255,255,0.85)',
             fontSize: 13, fontFamily: "'Inter', sans-serif", fontWeight: 500,
             textDecoration: 'none', transition: 'all 0.25s',
             border: active ? '1px solid rgba(255,255,255,0.12)' : '1px solid transparent',
@@ -119,7 +119,7 @@ function NavItems() {
           }}
           onMouseLeave={e => {
             const el = e.currentTarget as HTMLAnchorElement;
-            if (!active) { el.style.background = 'transparent'; el.style.color = 'rgba(255,255,255,0.55)'; }
+            if (!active) { el.style.background = 'transparent'; el.style.color = 'rgba(255,255,255,0.85)'; }
           }}
           >
             {item.icon}
@@ -136,7 +136,7 @@ function NavItems() {
             display: 'flex', alignItems: 'center', gap: 7,
             padding: '8px 16px', borderRadius: 8,
             background: active ? 'rgba(255,255,255,0.08)' : 'transparent',
-            color: active ? '#e4cf8e' : 'rgba(255,255,255,0.55)',
+            color: active ? '#e4cf8e' : 'rgba(255,255,255,0.85)',
             fontSize: 13, fontFamily: "'Inter', sans-serif", fontWeight: 500,
             textDecoration: 'none', transition: 'all 0.25s',
             border: active ? '1px solid rgba(255,255,255,0.12)' : '1px solid transparent',
@@ -148,7 +148,7 @@ function NavItems() {
           }}
           onMouseLeave={e => {
             const el = e.currentTarget as HTMLAnchorElement;
-            if (!active) { el.style.background = 'transparent'; el.style.color = 'rgba(255,255,255,0.55)'; }
+            if (!active) { el.style.background = 'transparent'; el.style.color = 'rgba(255,255,255,0.85)'; }
           }}
           >
             <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>

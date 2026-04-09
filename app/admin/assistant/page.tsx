@@ -310,7 +310,7 @@ export default function AssistantPage() {
                   cockpit
                 </span>
               </div>
-              <p style={{ marginTop: 8, fontSize: 12.5, color: 'rgba(255,255,255,0.55)' }}>
+              <p style={{ marginTop: 8, fontSize: 12.5, color: 'rgba(255,255,255,0.85)' }}>
                 {t('assistant.subtitle', 'Analyse des utilisateurs, conversations, cas et risques operationnels.')}
               </p>
             </div>

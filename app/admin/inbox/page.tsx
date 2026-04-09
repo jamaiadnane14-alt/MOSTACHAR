@@ -116,7 +116,7 @@ export default function AdminInboxPage() {
                   borderRadius: '8px',
                   border: `1px solid ${statusFilter === filter.value ? 'rgba(201,168,76,0.45)' : 'rgba(201,168,76,0.18)'}`,
                   background: statusFilter === filter.value ? 'rgba(201,168,76,0.18)' : 'rgba(22,34,54,0.60)',
-                  color: statusFilter === filter.value ? '#C9A84C' : 'rgba(255,255,255,0.55)',
+                  color: statusFilter === filter.value ? '#C9A84C' : 'rgba(255,255,255,0.85)',
                   fontSize: '12px',
                   fontWeight: 600,
                   cursor: 'pointer',
