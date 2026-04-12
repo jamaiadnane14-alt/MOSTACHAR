@@ -7,7 +7,7 @@ export const runtime = 'nodejs';
 const MAX_QUERY_CHARS = 1200;
 const MAX_CONTEXT_CHARS = 12000;
 
-type LlmProvider = 'groq' | 'openrouter';
+type LlmProvider = 'groq' | 'openrouter' | 'openai' | 'deepseek';
 type LlmConfig = {
   provider: LlmProvider;
   endpoint: string;
@@ -153,12 +153,51 @@ function getTemperature() {
   return Math.min(1, Math.max(0, raw));
 }
 
-function getLlmConfig(): { ok: true; config: LlmConfig } | { ok: false; error: string } {
-  const providerHint = (process.env.ASSISTANT_LLM_PROVIDER || '').trim().toLowerCase();
-  const hasOpenRouterKey = !!process.env.OPENROUTER_API_KEY;
-  const useOpenRouter = providerHint === 'openrouter' || (providerHint !== 'groq' && hasOpenRouterKey);
+function normalizeProviderHint(value: string): LlmProvider | null {
+  const normalized = value.trim().toLowerCase();
+  if (normalized === 'groq') return 'groq';
+  if (normalized === 'openrouter') return 'openrouter';
+  if (normalized === 'openai') return 'openai';
+  if (normalized === 'deepseek') return 'deepseek';
+  return null;
+}
 
-  if (useOpenRouter) {
+function hasProviderKey(provider: LlmProvider) {
+  if (provider === 'openrouter') return !!process.env.OPENROUTER_API_KEY;
+  if (provider === 'groq') return !!process.env.GROQ_API_KEY;
+  if (provider === 'openai') return !!process.env.OPENAI_API_KEY;
+  return !!process.env.DEEPSEEK_API_KEY;
+}
+
+function getEnvTrim(name: string) {
+  const value = process.env[name];
+  if (typeof value !== 'string') return '';
+  return value.trim();
+}
+
+function getAssistantModel(provider: LlmProvider, providerModelEnv: string, fallbackModel: string) {
+  const assistantScopedModel =
+    provider === 'openrouter'
+      ? getEnvTrim('ASSISTANT_OPENROUTER_MODEL')
+      : provider === 'groq'
+        ? getEnvTrim('ASSISTANT_GROQ_MODEL')
+        : provider === 'openai'
+          ? getEnvTrim('ASSISTANT_OPENAI_MODEL')
+          : getEnvTrim('ASSISTANT_DEEPSEEK_MODEL');
+
+  if (assistantScopedModel) return assistantScopedModel;
+
+  const providerModel = getEnvTrim(providerModelEnv);
+  if (providerModel) return providerModel;
+
+  const assistantGlobalModel = getEnvTrim('ASSISTANT_MODEL_NAME') || getEnvTrim('ASSISTANT_MODEL');
+  if (assistantGlobalModel) return assistantGlobalModel;
+
+  return fallbackModel;
+}
+
+function buildProviderConfig(provider: LlmProvider): { ok: true; config: LlmConfig } | { ok: false; error: string } {
+  if (provider === 'openrouter') {
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) {
       return { ok: false, error: 'Missing OPENROUTER_API_KEY environment variable.' };
@@ -169,7 +208,7 @@ function getLlmConfig(): { ok: true; config: LlmConfig } | { ok: false; error: s
       config: {
         provider: 'openrouter',
         endpoint: process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1/chat/completions',
-        model: process.env.OPENROUTER_MODEL || process.env.ASSISTANT_MODEL || 'qwen/qwen3-32b',
+        model: getAssistantModel('openrouter', 'OPENROUTER_MODEL', 'qwen/qwen3-32b'),
         headers: {
           Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
@@ -180,50 +219,102 @@ function getLlmConfig(): { ok: true; config: LlmConfig } | { ok: false; error: s
     };
   }
 
-  const groqKey = process.env.GROQ_API_KEY;
-  if (!groqKey) {
-    return { ok: false, error: 'Missing GROQ_API_KEY environment variable.' };
+  if (provider === 'groq') {
+    const apiKey = process.env.GROQ_API_KEY;
+    if (!apiKey) {
+      return { ok: false, error: 'Missing GROQ_API_KEY environment variable.' };
+    }
+
+    return {
+      ok: true,
+      config: {
+        provider: 'groq',
+        endpoint: process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1/chat/completions',
+        model: getAssistantModel('groq', 'GROQ_MODEL', 'mixtral-8x7b-32768'),
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+      },
+    };
+  }
+
+  if (provider === 'openai') {
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) {
+      return { ok: false, error: 'Missing OPENAI_API_KEY environment variable.' };
+    }
+
+    return {
+      ok: true,
+      config: {
+        provider: 'openai',
+        endpoint: process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1/chat/completions',
+        model: getAssistantModel('openai', 'OPENAI_MODEL', 'gpt-4o-mini'),
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+      },
+    };
+  }
+
+  const apiKey = process.env.DEEPSEEK_API_KEY;
+  if (!apiKey) {
+    return { ok: false, error: 'Missing DEEPSEEK_API_KEY environment variable.' };
   }
 
   return {
     ok: true,
     config: {
-      provider: 'groq',
-      endpoint: process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1/chat/completions',
-      model: process.env.GROQ_MODEL || process.env.ASSISTANT_MODEL || 'mixtral-8x7b-32768',
+      provider: 'deepseek',
+      endpoint: process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com/chat/completions',
+      model: getAssistantModel('deepseek', 'DEEPSEEK_MODEL', 'deepseek-chat'),
       headers: {
-        Authorization: `Bearer ${groqKey}`,
+        Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
     },
   };
 }
 
-function getFallbackLlmConfig(primaryProvider: LlmProvider): LlmConfig | null {
-  if (primaryProvider === 'openrouter' && process.env.GROQ_API_KEY) {
-    return {
-      provider: 'groq',
-      endpoint: process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1/chat/completions',
-      model: process.env.GROQ_MODEL || process.env.ASSISTANT_FALLBACK_MODEL || 'llama-3.1-8b-instant',
-      headers: {
-        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-    };
+function getLlmConfig(): { ok: true; config: LlmConfig } | { ok: false; error: string } {
+  const providerHint = normalizeProviderHint(process.env.ASSISTANT_LLM_PROVIDER || '');
+
+  if (providerHint) {
+    return buildProviderConfig(providerHint);
   }
 
-  if (primaryProvider === 'groq' && process.env.OPENROUTER_API_KEY) {
-    return {
-      provider: 'openrouter',
-      endpoint: process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1/chat/completions',
-      model: process.env.OPENROUTER_MODEL || process.env.ASSISTANT_FALLBACK_MODEL || 'qwen/qwen3-14b',
-      headers: {
-        Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-        'Content-Type': 'application/json',
-        ...(process.env.OPENROUTER_SITE_URL ? { 'HTTP-Referer': process.env.OPENROUTER_SITE_URL } : {}),
-        ...(process.env.OPENROUTER_APP_NAME ? { 'X-Title': process.env.OPENROUTER_APP_NAME } : {}),
-      },
-    };
+  const autoOrder: LlmProvider[] = ['openrouter', 'groq', 'openai', 'deepseek'];
+  for (const provider of autoOrder) {
+    if (hasProviderKey(provider)) {
+      return buildProviderConfig(provider);
+    }
+  }
+
+  return {
+    ok: false,
+    error: 'No assistant provider key configured. Set one of: OPENROUTER_API_KEY, GROQ_API_KEY, OPENAI_API_KEY, DEEPSEEK_API_KEY.',
+  };
+}
+
+function getFallbackLlmConfig(primaryProvider: LlmProvider): LlmConfig | null {
+  const fallbackOrder: LlmProvider[] = ['openrouter', 'groq', 'openai', 'deepseek'];
+  for (const provider of fallbackOrder) {
+    if (provider === primaryProvider || !hasProviderKey(provider)) continue;
+
+    const result = buildProviderConfig(provider);
+    if (!result.ok) continue;
+
+    const fallbackModel = (process.env.ASSISTANT_FALLBACK_MODEL || '').trim();
+    if (fallbackModel) {
+      return {
+        ...result.config,
+        model: fallbackModel,
+      };
+    }
+
+    return result.config;
   }
 
   return null;
@@ -310,7 +401,7 @@ function buildAuthClient(req: NextRequest) {
       getAll() {
         return req.cookies.getAll();
       },
-      setAll(_cookiesToSet) {
+      setAll() {
         // No cookie writes are needed for this admin endpoint.
       },
     },

@@ -719,3 +719,40 @@ body {
   outline: none;
 }
 
+/* Booking modal controls */
+.booking-modal-field {
+  color: #111827;
+  background: #ffffff;
+  border-color: rgba(201,168,76,0.22);
+}
+
+.booking-modal-field::placeholder {
+  color: #6b7280;
+  opacity: 1;
+}
+
+.booking-modal-field:focus {
+  outline: none;
+  border-color: rgba(201,168,76,0.55);
+  box-shadow: 0 0 0 2px rgba(201,168,76,0.16);
+}
+
+.booking-modal-date::-webkit-calendar-picker-indicator {
+  filter: sepia(28%) saturate(410%) hue-rotate(352deg) brightness(91%) contrast(86%);
+  opacity: 0.95;
+}
+
+.booking-modal-time-select option {
+  background: #ffffff;
+  color: #111827;
+}
+
+.booking-modal-time-select option[value=''] {
+  color: #6b7280;
+}
+
+.booking-modal-time-select option:disabled {
+  color: #9ca3af;
+  background: #f3f4f6;
+}
+

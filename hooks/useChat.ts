@@ -43,6 +43,11 @@ export function useChat(initialConversationId?: string) {
   const sendMessage = useCallback(async (question: string) => {
     if (!question.trim() || loading) return;
 
+    const history = messages
+      .filter(msg => !msg.loading && (msg.role === 'user' || msg.role === 'assistant') && msg.content.trim())
+      .slice(-8)
+      .map(msg => ({ role: msg.role, content: msg.content }));
+
     // ── 1. Ensure a conversation row exists ──────────────────────
     let convId = conversationId;
     if (!convId) {
@@ -96,6 +101,7 @@ export function useChat(initialConversationId?: string) {
         session_id: convId ?? `sess_${Date.now()}`,
         language,
         channel: 'chat',
+        history,
       });
 
       const assistantMsg: Message = {
@@ -121,7 +127,7 @@ export function useChat(initialConversationId?: string) {
       setLoading(false);
       scrollToBottom();
     }
-  }, [loading, conversationId, language]);
+  }, [loading, conversationId, language, messages]);
 
   const clearChat = useCallback(() => {
     setMessages([]);

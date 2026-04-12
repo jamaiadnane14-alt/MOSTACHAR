@@ -1,20 +1,29 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { fadeUp, staggerContainer } from '@/lib/animations';
 import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
 import AppShell from '@/components/layout/AppShell';
-import { getSupabase } from '@/lib/supabase';
+import { getBrowserClient } from '@/lib/supabase-browser';
 import { Trash2, Calendar, Clock, Plus } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+
+interface AvailabilityBlock {
+  id: string;
+  admin_id: string;
+  start_time: string;
+  end_time: string;
+  status: 'available' | 'busy';
+  title: string;
+}
 
 export default function AvailabilityPage() {
   const { t } = useTranslation();
   const { profile } = useAuth();
-  const supabase = getSupabase();
+  const supabase = getBrowserClient();
 
-  const [blocks, setBlocks] = useState<any[]>([]);
+  const [blocks, setBlocks] = useState<AvailabilityBlock[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -23,22 +32,31 @@ export default function AvailabilityPage() {
   const [endTime, setEndTime] = useState('12:00');
   const [title, setTitle] = useState('');
 
-  useEffect(() => {
-    fetchBlocks();
-  }, [profile]);
-
-  async function fetchBlocks() {
+  const fetchBlocks = useCallback(async () => {
     if (!profile) return;
+
     setLoading(true);
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('admin_availability')
       .select('*')
       .eq('admin_id', profile.id)
       .order('start_time', { ascending: true });
-    
-    setBlocks(data || []);
+
+    if (error) {
+      alert(error.message);
+      setBlocks([]);
+      setLoading(false);
+      return;
+    }
+
+    setBlocks((data ?? []) as AvailabilityBlock[]);
     setLoading(false);
-  }
+
+  }, [profile, supabase]);
+
+  useEffect(() => {
+    fetchBlocks();
+  }, [fetchBlocks]);
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
@@ -62,7 +80,7 @@ export default function AvailabilityPage() {
       setStartTime('09:00');
       setEndTime('12:00');
       setTitle('');
-      fetchBlocks();
+      await fetchBlocks();
     } else {
       alert(error.message);
     }
@@ -71,7 +89,7 @@ export default function AvailabilityPage() {
   async function handleDelete(id: string) {
     if (!confirm(t('availability.confirmDelete', 'Voulez-vous vraiment supprimer ce bloc d\'indisponibilité ?'))) return;
     await supabase.from('admin_availability').delete().eq('id', id);
-    fetchBlocks();
+    await fetchBlocks();
   }
 
   // Helper to format date

@@ -15,6 +15,14 @@ export interface Appointment {
   status: 'pending' | 'confirmed' | 'cancelled';
 }
 
+interface UnavailableSlot {
+  id: string;
+  title: string;
+  start_time: string;
+  end_time: string;
+  status?: 'available' | 'busy';
+}
+
 const STATUS_LABEL: Record<HandoffStatus, string> = {
   requested: 'En attente',
   in_review: 'En cours',
@@ -52,6 +60,9 @@ export default function ClientInboxPage() {
   const [bookingDate, setBookingDate] = useState('');
   const [bookingTime, setBookingTime] = useState('');
   const [bookingSubmitting, setBookingSubmitting] = useState(false);
+  const [showUnavailableModal, setShowUnavailableModal] = useState(false);
+  const [knownUnavailableSlots, setKnownUnavailableSlots] = useState<UnavailableSlot[]>([]);
+  const [conflictUnavailableSlots, setConflictUnavailableSlots] = useState<UnavailableSlot[]>([]);
 
   const displayName = profile?.full_name || user?.email?.split('@')[0] || '';
   const initials = displayName ? displayName.split(' ').map((w: string) => w[0]).join('').toUpperCase().slice(0, 2) : 'U';
@@ -79,14 +90,70 @@ export default function ClientInboxPage() {
     }
   };
 
+  const loadUnavailableSlots = async () => {
+    if (!user?.id) return;
+    try {
+      const res = await fetch('/api/client/appointments?view=unavailable');
+      if (!res.ok) return;
+      const data = await res.json();
+      setKnownUnavailableSlots(Array.isArray(data) ? (data as UnavailableSlot[]) : []);
+    } catch {
+      // Keep empty slots list on network errors.
+      setKnownUnavailableSlots([]);
+    }
+  };
+
   useEffect(() => {
     loadHandoffs();
     loadAppointments();
+    loadUnavailableSlots();
   }, [user?.id]);
+
+  useEffect(() => {
+    if (!showBookingModal) return;
+    loadUnavailableSlots();
+  }, [showBookingModal]);
+
+  const isSlotUnavailable = (dateText: string, timeText: string, slots: UnavailableSlot[]) => {
+    if (!dateText || !timeText) return false;
+    const point = new Date(`${dateText}T${timeText}:00`);
+    if (Number.isNaN(point.getTime())) return false;
+
+    return slots.some(slot => {
+      const start = new Date(slot.start_time);
+      const end = new Date(slot.end_time);
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return false;
+      return point.getTime() >= start.getTime() && point.getTime() < end.getTime();
+    });
+  };
+
+  const blockedRangesForSelectedDate = bookingDate
+    ? knownUnavailableSlots.filter(slot => {
+        const dayStart = new Date(`${bookingDate}T00:00:00`);
+        const dayEnd = new Date(`${bookingDate}T23:59:59.999`);
+        const start = new Date(slot.start_time);
+        const end = new Date(slot.end_time);
+        if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return false;
+        return end.getTime() > dayStart.getTime() && start.getTime() <= dayEnd.getTime();
+      })
+    : [];
+
+  const timeOptions = Array.from({ length: 48 }, (_, i) => {
+    const hours = String(Math.floor(i / 2)).padStart(2, '0');
+    const minutes = i % 2 === 0 ? '00' : '30';
+    return `${hours}:${minutes}`;
+  });
 
   const handleBookAppointment = async () => {
     if (!bookingTitle.trim() || !bookingDate || !bookingTime) {
       alert(t('clientInbox.fillAllFields', 'Veuillez remplir tous les champs.'));
+      return;
+    }
+
+    if (isSlotUnavailable(bookingDate, bookingTime, knownUnavailableSlots)) {
+      setConflictUnavailableSlots(knownUnavailableSlots);
+      setShowBookingModal(false);
+      setShowUnavailableModal(true);
       return;
     }
 
@@ -107,9 +174,25 @@ export default function ClientInboxPage() {
         setBookingDate('');
         setBookingTime('');
         setShowBookingModal(false);
+        setShowUnavailableModal(false);
+        setConflictUnavailableSlots([]);
         await loadAppointments();
+        await loadUnavailableSlots();
       } else {
         const errData = await res.json().catch(() => ({}));
+
+        if (errData?.code === 'UNAVAILABLE_SLOT') {
+          const slots = Array.isArray(errData.unavailable_slots)
+            ? (errData.unavailable_slots as UnavailableSlot[])
+            : [];
+
+          setConflictUnavailableSlots(slots);
+          setKnownUnavailableSlots(slots);
+          setShowBookingModal(false);
+          setShowUnavailableModal(true);
+          return;
+        }
+
         const errorMsg = errData.error || 'Erreur lors de la réservation.';
         console.error('Booking error:', errorMsg, errData);
         alert(errorMsg);
@@ -132,6 +215,26 @@ export default function ClientInboxPage() {
   const handleSignOut = async () => {
     await signOut();
     router.push('/client/login');
+  };
+
+  const formatSlotRange = (start: string, end: string) => {
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+      return `${start} - ${end}`;
+    }
+
+    return `${startDate.toLocaleDateString('fr-FR', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    })} • ${startDate.toLocaleTimeString('fr-FR', {
+      hour: '2-digit',
+      minute: '2-digit',
+    })} - ${endDate.toLocaleTimeString('fr-FR', {
+      hour: '2-digit',
+      minute: '2-digit',
+    })}`;
   };
 
   return (
@@ -461,6 +564,7 @@ export default function ClientInboxPage() {
               </label>
               <input
                 type="text"
+                className="booking-modal-field"
                 value={bookingTitle}
                 onChange={e => setBookingTitle(e.target.value)}
                 placeholder={t('clientInbox.bookModal.subjectPlaceholder', 'Ex: Consultation juridique')}
@@ -471,6 +575,8 @@ export default function ClientInboxPage() {
                   border: '1px solid rgba(201,168,76,0.20)',
                   fontSize: '13px',
                   boxSizing: 'border-box',
+                  background: '#fff',
+                  color: '#111827',
                 }}
                 disabled={bookingSubmitting}
               />
@@ -482,8 +588,12 @@ export default function ClientInboxPage() {
               </label>
               <input
                 type="date"
+                className="booking-modal-field booking-modal-date"
                 value={bookingDate}
-                onChange={e => setBookingDate(e.target.value)}
+                onChange={e => {
+                  setBookingDate(e.target.value);
+                  setBookingTime('');
+                }}
                 min={new Date().toISOString().split('T')[0]}
                 style={{
                   width: '100%',
@@ -492,6 +602,8 @@ export default function ClientInboxPage() {
                   border: '1px solid rgba(201,168,76,0.20)',
                   fontSize: '13px',
                   boxSizing: 'border-box',
+                  background: '#fff',
+                  color: '#111827',
                 }}
                 disabled={bookingSubmitting}
               />
@@ -501,8 +613,8 @@ export default function ClientInboxPage() {
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#fff', marginBottom: '4px' }}>
                 {t('clientInbox.bookModal.time', 'Heure')}
               </label>
-              <input
-                type="time"
+              <select
+                className="booking-modal-field booking-modal-time-select"
                 value={bookingTime}
                 onChange={e => setBookingTime(e.target.value)}
                 style={{
@@ -512,9 +624,65 @@ export default function ClientInboxPage() {
                   border: '1px solid rgba(201,168,76,0.20)',
                   fontSize: '13px',
                   boxSizing: 'border-box',
+                  background: '#fff',
+                  color: '#111827',
                 }}
-                disabled={bookingSubmitting}
-              />
+                disabled={bookingSubmitting || !bookingDate}
+              >
+                <option value="" style={{ color: '#6B7280' }}>
+                  {t('clientInbox.bookModal.pickTime', 'Choisir une heure')}
+                </option>
+                {timeOptions.map(time => {
+                  const blocked = isSlotUnavailable(bookingDate, time, knownUnavailableSlots);
+                  return (
+                    <option
+                      key={time}
+                      value={time}
+                      disabled={blocked}
+                      style={{
+                        color: blocked ? '#9CA3AF' : '#111827',
+                        background: blocked ? '#F3F4F6' : '#FFFFFF',
+                      }}
+                    >
+                      {blocked ? `${time} (${t('clientInbox.unavailable', 'Indisponible')})` : time}
+                    </option>
+                  );
+                })}
+              </select>
+
+              {blockedRangesForSelectedDate.length > 0 && (
+                <div
+                  style={{
+                    marginTop: '8px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '6px',
+                    maxHeight: '160px',
+                    overflowY: 'auto',
+                    paddingRight: '4px',
+                  }}
+                >
+                  <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.75)' }}>
+                    {t('clientInbox.bookModal.blockedTitle', 'Créneaux indisponibles pour cette date:')}
+                  </p>
+                  {blockedRangesForSelectedDate.map(slot => (
+                    <span
+                      key={slot.id}
+                      style={{
+                        fontSize: '11px',
+                        borderRadius: '999px',
+                        padding: '3px 10px',
+                        background: 'rgba(201,168,76,0.15)',
+                        color: '#C9A84C',
+                        border: '1px solid rgba(201,168,76,0.28)',
+                        width: 'fit-content',
+                      }}
+                    >
+                      {formatSlotRange(slot.start_time, slot.end_time)}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div style={{ display: 'flex', gap: '10px' }}>
@@ -553,6 +721,122 @@ export default function ClientInboxPage() {
                 }}
               >
                 {bookingSubmitting ? t('clientInbox.bookModal.submitting', 'Création...') : t('clientInbox.bookModal.submit', 'Réserver')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Unavailable Slots Modal */}
+      {showUnavailableModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,0.55)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 60,
+          }}
+          onClick={() => setShowUnavailableModal(false)}
+        >
+          <div
+            style={{
+              background: 'rgba(22,34,54,0.92)',
+              borderRadius: '14px',
+              padding: '22px',
+              maxWidth: 560,
+              width: '92%',
+              border: '1px solid rgba(201,168,76,0.25)',
+              boxShadow: '0 10px 40px rgba(0,0,0,0.22)',
+            }}
+            onClick={e => e.stopPropagation()}
+          >
+            <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#f0f4f8', marginBottom: '10px' }}>
+              {t('clientInbox.unavailableModal.title', 'Créneau indisponible')}
+            </h3>
+            <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.82)', marginBottom: '12px' }}>
+              {t('clientInbox.unavailableModal.subtitle', 'Ce créneau est déjà bloqué. Voici les périodes actuellement indisponibles :')}
+            </p>
+
+            <div
+              style={{
+                maxHeight: 280,
+                overflowY: 'auto',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+                marginBottom: '14px',
+              }}
+            >
+              {conflictUnavailableSlots.length === 0 && (
+                <div
+                  style={{
+                    border: '1px solid rgba(255,255,255,0.12)',
+                    borderRadius: '10px',
+                    padding: '12px',
+                    color: 'rgba(255,255,255,0.75)',
+                    fontSize: '13px',
+                  }}
+                >
+                  {t('clientInbox.unavailableModal.empty', 'Aucune plage indisponible trouvée pour le moment.')}
+                </div>
+              )}
+
+              {conflictUnavailableSlots.map(slot => (
+                <div
+                  key={slot.id}
+                  style={{
+                    border: '1px solid rgba(201,168,76,0.24)',
+                    borderRadius: '10px',
+                    padding: '10px 12px',
+                    background: 'rgba(201,168,76,0.10)',
+                  }}
+                >
+                  <div style={{ color: '#f0f4f8', fontSize: '13px', fontWeight: 600, marginBottom: '3px' }}>
+                    {slot.title || t('clientInbox.unavailableModal.defaultTitle', 'Indisponible')}
+                  </div>
+                  <div style={{ color: 'rgba(255,255,255,0.82)', fontSize: '12px' }}>
+                    {formatSlotRange(slot.start_time, slot.end_time)}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button
+                onClick={() => {
+                  setShowUnavailableModal(false);
+                  setShowBookingModal(true);
+                }}
+                style={{
+                  padding: '9px 12px',
+                  borderRadius: '8px',
+                  border: '1px solid rgba(201,168,76,0.30)',
+                  background: 'transparent',
+                  color: '#f0f4f8',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {t('clientInbox.unavailableModal.pickAnother', 'Choisir un autre horaire')}
+              </button>
+              <button
+                onClick={() => setShowUnavailableModal(false)}
+                style={{
+                  padding: '9px 12px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  background: '#C9A84C',
+                  color: '#fff',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                {t('clientInbox.unavailableModal.close', 'Fermer')}
               </button>
             </div>
           </div>

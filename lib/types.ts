@@ -40,6 +40,7 @@ export interface QueryRequest {
   session_id?: string;
   channel?:   Channel;
   language?:  Language;
+  history?:   { role: 'user' | 'assistant'; content: string }[];
 }
 
 export interface QueryResponse {

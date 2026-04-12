@@ -4,6 +4,33 @@ import { createServerClient } from '@/lib/supabase-server';
 
 export const runtime = 'nodejs';
 
+type UnavailableSlot = {
+  id: string;
+  title: string;
+  start_time: string;
+  end_time: string;
+  status: 'available' | 'busy';
+};
+
+async function listUnavailableSlots() {
+  const supabase = createServerClient();
+  const nowIso = new Date().toISOString();
+
+  const { data, error } = await supabase
+    .from('admin_availability')
+    .select('id, title, start_time, end_time, status')
+    .eq('status', 'busy')
+    .gte('end_time', nowIso)
+    .order('start_time', { ascending: true })
+    .limit(200);
+
+  if (error) {
+    return [] as UnavailableSlot[];
+  }
+
+  return (data ?? []) as UnavailableSlot[];
+}
+
 function buildAuthClient(req: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -17,7 +44,7 @@ function buildAuthClient(req: NextRequest) {
       getAll() {
         return req.cookies.getAll();
       },
-      setAll(_cookiesToSet) {
+      setAll() {
         // No cookie writes needed
       },
     },
@@ -40,6 +67,12 @@ export async function GET(req: NextRequest) {
     const auth = await getAuthUser(req);
     if (!auth.ok) {
       return NextResponse.json({ error: auth.error }, { status: 401 });
+    }
+
+    const view = req.nextUrl.searchParams.get('view');
+    if (view === 'unavailable') {
+      const unavailableSlots = await listUnavailableSlots();
+      return NextResponse.json(unavailableSlots);
     }
 
     const supabase = createServerClient();
@@ -79,13 +112,48 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Scheduled time is required.' }, { status: 400 });
     }
 
+    const scheduledDate = new Date(scheduled_at);
+    if (Number.isNaN(scheduledDate.getTime())) {
+      return NextResponse.json({ error: 'Scheduled time is invalid.' }, { status: 400 });
+    }
+
+    if (scheduledDate.getTime() < Date.now()) {
+      return NextResponse.json({ error: 'Scheduled time must be in the future.' }, { status: 400 });
+    }
+
     const supabase = createServerClient();
+
+    const normalizedScheduledAt = scheduledDate.toISOString();
+    const { data: overlapRows, error: overlapError } = await supabase
+      .from('admin_availability')
+      .select('id')
+      .eq('status', 'busy')
+      .lte('start_time', normalizedScheduledAt)
+      .gt('end_time', normalizedScheduledAt)
+      .limit(1);
+
+    if (overlapError) {
+      return NextResponse.json({ error: overlapError.message }, { status: 500 });
+    }
+
+    if ((overlapRows ?? []).length > 0) {
+      const unavailableSlots = await listUnavailableSlots();
+      return NextResponse.json(
+        {
+          error: 'Le créneau choisi est indisponible.',
+          code: 'UNAVAILABLE_SLOT',
+          unavailable_slots: unavailableSlots,
+        },
+        { status: 409 }
+      );
+    }
+
     const { data, error } = await supabase
       .from('client_appointments')
       .insert({
         user_id: auth.user!.id,
         title,
-        scheduled_at,
+        scheduled_at: normalizedScheduledAt,
         status: 'pending',
       })
       .select('*')
@@ -105,7 +173,7 @@ export async function POST(req: NextRequest) {
       .insert({
         user_id: auth.user!.id,
         title: `📅 Rendez-vous: ${title}`,
-        reminder_at: scheduled_at,
+        reminder_at: normalizedScheduledAt,
         status: 'pending',
       });
 
