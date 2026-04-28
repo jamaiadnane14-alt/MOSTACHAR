@@ -2,6 +2,10 @@
 
 import { useState, useRef, useCallback } from 'react';
 import AppShell from '@/components/layout/AppShell';
+import { motion } from 'framer-motion';
+import { fadeUp } from '@/lib/animations';
+import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
+import { AlertTriangle, CheckCircle2, FileText, UploadCloud } from 'lucide-react';
 
 const DOMAINS = [
   { value: 'family', label: 'Family Law', labelAr: 'قانون الأسرة' },
@@ -110,39 +114,38 @@ export default function UploadPage() {
 
   return (
     <AppShell>
-    <div style={{ flex: 1, padding: '40px 48px', overflowY: 'auto' }}>
-      {/* Header */}
-      <div style={{ marginBottom: 40 }}>
-        <div style={{
-          fontSize: 11, letterSpacing: '0.3em', color: 'var(--accent)',
-          marginBottom: 8, textTransform: 'uppercase', fontFamily: 'var(--font-mono)',
-        }}>
-          Document Ingestion
+      <div className="page-shell" style={{ padding: '32px 48px', transformStyle: 'preserve-3d', perspective: '1200px' }}>
+      <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{ marginBottom: 32, display: 'flex', alignItems: 'flex-end', transform: 'translateZ(20px)' }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+            <div style={{ width: 32, height: 32, borderRadius: 10, background: 'rgba(30,58,138,0.05)', display: 'grid', placeItems: 'center' }}>
+              <UploadCloud size={18} color="#1e3a8a" />
+            </div>
+            <AnimatedTitle text="Upload Legal PDF" style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', fontWeight: 700, color: '#1e293b' }} />
+          </div>
+          <p style={{ color: '#64748b', fontSize: 14, lineHeight: 1.6 }}>
+            PDF text will be extracted, chunked, embedded locally using{' '}
+            <span style={{ color: '#1e3a8a', fontWeight: 700 }}>all-MiniLM-L6-v2</span>, and stored
+            in Supabase for the AI agents.
+          </p>
         </div>
-        <h1 style={{
-          fontSize: 28, fontWeight: 400, letterSpacing: '-0.02em',
-          color: 'var(--white)', margin: 0, lineHeight: 1.2,
-          fontFamily: 'var(--font-display)',
-        }}>
-          Upload Legal PDF
-        </h1>
-        <p style={{ color: 'var(--muted)', fontSize: 13, marginTop: 10, lineHeight: 1.6, fontFamily: 'var(--font-body)' }}>
-          PDF text will be extracted, chunked, embedded locally using{' '}
-          <span style={{ color: 'var(--accent)' }}>all-MiniLM-L6-v2</span>, and stored
-          in Supabase for the AI agents.
-        </p>
-      </div>
+      </motion.div>
 
-      {/* Card container */}
-      <div style={{
-        maxWidth: 680,
-        background: 'var(--glass-2)',
-        backdropFilter: 'blur(20px)',
-        border: '1px solid var(--glass-border)',
-        borderRadius: 16,
-        padding: '32px',
-        boxShadow: 'var(--shadow-md)',
-      }}>
+      <motion.div
+        variants={fadeUp}
+        initial="hidden"
+        animate="visible"
+        style={{
+          maxWidth: 760,
+          background: 'rgba(255,255,255,0.82)',
+          backdropFilter: 'blur(20px)',
+          border: '1px solid rgba(0,0,0,0.06)',
+          borderRadius: 24,
+          padding: '28px',
+          boxShadow: '0 20px 50px rgba(0,0,0,0.03)',
+          transform: 'translateZ(8px)',
+        }}
+      >
         {/* Drop zone */}
         <div
           onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
@@ -150,13 +153,13 @@ export default function UploadPage() {
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
           style={{
-            border: `2px dashed ${isDragging ? 'var(--accent)' : file ? 'var(--accent-border)' : 'var(--glass-border)'}`,
-            borderRadius: 12,
+            border: `2px dashed ${isDragging ? '#1e3a8a' : file ? 'rgba(30,58,138,0.3)' : 'rgba(0,0,0,0.1)'}`,
+            borderRadius: 16,
             padding: '36px 24px',
             textAlign: 'center',
             cursor: 'pointer',
             marginBottom: 28,
-            background: isDragging ? 'var(--accent-dim)' : file ? 'rgba(201,168,76,0.03)' : 'transparent',
+            background: isDragging ? 'rgba(30,58,138,0.05)' : file ? 'rgba(30,58,138,0.03)' : '#fff',
             transition: 'all 0.2s ease',
           }}
         >
@@ -169,19 +172,21 @@ export default function UploadPage() {
           />
           {file ? (
             <div>
-              <div style={{ fontSize: 28, marginBottom: 8 }}>📄</div>
-              <div style={{ fontSize: 14, color: 'var(--accent)', fontWeight: 600, fontFamily: 'var(--font-body)' }}>{file.name}</div>
-              <div style={{ fontSize: 12, color: 'var(--muted-2)', marginTop: 4 }}>
+              <div style={{ marginBottom: 8, display: 'grid', placeItems: 'center' }}>
+                <FileText size={28} color="#1e3a8a" />
+              </div>
+              <div style={{ fontSize: 14, color: '#1e3a8a', fontWeight: 700 }}>{file.name}</div>
+              <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>
                 {(file.size / 1024 / 1024).toFixed(2)} MB · Click to change
               </div>
             </div>
           ) : (
             <div>
-              <div style={{ fontSize: 28, marginBottom: 8, opacity: 0.35 }}>⬆</div>
-              <div style={{ fontSize: 14, color: 'var(--muted)' }}>
-                Drop PDF here or <span style={{ color: 'var(--accent)', fontWeight: 500 }}>click to browse</span>
+              <div style={{ marginBottom: 8, display: 'grid', placeItems: 'center' }}><UploadCloud size={28} color="#94a3b8" /></div>
+              <div style={{ fontSize: 14, color: '#64748b' }}>
+                Drop PDF here or <span style={{ color: '#1e3a8a', fontWeight: 700 }}>click to browse</span>
               </div>
-              <div style={{ fontSize: 12, color: 'var(--muted-2)', marginTop: 4 }}>PDF files only</div>
+              <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>PDF files only</div>
             </div>
           )}
         </div>
@@ -192,7 +197,7 @@ export default function UploadPage() {
           {/* Law name */}
           <div>
             <label style={{
-              fontSize: 11, letterSpacing: '0.15em', color: 'var(--muted)',
+              fontSize: 11, letterSpacing: '0.15em', color: '#1e3a8a',
               textTransform: 'uppercase', display: 'block', marginBottom: 6,
               fontFamily: 'var(--font-mono)',
             }}>
@@ -205,16 +210,16 @@ export default function UploadPage() {
               onChange={(e) => setLawName(e.target.value)}
               style={{
                 width: '100%', boxSizing: 'border-box',
-                background: 'rgba(255,255,255,0.60)',
-                border: '1px solid var(--glass-border)',
+                background: '#fff',
+                border: '1px solid rgba(0,0,0,0.08)',
                 borderRadius: 8, padding: '10px 14px',
-                color: 'var(--white)', fontSize: 13,
+                color: '#1e293b', fontSize: 13,
                 fontFamily: 'var(--font-body)',
                 outline: 'none',
                 transition: 'border-color 0.2s',
               }}
-              onFocus={(e) => e.target.style.borderColor = 'var(--accent)'}
-              onBlur={(e) => e.target.style.borderColor = 'var(--glass-border)'}
+              onFocus={(e) => e.target.style.borderColor = '#1e3a8a'}
+              onBlur={(e) => e.target.style.borderColor = 'rgba(0,0,0,0.08)'}
             />
           </div>
 
@@ -222,7 +227,7 @@ export default function UploadPage() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             <div>
               <label style={{
-                fontSize: 11, letterSpacing: '0.15em', color: 'var(--muted)',
+                fontSize: 11, letterSpacing: '0.15em', color: '#1e3a8a',
                 textTransform: 'uppercase', display: 'block', marginBottom: 6,
                 fontFamily: 'var(--font-mono)',
               }}>
@@ -233,10 +238,10 @@ export default function UploadPage() {
                 onChange={(e) => setDomain(e.target.value)}
                 style={{
                   width: '100%',
-                  background: 'rgba(255,255,255,0.60)',
-                  border: '1px solid var(--glass-border)',
+                  background: '#fff',
+                  border: '1px solid rgba(0,0,0,0.08)',
                   borderRadius: 8, padding: '10px 14px',
-                  color: domain ? 'var(--white)' : 'var(--muted-2)', fontSize: 13,
+                  color: domain ? '#1e293b' : '#94a3b8', fontSize: 13,
                   fontFamily: 'var(--font-body)',
                   outline: 'none', cursor: 'pointer',
                 }}
@@ -252,7 +257,7 @@ export default function UploadPage() {
 
             <div>
               <label style={{
-                fontSize: 11, letterSpacing: '0.15em', color: 'var(--muted)',
+                fontSize: 11, letterSpacing: '0.15em', color: '#1e3a8a',
                 textTransform: 'uppercase', display: 'block', marginBottom: 6,
                 fontFamily: 'var(--font-mono)',
               }}>
@@ -263,10 +268,10 @@ export default function UploadPage() {
                 onChange={(e) => setLanguage(e.target.value)}
                 style={{
                   width: '100%',
-                  background: 'rgba(255,255,255,0.60)',
-                  border: '1px solid var(--glass-border)',
+                  background: '#fff',
+                  border: '1px solid rgba(0,0,0,0.08)',
                   borderRadius: 8, padding: '10px 14px',
-                  color: 'var(--white)', fontSize: 13,
+                  color: '#1e293b', fontSize: 13,
                   fontFamily: 'var(--font-body)',
                   outline: 'none', cursor: 'pointer',
                 }}
@@ -281,11 +286,11 @@ export default function UploadPage() {
           {/* Source URL */}
           <div>
             <label style={{
-              fontSize: 11, letterSpacing: '0.15em', color: 'var(--muted)',
+              fontSize: 11, letterSpacing: '0.15em', color: '#1e3a8a',
               textTransform: 'uppercase', display: 'block', marginBottom: 6,
               fontFamily: 'var(--font-mono)',
             }}>
-              Source URL <span style={{ color: 'var(--muted-2)' }}>(optional)</span>
+              Source URL <span style={{ color: '#94a3b8' }}>(optional)</span>
             </label>
             <input
               type="url"
@@ -294,15 +299,15 @@ export default function UploadPage() {
               onChange={(e) => setSourceUrl(e.target.value)}
               style={{
                 width: '100%', boxSizing: 'border-box',
-                background: 'rgba(255,255,255,0.60)',
-                border: '1px solid var(--glass-border)',
+                background: '#fff',
+                border: '1px solid rgba(0,0,0,0.08)',
                 borderRadius: 8, padding: '10px 14px',
-                color: 'var(--white)', fontSize: 13,
+                color: '#1e293b', fontSize: 13,
                 fontFamily: 'var(--font-body)',
                 outline: 'none',
               }}
-              onFocus={(e) => e.target.style.borderColor = 'var(--accent)'}
-              onBlur={(e) => e.target.style.borderColor = 'var(--glass-border)'}
+              onFocus={(e) => e.target.style.borderColor = '#1e3a8a'}
+              onBlur={(e) => e.target.style.borderColor = 'rgba(0,0,0,0.08)'}
             />
           </div>
         </div>
@@ -311,19 +316,19 @@ export default function UploadPage() {
         {isProcessing && (
           <div style={{ marginBottom: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-              <span style={{ fontSize: 11, color: 'var(--accent)', letterSpacing: '0.1em', fontFamily: 'var(--font-mono)' }}>
+              <span style={{ fontSize: 11, color: '#1e3a8a', letterSpacing: '0.1em', fontFamily: 'var(--font-mono)' }}>
                 {STATUS_MESSAGES[status]}
               </span>
-              <span style={{ fontSize: 11, color: 'var(--muted-2)', fontFamily: 'var(--font-mono)' }}>{progress}%</span>
+              <span style={{ fontSize: 11, color: '#94a3b8', fontFamily: 'var(--font-mono)' }}>{progress}%</span>
             </div>
             <div style={{
-              height: 3, background: 'var(--bg-3)', borderRadius: 2, overflow: 'hidden',
+              height: 4, background: 'rgba(0,0,0,0.06)', borderRadius: 4, overflow: 'hidden',
             }}>
               <div style={{
                 height: '100%', width: `${progress}%`,
-                background: 'linear-gradient(90deg, #c9a84c, #e4cf8e)',
+                background: 'linear-gradient(90deg, #1e3a8a, #1e40af)',
                 transition: 'width 0.4s ease',
-                boxShadow: '0 0 12px rgba(201,168,76,0.3)',
+                boxShadow: '0 0 12px rgba(30,58,138,0.25)',
                 borderRadius: 2,
               }} />
             </div>
@@ -337,10 +342,10 @@ export default function UploadPage() {
           style={{
             width: '100%',
             padding: '12px 24px',
-            background: isReady ? 'linear-gradient(135deg, #c9a84c, #e4cf8e)' : 'var(--bg-3)',
+            background: isReady ? 'linear-gradient(135deg, #1e3a8a, #1e40af)' : 'rgba(148,163,184,0.35)',
             border: 'none',
             borderRadius: 10,
-            color: isReady ? '#fff' : 'var(--muted-2)',
+            color: isReady ? '#fff' : '#64748b',
             fontSize: 13,
             fontWeight: 600,
             letterSpacing: '0.08em',
@@ -348,7 +353,7 @@ export default function UploadPage() {
             cursor: isReady ? 'pointer' : 'not-allowed',
             fontFamily: 'var(--font-body)',
             transition: 'all 0.2s ease',
-            boxShadow: isReady ? '0 4px 16px rgba(201,168,76,0.25)' : 'none',
+            boxShadow: isReady ? '0 8px 20px rgba(30,58,138,0.2)' : 'none',
           }}
         >
           {isProcessing ? STATUS_MESSAGES[status] : 'Process & Embed PDF'}
@@ -359,17 +364,17 @@ export default function UploadPage() {
           <div style={{
             marginTop: 20,
             padding: '16px 20px',
-            border: '1px solid rgba(16,185,129,0.25)',
+            border: '1px solid rgba(16,185,129,0.2)',
             borderRadius: 10,
-            background: 'rgba(16,185,129,0.06)',
+            background: 'rgba(16,185,129,0.08)',
           }}>
-            <div style={{ fontSize: 12, color: 'var(--green)', letterSpacing: '0.1em', marginBottom: 4, fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
-              ✓ SUCCESSFULLY INGESTED
+            <div style={{ fontSize: 12, color: '#166534', letterSpacing: '0.1em', marginBottom: 4, fontWeight: 700, fontFamily: 'var(--font-mono)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <CheckCircle2 size={14} /> SUCCESSFULLY INGESTED
             </div>
-            <div style={{ fontSize: 13, color: 'var(--muted)' }}>
-              <span style={{ color: 'var(--white)', fontWeight: 500 }}>{result.law_name}</span> was split into{' '}
-              <span style={{ color: 'var(--accent)', fontWeight: 600 }}>{result.chunks} chunks</span> and stored in{' '}
-              <span style={{ color: 'var(--white)', fontWeight: 500 }}>legal_chunks</span>.
+            <div style={{ fontSize: 13, color: '#334155' }}>
+              <span style={{ color: '#1e293b', fontWeight: 600 }}>{result.law_name}</span> was split into{' '}
+              <span style={{ color: '#1e3a8a', fontWeight: 700 }}>{result.chunks} chunks</span> and stored in{' '}
+              <span style={{ color: '#1e293b', fontWeight: 600 }}>legal_chunks</span>.
             </div>
           </div>
         )}
@@ -379,31 +384,31 @@ export default function UploadPage() {
           <div style={{
             marginTop: 20,
             padding: '16px 20px',
-            border: '1px solid rgba(239,68,68,0.25)',
+            border: '1px solid rgba(239,68,68,0.2)',
             borderRadius: 10,
-            background: 'rgba(239,68,68,0.06)',
+            background: 'rgba(239,68,68,0.08)',
           }}>
-            <div style={{ fontSize: 12, color: 'var(--danger)', letterSpacing: '0.1em', marginBottom: 4, fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
-              ✗ ERROR
+            <div style={{ fontSize: 12, color: '#b91c1c', letterSpacing: '0.1em', marginBottom: 4, fontWeight: 700, fontFamily: 'var(--font-mono)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <AlertTriangle size={14} /> ERROR
             </div>
-            <div style={{ fontSize: 13, color: 'var(--muted)' }}>{errorMsg}</div>
+            <div style={{ fontSize: 13, color: '#334155' }}>{errorMsg}</div>
           </div>
         )}
-      </div>
+      </motion.div>
 
       {/* Footer note */}
       <div style={{
-        maxWidth: 680,
+        maxWidth: 760,
         marginTop: 24,
-        fontSize: 11, color: 'var(--muted-2)', lineHeight: 1.7,
+        fontSize: 11, color: '#94a3b8', lineHeight: 1.7,
         fontFamily: 'var(--font-mono)',
       }}>
-        Embeddings are generated locally using <span style={{ color: 'var(--muted)' }}>Xenova/all-MiniLM-L6-v2</span> (384-dim).
+        Embeddings are generated locally using <span style={{ color: '#64748b' }}>Xenova/all-MiniLM-L6-v2</span> (384-dim).
         No data is sent to any external API during embedding.
-        Vectors are stored in <span style={{ color: 'var(--muted)' }}>legal_chunks</span> and queried by n8n agents via{' '}
-        <span style={{ color: 'var(--muted)' }}>match_legal_chunks()</span>.
+        Vectors are stored in <span style={{ color: '#64748b' }}>legal_chunks</span> and queried by n8n agents via{' '}
+        <span style={{ color: '#64748b' }}>match_legal_chunks()</span>.
       </div>
-    </div>
+      </div>
     </AppShell>
   );
 }

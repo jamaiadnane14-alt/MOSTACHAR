@@ -31,8 +31,9 @@ export default function RegisterPage() {
         idNumber,
       });
       setSuccess(true);
-    } catch (err: any) {
-      setError(err.message || 'Erreur lors de la création du compte.');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Erreur lors de la création du compte.';
+      setError(message || 'Erreur lors de la création du compte.');
     } finally {
       setLoading(false);
     }

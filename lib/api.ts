@@ -1,4 +1,4 @@
-import type { QueryRequest, QueryResponse, DashboardStats, LawSource, CaseLog } from './types';
+import type { QueryRequest, QueryResponse, DashboardStats, LawSource } from './types';
 
 const N8N_WEBHOOK = process.env.NEXT_PUBLIC_N8N_WEBHOOK_URL || '';
 

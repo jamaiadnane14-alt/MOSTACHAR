@@ -1,12 +1,12 @@
 'use client';
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { signIn } from '@/lib/auth';
 import type { User } from '@/lib/auth';
 import { getBrowserClient } from '@/lib/supabase-browser';
-import ScalesOfJustice from '@/components/icons/ScalesOfJustice';
 
 export default function ClientLoginPage() {
   const router  = useRouter();
@@ -34,8 +34,9 @@ export default function ClientLoginPage() {
       await signIn(email, password);
       const next = new URLSearchParams(window.location.search).get('next') || '/client/chat';
       router.replace(next);
-    } catch (err: any) {
-      setError(err.message || t('login.error', 'Identifiants incorrects.'));
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : '';
+      setError(message || t('login.error', 'Identifiants incorrects.'));
     } finally {
       setLoading(false);
     }
@@ -52,7 +53,7 @@ export default function ClientLoginPage() {
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: '36px' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
-            <img src="/images/app-logo.svg" alt="Al Moustachaar" style={{ height: 64, width: 'auto' }} />
+            <Image src="/images/app-logo.svg" alt="Al Moustachaar" width={6528} height={2724} priority style={{ height: 64, width: 'auto' }} />
           </div>
           <p style={{ fontSize: '13.5px', color: 'rgba(255,255,255,0.75)', marginTop: '12px' }}>
             {t('login.subtitle', 'Connectez-vous pour accéder à votre espace')}

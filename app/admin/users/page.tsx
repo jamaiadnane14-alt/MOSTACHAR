@@ -7,6 +7,7 @@ import { getBrowserClient } from '@/lib/supabase-browser';
 import { motion } from 'framer-motion';
 import { fadeUp, staggerContainer } from '@/lib/animations';
 import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
+import { User, Search, ChevronRight } from 'lucide-react';
 
 interface UserStat {
   id:                   string;
@@ -28,36 +29,18 @@ interface UserStat {
 }
 
 interface ProfileRow {
-  id: string;
-  email: string | null;
-  full_name: string;
-  business_context: string | null;
-  phone: string | null;
-  city: string | null;
-  id_number: string | null;
-  profession: string | null;
-  preferred_language: 'fr' | 'ar' | null;
-  primary_legal_need: string | null;
-  role: string;
-  plan: string;
-  created_at: string;
+  id: string; email: string | null; full_name: string; business_context: string | null;
+  phone: string | null; city: string | null; id_number: string | null; profession: string | null;
+  preferred_language: 'fr' | 'ar' | null; primary_legal_need: string | null; role: string; plan: string; created_at: string;
 }
 
-interface ConversationRow {
-  user_id: string;
-  message_count: number | null;
-  updated_at: string;
-}
+interface ConversationRow { user_id: string; message_count: number | null; updated_at: string; }
+type ConversationAggregate = Record<string, { count: number; totalMessages: number; lastActive: string | null }>;
 
-const PLAN_COLORS: Record<string, string> = {
-  free:       'rgba(100,116,139,0.18)',
-  pro:        'rgba(201,168,76,0.18)',
-  enterprise: 'rgba(99,102,241,0.18)',
-};
-const PLAN_TEXT: Record<string, string> = {
-  free:       'rgba(100,116,139,0.85)',
-  pro:        '#C9A84C',
-  enterprise: 'rgba(165,180,252,0.90)',
+const PLAN_THEME: Record<string, { bg: string; text: string; border: string }> = {
+  free:       { bg: 'rgba(100,116,139,0.06)', text: '#64748b', border: 'rgba(100,116,139,0.1)' },
+  pro:        { bg: 'rgba(201,168,76,0.08)',  text: '#854d0e', border: 'rgba(201,168,76,0.2)' },
+  enterprise: { bg: 'rgba(30,58,138,0.06)',   text: '#1e3a8a', border: 'rgba(30,58,138,0.15)' },
 };
 
 function timeAgo(date: string | null) {
@@ -81,287 +64,193 @@ export default function AdminUsersPage() {
   useEffect(() => {
     const loadUsers = async () => {
       const db = getBrowserClient();
+      const { data: viewData, error: viewError } = await db.from('admin_user_stats').select('*').order('last_active', { ascending: false, nullsFirst: false });
+      if (!viewError && viewData) { setUsers(viewData as UserStat[]); setLoading(false); return; }
 
-      const { data: viewData, error: viewError } = await db
-        .from('admin_user_stats')
-        .select('*')
-        .order('last_active', { ascending: false, nullsFirst: false });
+      const { data: profileRows, error: profileError } = await db.from('profiles').select('*').neq('role', 'admin');
+      if (profileError || !profileRows) { setUsers([]); setLoadWarning('Erreur de chargement des profils.'); setLoading(false); return; }
 
-      if (!viewError && viewData) {
-        setUsers(viewData as UserStat[]);
-        setLoading(false);
-        return;
-      }
-
-      const { data: profileRows, error: profileError } = await db
-        .from('profiles')
-        .select('id, email, full_name, business_context, phone, city, id_number, profession, preferred_language, primary_legal_need, role, plan, created_at')
-        .neq('role', 'admin');
-
-      if (profileError || !profileRows) {
-        setUsers([]);
-        setLoadWarning('Impossible de charger les utilisateurs. Vérifiez la migration SQL (vue admin_user_stats).');
-        setLoading(false);
-        return;
-      }
-
-      const rows = profileRows as ProfileRow[];
-
-      const userIds = rows.map((row: ProfileRow) => row.id);
-      let conversationsByUser: Record<string, { count: number; totalMessages: number; lastActive: string | null }> = {};
+      const profileList = profileRows as ProfileRow[];
+      const userIds = profileList.map((row: ProfileRow) => row.id);
+      let conversationsByUser: ConversationAggregate = {};
 
       if (userIds.length > 0) {
-        const { data: convRows } = await db
-          .from('conversations')
-          .select('user_id, message_count, updated_at')
-          .in('user_id', userIds);
-
-        conversationsByUser = ((convRows ?? []) as ConversationRow[]).reduce((acc, row: ConversationRow) => {
+        const { data: convRows } = await db.from('conversations').select('user_id, message_count, updated_at').in('user_id', userIds);
+        conversationsByUser = ((convRows ?? []) as ConversationRow[]).reduce((acc, row) => {
           const userId = row.user_id;
-          const prev = acc[userId] ?? { count: 0, totalMessages: 0, lastActive: null as string | null };
-          const updatedAt = row.updated_at;
-
+          const prev = acc[userId] ?? { count: 0, totalMessages: 0, lastActive: null };
           acc[userId] = {
             count: prev.count + 1,
             totalMessages: prev.totalMessages + (row.message_count ?? 0),
-            lastActive: !prev.lastActive || new Date(updatedAt) > new Date(prev.lastActive) ? updatedAt : prev.lastActive,
+            lastActive: !prev.lastActive || new Date(row.updated_at) > new Date(prev.lastActive) ? row.updated_at : prev.lastActive,
           };
           return acc;
-        }, {} as Record<string, { count: number; totalMessages: number; lastActive: string | null }>);
+        }, {} as ConversationAggregate);
       }
 
-      const mapped = rows.map((row: ProfileRow): UserStat => {
-        const convoStats = conversationsByUser[row.id] ?? { count: 0, totalMessages: 0, lastActive: null };
-        return {
-          id: row.id,
-          email: row.email,
-          full_name: row.full_name || '',
-          business_context: row.business_context ?? null,
-          phone: row.phone ?? null,
-          city: row.city ?? null,
-          id_number: row.id_number ?? null,
-          profession: row.profession ?? null,
-          preferred_language: row.preferred_language ?? null,
-          primary_legal_need: row.primary_legal_need ?? null,
-          role: row.role || 'client',
-          plan: row.plan || 'free',
-          created_at: row.created_at,
-          conversation_count: convoStats.count,
-          total_messages: convoStats.totalMessages,
-          last_active: convoStats.lastActive,
-        };
+      const mapped = profileList.map((row: ProfileRow) => {
+        const stats = conversationsByUser[row.id] ?? { count: 0, totalMessages: 0, lastActive: null };
+        return { ...row, conversation_count: stats.count, total_messages: stats.totalMessages, last_active: stats.lastActive };
       });
-
-      mapped.sort((a, b) => {
-        if (!a.last_active && !b.last_active) return 0;
-        if (!a.last_active) return 1;
-        if (!b.last_active) return -1;
-        return new Date(b.last_active).getTime() - new Date(a.last_active).getTime();
-      });
-
-      setUsers(mapped);
-      setLoadWarning('La vue admin_user_stats n\'est pas disponible, affichage via chargement de secours.');
-      if (viewError) {
-        console.warn('admin_user_stats fallback:', viewError.message);
-      }
+      mapped.sort((a, b) => (new Date(b.last_active || 0).getTime() - new Date(a.last_active || 0).getTime()));
+      setUsers(mapped as UserStat[]);
       setLoading(false);
     };
-
     loadUsers();
   }, []);
 
   const filtered = users.filter(u => {
     const q = search.trim().toLowerCase();
-    const matchSearch = !q || [
-      u.full_name,
-      u.email,
-      u.phone,
-      u.city,
-      u.preferred_language,
-      u.primary_legal_need,
-    ].some(v => (v || '').toLowerCase().includes(q));
+    const matchSearch = !q || [u.full_name, u.email, u.phone, u.city].some(v => (v || '').toLowerCase().includes(q));
     const matchFilter = filter === 'all' || u.plan === filter;
     return matchSearch && matchFilter;
   });
 
   return (
     <AppShell>
-      <div className="page-shell">
-
-        {/* Header */}
-        <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{ marginBottom: '28px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
+      <div className="page-shell" style={{ padding: '32px 48px', transformStyle: 'preserve-3d', perspective: '1200px' }}>
+        
+        {/* Header Section */}
+        <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{ marginBottom: '32px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', transform: 'translateZ(20px)', flexWrap: 'wrap', gap: '16px' }}>
           <div>
-            <AnimatedTitle text={t('users.title', 'Utilisateurs')} className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 400, letterSpacing: '0.04em', marginBottom: '4px' }} />
-            <p style={{ fontSize: '12.5px', color: 'rgba(201,168,76,0.55)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+              <div style={{ width: 32, height: 32, borderRadius: 10, background: 'rgba(30, 58, 138, 0.05)', display: 'grid', placeItems: 'center' }}>
+                <User size={18} color="#1e3a8a" />
+              </div>
+              <AnimatedTitle text={t('users.title', 'Utilisateurs')} style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', fontWeight: 700, color: '#1e293b' }} />
+            </div>
+            <p style={{ fontSize: '14px', color: '#64748b', fontFamily: 'var(--font-body)' }}>
               {t('users.registeredClients', '{{count}} clients enregistrés', { count: users.length })}
             </p>
           </div>
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-            {/* Search */}
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder={t('users.search', 'Rechercher…')}
-              className="input-glow"
-              style={{
-                padding: '8px 14px', borderRadius: '10px', outline: 'none',
-                background: 'rgba(22,34,54,0.80)', border: '1px solid rgba(201,168,76,0.20)',
-                color: '#e8ecf2', fontSize: '12.5px',
-                fontFamily: 'var(--font-body)', width: '180px',
-              }}
-              onFocus={e => (e.target.style.borderColor = 'rgba(201,168,76,0.50)')}
-              onBlur={e  => (e.target.style.borderColor = 'rgba(201,168,76,0.20)')}
-            />
-            {/* Plan filter */}
-            {(['all','free','pro','enterprise'] as const).map(f => (
-              <button key={f} onClick={() => setFilter(f)} style={{
-                padding: '7px 14px', borderRadius: '8px', cursor: 'pointer',
-                fontSize: '12px', fontWeight: 500,
-                background: filter === f ? 'rgba(201,168,76,0.18)' : 'rgba(22,34,54,0.60)',
-                border: `1px solid ${filter === f ? 'rgba(201,168,76,0.40)' : 'rgba(255,255,255,0.08)'}`,
-                color: filter === f ? '#C9A84C' : 'rgba(255,255,255,0.85)',
-                transition: 'all 0.15s',
-              }}>
-                {f === 'all' ? t('documents.filters.all', 'Tous') : f.toUpperCase()}
-              </button>
-            ))}
+
+          <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            {/* Elegant Search */}
+            <div style={{ position: 'relative' }}>
+              <Search size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+              <input
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder={t('users.search', 'Rechercher…')}
+                style={{
+                  padding: '10px 14px 10px 36px', borderRadius: 12, outline: 'none',
+                  background: '#fff', border: '1px solid rgba(0,0,0,0.06)',
+                  color: '#1e293b', fontSize: '13px',
+                  fontFamily: 'var(--font-body)', width: '220px', maxWidth: '100%',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
+                  transition: 'all 0.2s'
+                }}
+              />
+            </div>
+            {/* Filter Pills */}
+            <div style={{ display: 'flex', background: 'rgba(0,0,0,0.03)', padding: 4, borderRadius: 12, gap: 2 }}>
+              {(['all','free','pro','enterprise'] as const).map(f => (
+                <button key={f} onClick={() => setFilter(f)} style={{
+                  padding: '6px 12px', borderRadius: 9, cursor: 'pointer',
+                  fontSize: '11px', fontWeight: 700, border: 'none',
+                  background: filter === f ? '#fff' : 'transparent',
+                  color: filter === f ? '#1e3a8a' : '#64748b',
+                  boxShadow: filter === f ? '0 2px 6px rgba(0,0,0,0.05)' : 'none',
+                  transition: 'all 0.2s',
+                }}>
+                  {f === 'all' ? 'TOUS' : f.toUpperCase()}
+                </button>
+              ))}
+            </div>
           </div>
         </motion.div>
 
         {loadWarning && (
-          <div style={{
-            marginBottom: '12px',
-            padding: '10px 12px',
+          <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{
+            marginBottom: '16px',
+            padding: '10px 14px',
             borderRadius: '10px',
-            border: '1px solid rgba(201,168,76,0.25)',
-            background: 'rgba(201,168,76,0.08)',
-            color: '#e8ecf2',
-            fontSize: '12px',
+            border: '1px solid rgba(245, 158, 11, 0.35)',
+            background: 'rgba(245, 158, 11, 0.12)',
+            color: '#854d0e',
+            fontSize: '13px',
+            fontWeight: 600,
           }}>
             {loadWarning}
-          </div>
+          </motion.div>
         )}
 
-        {/* Table */}
+        {/* Content Table */}
         <motion.div variants={staggerContainer} initial="hidden" animate="visible" style={{
-          background: 'rgba(22,34,54,0.70)', border: '1px solid rgba(201,168,76,0.12)',
-          borderRadius: '16px', backdropFilter: 'blur(20px)', overflow: 'hidden',
+          background: '#ffffff',
+          border: '1px solid rgba(0,0,0,0.05)', borderRadius: '24px', 
+            overflowX: 'auto', overflowY: 'hidden', boxShadow: '0 20px 50px rgba(0,0,0,0.03)',
+          transform: 'translateZ(10px)'
         }}>
-          {/* Table header */}
+            <div style={{ minWidth: 860 }}>
+          {/* Table Head */}
           <div style={{
-            display: 'grid',
-            gridTemplateColumns: '2fr 1fr 1fr 80px 80px 90px 60px',
-            padding: '10px 20px',
-            borderBottom: '1px solid rgba(201,168,76,0.10)',
-            fontSize: '10.5px', fontWeight: 600,
-            color: 'rgba(201,168,76,0.55)', letterSpacing: '0.08em',
+            display: 'grid', gridTemplateColumns: '2.5fr 1fr 1.2fr 100px 100px 120px 40px',
+            padding: '16px 28px', borderBottom: '1px solid rgba(0,0,0,0.03)',
+            fontSize: '11px', fontWeight: 800, color: '#1e3a8a', letterSpacing: '0.1em',
+            background: 'rgba(0,0,0,0.01)'
           }}>
-            <span>{t('users.tableHeaders.user', 'UTILISATEUR')}</span>
-            <span>{t('users.tableHeaders.plan', 'PLAN')}</span>
-            <span>{t('users.tableHeaders.lastActive', 'DERNIER ACTIF')}</span>
-            <span style={{ textAlign: 'center' }}>{t('users.tableHeaders.convos', 'CONVOS')}</span>
-            <span style={{ textAlign: 'center' }}>{t('users.tableHeaders.messages', 'MESSAGES')}</span>
-            <span>{t('users.tableHeaders.registeredOn', 'INSCRIT LE')}</span>
+            <span>UTILISATEUR</span>
+            <span>OFFRE</span>
+            <span>DERNIÈRE ACTIVITÉ</span>
+            <span style={{ textAlign: 'center' }}>CONVOS</span>
+            <span style={{ textAlign: 'center' }}>MESSAGES</span>
+            <span>INSCRIPTION</span>
             <span></span>
           </div>
 
-          {loading && (
-            <div style={{ padding: '40px', textAlign: 'center', color: 'rgba(201,168,76,0.45)', fontSize: '13px' }}>
-              Chargement…
+            <div style={{ maxHeight: 'calc(100vh - 300px)', overflowY: 'auto', background: '#ffffff' }} className="chat-scroll">
+            {loading ? (
+              <div style={{ padding: '60px', textAlign: 'center', color: '#94a3b8' }}>Chargement des dossiers…</div>
+            ) : filtered.length === 0 ? (
+              <div style={{ padding: '60px', textAlign: 'center', color: '#94a3b8' }}>Aucun client trouvé.</div>
+            ) : filtered.map((u) => {
+              const theme = PLAN_THEME[u.plan] || PLAN_THEME.free;
+              return (
+                <motion.div
+                  key={u.id}
+                  variants={fadeUp}
+                  whileHover={{ backgroundColor: '#f8fafc' }}
+                  onClick={() => router.push(`/admin/users/${u.id}`)}
+                  style={{
+                    display: 'grid', gridTemplateColumns: '2.5fr 1fr 1.2fr 100px 100px 120px 40px',
+                    padding: '16px 28px', alignItems: 'center', cursor: 'pointer',
+                    borderBottom: '1px solid rgba(0,0,0,0.02)', transition: 'all 0.2s',
+                    background: '#ffffff'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div style={{
+                      width: 40, height: 40, borderRadius: 12, 
+                      background: `linear-gradient(135deg, ${theme.text}, #1e293b)`,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontSize: '13px', fontWeight: 800, color: '#fff', boxShadow: '0 4px 10px rgba(0,0,0,0.1)'
+                    }}>
+                      {u.full_name ? u.full_name.charAt(0).toUpperCase() : 'U'}
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: '15px', fontWeight: 700, color: '#1e293b' }}>{u.full_name || 'Sans nom'}</div>
+                      <div style={{ fontSize: '12px', color: '#64748b' }}>{u.email}</div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <span style={{ 
+                      padding: '4px 10px', borderRadius: 8, fontSize: '10px', fontWeight: 800,
+                      background: theme.bg, color: theme.text, border: `1px solid ${theme.border}`
+                    }}>{u.plan.toUpperCase()}</span>
+                  </div>
+
+                  <span style={{ fontSize: '13px', color: '#4b5563', fontWeight: 500 }}>{timeAgo(u.last_active)}</span>
+                  <span style={{ fontSize: '14px', color: '#1e293b', fontWeight: 700, textAlign: 'center' }}>{u.conversation_count}</span>
+                  <span style={{ fontSize: '14px', color: '#1e293b', fontWeight: 700, textAlign: 'center' }}>{u.total_messages}</span>
+                  <span style={{ fontSize: '12px', color: '#94a3b8' }}>{new Date(u.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                  <ChevronRight size={16} color="#cbd5e1" />
+                </motion.div>
+              );
+            })}
+          </div>
             </div>
-          )}
-
-          {!loading && filtered.length === 0 && (
-            <div style={{ padding: '40px', textAlign: 'center', color: 'rgba(255,255,255,0.40)', fontSize: '13px' }}>
-              Aucun utilisateur trouvé
-            </div>
-          )}
-
-          {filtered.map((u, i) => (
-            <motion.div
-              key={u.id}
-              variants={fadeUp}
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '2fr 1fr 1fr 80px 80px 90px 60px',
-                padding: '12px 20px',
-                borderBottom: i < filtered.length - 1 ? '1px solid rgba(201,168,76,0.08)' : 'none',
-                alignItems: 'center',
-                transition: 'background 0.15s', cursor: 'pointer',
-              }}
-              onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'rgba(212,175,55,0.04)'}
-              onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}
-              onClick={() => router.push(`/admin/users/${u.id}`)}
-            >
-              {/* Name */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                <div style={{
-                  width: 32, height: 32, borderRadius: '50%', flexShrink: 0,
-                  background: 'radial-gradient(circle, rgba(201,168,76,0.15), rgba(13,27,62,0.88))',
-                  border: '1px solid rgba(201,168,76,0.25)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: '11px', fontWeight: 700, color: '#C9A84C',
-                }}>
-                  {u.full_name ? u.full_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : 'U'}
-                </div>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: '13px', fontWeight: 500, color: '#e8ecf2', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {u.full_name || '—'}
-                  </div>
-                  <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {u.email || 'Email non renseigné'}
-                  </div>
-                  <div style={{ fontSize: '10.5px', color: 'rgba(255,255,255,0.35)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {[
-                      u.phone,
-                      u.city,
-                      u.preferred_language === 'ar' ? 'Arabe' : u.preferred_language === 'fr' ? 'Français' : null,
-                      u.primary_legal_need,
-                    ].filter(Boolean).join(' • ') || t('users.profileIncomplete', 'Profil incomplet')}
-                  </div>
-                </div>
-              </div>
-
-              {/* Plan */}
-              <div>
-                <span style={{
-                  padding: '3px 9px', borderRadius: '6px', fontSize: '11px', fontWeight: 600,
-                  background: PLAN_COLORS[u.plan] || PLAN_COLORS.free,
-                  color: PLAN_TEXT[u.plan] || PLAN_TEXT.free,
-                }}>
-                  {u.plan.toUpperCase()}
-                </span>
-                {u.role === 'admin' && (
-                  <span style={{ marginLeft: '6px', padding: '2px 7px', borderRadius: '5px', fontSize: '10px', fontWeight: 600, background: 'rgba(99,102,241,0.15)', color: 'rgba(165,180,252,0.85)' }}>
-                    ADMIN
-                  </span>
-                )}
-              </div>
-
-              {/* Last active */}
-              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.50)' }}>
-                {timeAgo(u.last_active)}
-              </span>
-
-              {/* Conversations */}
-              <span style={{ fontSize: '13px', fontWeight: 500, color: '#e8ecf2', textAlign: 'center' }}>
-                {u.conversation_count}
-              </span>
-
-              {/* Messages */}
-              <span style={{ fontSize: '13px', fontWeight: 500, color: '#e8ecf2', textAlign: 'center' }}>
-                {u.total_messages}
-              </span>
-
-              {/* Created */}
-              <span style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.45)' }}>
-                {new Date(u.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: '2-digit' })}
-              </span>
-
-              {/* Arrow */}
-              <span style={{ fontSize: '14px', color: 'rgba(201,168,76,0.30)', textAlign: 'right' }}>›</span>
-            </motion.div>
-          ))}
         </motion.div>
 
       </div>

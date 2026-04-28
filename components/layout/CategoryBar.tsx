@@ -17,8 +17,14 @@ interface CategoryBarProps {
 export default function CategoryBar({ active, onChange }: CategoryBarProps) {
   return (
     <div style={{
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      gap: 6, padding: '0 60px', marginTop: 8,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 4,
+      padding: '0 14px',
+      marginTop: 4,
+      overflowX: 'auto',
+      scrollbarWidth: 'none',
     }}
     className="category-bar"
     >
@@ -30,11 +36,11 @@ export default function CategoryBar({ active, onChange }: CategoryBarProps) {
             onClick={() => onChange(i)}
             style={{
               display: 'flex', alignItems: 'center', gap: 6,
-              padding: '7px 18px', borderRadius: 50,
-              background: isActive ? 'rgba(22,34,54,0.90)' : 'transparent',
+              padding: '5px 11px', borderRadius: 999,
+              background: isActive ? 'rgba(22,34,54,0.85)' : 'transparent',
               border: `1px solid ${isActive ? 'rgba(201,168,76,0.3)' : 'transparent'}`,
               color: isActive ? '#e4cf8e' : '#888888',
-              fontSize: 12.5, fontFamily: "'DM Sans', sans-serif", fontWeight: 500,
+              fontSize: 11.5, fontFamily: "'DM Sans', sans-serif", fontWeight: 500,
               cursor: 'pointer', transition: 'all 0.25s', whiteSpace: 'nowrap',
             }}
             onMouseEnter={e => {

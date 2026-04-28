@@ -14,8 +14,9 @@ export function useConversations() {
     try {
       const data = await listConversations();
       setConversations(data);
-    } catch (e: any) {
-      setError(e.message ?? 'Erreur de chargement');
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : 'Erreur de chargement';
+      setError(message);
     } finally {
       setLoading(false);
     }

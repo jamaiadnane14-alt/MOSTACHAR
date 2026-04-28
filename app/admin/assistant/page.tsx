@@ -1,32 +1,35 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bot, Cog, Info, Search, UserRound } from 'lucide-react';
+import { Bot, Cog, Search, UserRound, Calendar, History, Sparkles, X, ChevronRight, MessageSquare } from 'lucide-react';
 import AppShell from '@/components/layout/AppShell';
 import { getBrowserClient } from '@/lib/supabase-browser';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { fadeUp, staggerContainer } from '@/lib/animations';
 import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
 
 function getPromptGroups(t: (key: string, fallback: string) => string) {
   return [
     {
-      title: t('assistant.sections.users', 'Utilisateurs'),
+      title: 'Priorités',
+      icon: <Sparkles size={16} />,
       prompts: [
         'Quels utilisateurs ont besoin d\'un suivi urgent aujourd\'hui ?',
         'Donne-moi les 5 risques clients les plus prioritaires.',
       ],
     },
     {
-      title: t('assistant.sections.conversationsDossiers', 'Conversations & Dossiers'),
+      title: 'Gestion',
+      icon: <Calendar size={16} />,
       prompts: [
         'Propose un plan d\'appointments pour les dossiers en attente.',
         'Quels dossiers doivent passer en status "in_review" ?',
       ],
     },
     {
-      title: t('assistant.sections.analytics', 'Analytiques'),
+      title: 'Business',
+      icon: <History size={16} />,
       prompts: ['Fais un résumé business (activité, charge, signaux) de la semaine.'],
     },
   ];
@@ -39,17 +42,7 @@ interface AssistantLogRow {
   user_id: string | null;
   query: string;
   response: string;
-  actions: unknown;
-  created_at: string;
-}
-
-interface UserReminder {
-  id: string;
-  user_id: string;
-  title: string;
-  notes: string | null;
-  reminder_at: string;
-  status: ReminderStatus;
+  actions: any[];
   created_at: string;
 }
 
@@ -60,54 +53,28 @@ interface ClientLite {
 }
 
 interface AssistantMeta {
-  persistRequested?: boolean;
-  actionsDetected?: number;
-  users?: number;
-  conversations?: number;
-  messages?: number;
-  handoffs?: number;
-  caseNotes?: number;
-  appointments?: number;
   provider?: string;
   model?: string;
-  scopedUserId?: string | null;
-  logSaved?: boolean;
   remindersCreated?: number;
-  persistenceWarning?: string;
-}
-
-function timeAgo(date: string) {
-  const diff = (Date.now() - new Date(date).getTime()) / 1000;
-  if (diff < 60) return 'a l\'instant';
-  if (diff < 3600)  return `${Math.floor(diff / 60)} min`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
-  return new Date(date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
-}
-
-function formatDateTime(date: string) {
-  return new Date(date).toLocaleString('fr-FR', {
-    day: '2-digit', month: 'short',
-    hour: '2-digit', minute: '2-digit',
-  });
 }
 
 export default function AssistantPage() {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [targetUserId, setTargetUserId] = useState('');
-  const [persistJournal, setPersistJournal] = useState(true);
   const [clientSearch, setClientSearch] = useState('');
   const [clientMatches, setClientMatches] = useState<ClientLite[]>([]);
   const [clientSearching, setClientSearching] = useState(false);
 
   const [response, setResponse] = useState('');
+  const [actions, setActions] = useState<any[]>([]);
   const [responseMeta, setResponseMeta] = useState<AssistantMeta | null>(null);
-  const [showMeta, setShowMeta] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [logs, setLogs] = useState<AssistantLogRow[]>([]);
   const [clientDirectory, setClientDirectory] = useState<Record<string, ClientLite>>({});
+  const [showHistory, setShowHistory] = useState(false);
 
   const loadHistory = useCallback(async () => {
     const db = getBrowserClient();
@@ -115,495 +82,335 @@ export default function AssistantPage() {
       .from('assistant_user_logs')
       .select('id, user_id, query, response, actions, created_at')
       .order('created_at', { ascending: false })
-      .limit(40);
+      .limit(20);
 
     const nextLogs = !logsError ? ((logsData ?? []) as AssistantLogRow[]) : [];
     setLogs(nextLogs);
 
     const userIds = new Set<string>();
-    for (const row of nextLogs) {
-      if (row.user_id) userIds.add(row.user_id);
-    }
+    for (const row of nextLogs) if (row.user_id) userIds.add(row.user_id);
 
     if (userIds.size > 0) {
-      const { data: usersData } = await db
-        .from('profiles')
-        .select('id, full_name, email')
-        .in('id', Array.from(userIds));
-
-      if (usersData && usersData.length > 0) {
+      const { data: usersData } = await db.from('profiles').select('id, full_name, email').in('id', Array.from(userIds));
+      if (usersData) {
         setClientDirectory(prev => {
           const next = { ...prev };
-          for (const row of usersData as ClientLite[]) {
-            next[row.id] = row;
-          }
+          for (const row of usersData as ClientLite[]) next[row.id] = row;
           return next;
         });
       }
     }
   }, []);
 
-  useEffect(() => {
-    loadHistory();
-  }, [loadHistory]);
+  useEffect(() => { loadHistory(); }, [loadHistory]);
 
   useEffect(() => {
     const term = clientSearch.trim();
-    if (term.length < 2) {
-      setClientMatches([]);
-      setClientSearching(false);
-      return;
-    }
-
-    let canceled = false;
-
+    if (term.length < 2 || targetUserId) { setClientMatches([]); return; }
     const timer = setTimeout(async () => {
       setClientSearching(true);
-
-      const safeTerm = term.replace(/[,]/g, ' ').replace(/[%_]/g, '');
-      const pattern = `%${safeTerm}%`;
-
-      const { data, error: searchError } = await getBrowserClient()
+      const { data } = await getBrowserClient()
         .from('profiles')
         .select('id, full_name, email')
         .eq('role', 'client')
-        .or(`full_name.ilike.${pattern},email.ilike.${pattern},id.ilike.${pattern}`)
-        .limit(8);
-
-      if (canceled) return;
-
-      if (searchError) {
-        setClientMatches([]);
-        setClientSearching(false);
-        return;
-      }
-
-      const rows = (data ?? []) as ClientLite[];
-      setClientMatches(rows);
-      setClientDirectory(prev => {
-        const next = { ...prev };
-        for (const row of rows) {
-          next[row.id] = row;
-        }
-        return next;
-      });
-
+        .or(`full_name.ilike.%${term}%,email.ilike.%${term}%`)
+        .limit(5);
+      setClientMatches((data ?? []) as ClientLite[]);
       setClientSearching(false);
-    }, 220);
-
-    return () => {
-      canceled = true;
-      clearTimeout(timer);
-    };
-  }, [clientSearch]);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [clientSearch, targetUserId]);
 
   const handleAsk = async () => {
-    const cleanedQuery = query.trim();
-    if (!cleanedQuery || loading) return;
-
-    setLoading(true);
-    setError(null);
-
+    if (!query.trim() || loading) return;
+    setLoading(true); setError(null);
     try {
-      const scopedUserId = targetUserId.trim();
       const res = await fetch('/api/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          query: cleanedQuery,
-          persist: persistJournal,
-          ...(scopedUserId ? { targetUserId: scopedUserId } : {}),
-        }),
+        body: JSON.stringify({ query, targetUserId, persist: true }),
       });
-
-      const data = (await res.json()) as {
-        response?: string;
-        error?: string;
-        details?: string;
-        meta?: AssistantMeta;
-      };
-
-      if (!res.ok) {
-        throw new Error(data.details ? `${data.error || 'Le service assistant est indisponible.'} (${data.details})` : data.error || 'Le service assistant est indisponible.');
-      }
-
-      if (typeof data.response !== 'string') {
-        throw new Error('Réponse assistant invalide.');
-      }
-
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erreur assistant');
       setResponse(data.response);
-      setResponseMeta(data.meta ?? null);
-      setShowMeta(true);
+      setActions(data.actions || []);
+      setResponseMeta(data.meta || null);
+      loadHistory();
+    } catch (err: any) { setError(err.message); }
+    finally { setLoading(false); }
+  };
 
-      if (persistJournal) {
-        await loadHistory();
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erreur inconnue.');
-    } finally {
-      setLoading(false);
+  const selectLog = (log: AssistantLogRow) => {
+    setQuery(log.query);
+    setResponse(log.response);
+    setActions(log.actions || []);
+    setTargetUserId(log.user_id || '');
+    if (log.user_id && clientDirectory[log.user_id]) {
+        setClientSearch(clientDirectory[log.user_id].full_name || '');
     }
+    setShowHistory(false);
   };
-
-  const selectClient = (client: ClientLite) => {
-    setTargetUserId(client.id);
-    setClientSearch(client.full_name?.trim() || client.email || client.id);
-    setClientMatches([]);
-  };
-
-  const clearLinkedClient = () => {
-    setTargetUserId('');
-    setClientSearch('');
-    setClientMatches([]);
-  };
-
-  const topSummary = responseMeta
-    ? [
-        responseMeta.persistRequested === false ? 'Mode apercu (non persiste).' : 'Journal actif.',
-        responseMeta.scopedUserId ? `Lie au client ${responseMeta.scopedUserId}.` : 'Mode global.',
-        `Rappels crees: ${responseMeta.remindersCreated ?? 0}.`,
-      ].join(' ')
-    : '';
-
-  const linkedClient = targetUserId ? clientDirectory[targetUserId] : null;
 
   return (
     <AppShell>
-      <div className="page-shell" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          animate="visible"
-          style={{
-            background: 'rgba(22,34,54,0.80)',
-            border: '1px solid rgba(201,168,76,0.20)',
-            borderRadius: 16,
-            padding: 14,
-            backdropFilter: 'blur(16px)',
-            display: 'grid',
-            gap: 12,
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Bot size={18} color="#D4AF37" />
-                <AnimatedTitle
-                  text={t('assistant.title', 'Assistant interne')}
-                  className="text-gradient"
-                  style={{
-                    fontFamily: 'var(--font-display)',
-                    fontWeight: 500,
-                    fontSize: '30px',
-                    lineHeight: 1.05,
-                  }}
-                />
-                <span
-                  style={{
-                    border: '1px solid rgba(201,168,76,0.40)',
-                    background: 'rgba(201,168,76,0.12)',
-                    color: '#D4AF37',
-                    borderRadius: 999,
-                    padding: '3px 10px',
-                    fontSize: 11,
-                    fontWeight: 600,
-                  }}
-                >
-                  {t('assistant.badge', 'cockpit')}
-                </span>
-              </div>
-              <p style={{ marginTop: 8, fontSize: 12.5, color: 'rgba(255,255,255,0.85)' }}>
-                {t('assistant.subtitle', 'Analyse des utilisateurs, conversations, cas et risques operationnels.')}
-              </p>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <button
-                type="button"
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 10,
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  background: 'rgba(22,34,54,0.60)',
-                  display: 'grid',
-                  placeItems: 'center',
-                  color: 'rgba(255,255,255,0.60)',
-                  cursor: 'pointer',
-                }}
-              >
-                <Cog size={17} />
-              </button>
-              <button
-                type="button"
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 10,
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  background: 'rgba(22,34,54,0.60)',
-                  display: 'grid',
-                  placeItems: 'center',
-                  color: 'rgba(255,255,255,0.60)',
-                  cursor: 'pointer',
-                }}
-              >
-                <UserRound size={17} />
-              </button>
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
-            <div style={{ position: 'relative' }}>
-              <p style={{ marginBottom: 6, fontSize: 15, fontWeight: 600, color: '#e8ecf2' }}>
-                {t('assistant.targetClient', 'Client ciblé (facultatif)')}
-              </p>
-
-              {/* Selected client chip */}
-              {targetUserId && (
-                <div style={{
-                  display: 'flex', alignItems: 'center', gap: 8,
-                  padding: '7px 10px', borderRadius: 10,
-                  border: '2px solid rgba(201,168,76,0.50)',
-                  background: 'rgba(201,168,76,0.10)',
-                  marginBottom: 6,
-                }}>
-                  <UserRound size={14} color="#D4AF37" />
-                  <span style={{ flex: 1, fontSize: 13.5, color: '#e8ecf2', fontWeight: 500 }}>
-                    {linkedClient?.full_name?.trim() || linkedClient?.email || clientSearch}
-                  </span>
-                  {linkedClient?.email && linkedClient.full_name && (
-                    <span style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.45)' }}>{linkedClient.email}</span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={clearLinkedClient}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#D4AF37', padding: 0, lineHeight: 1 }}
+      <div style={{ display: 'flex', height: '100%', overflow: 'hidden', position: 'relative', transformStyle: 'preserve-3d', perspective: '1200px' }}>
+        
+        {/* Main Content Area */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '32px 48px', transformStyle: 'preserve-3d' }} className="chat-scroll">
+          <motion.div variants={staggerContainer} initial="hidden" animate="visible" style={{ maxWidth: 1000, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 32, transformStyle: 'preserve-3d' }}>
+            
+            {/* Header section */}
+            <motion.div 
+              variants={fadeUp}
+              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', transform: 'translateZ(40px)' }}
+            >
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                  <motion.div 
+                    animate={{ rotateZ: [0, 5, -5, 0] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                    style={{ width: 48, height: 48, borderRadius: 14, background: 'rgba(30, 58, 138, 0.08)', display: 'grid', placeItems: 'center', border: '1px solid rgba(30, 58, 138, 0.15)', boxShadow: '0 8px 24px rgba(30,58,138,0.1)' }}
                   >
-                    ✕
-                  </button>
+                    <Bot size={28} color="#1e3a8a" />
+                  </motion.div>
+                  <AnimatedTitle text="Assistant Cockpit" style={{ fontSize: '2.5rem', fontFamily: "'Playfair Display', serif", fontWeight: 700, color: '#1e293b' }} />
                 </div>
-              )}
+                <p style={{ color: 'rgba(30, 58, 138, 0.6)', marginTop: 12, fontSize: 16, fontFamily: "'DM Sans', sans-serif" }}>Intelligence augmentée & orchestration opérationnelle.</p>
+              </div>
+              
+              <motion.button 
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setShowHistory(true)} 
+                style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 20px', borderRadius: 12, background: '#fff', border: '1px solid rgba(0,0,0,0.06)', color: '#1e3a8a', fontSize: 14, fontWeight: 700, cursor: 'pointer', boxShadow: '0 10px 25px rgba(0,0,0,0.04)' }}
+              >
+                <History size={18} /> Historique global
+              </motion.button>
+            </motion.div>
 
-              {/* Search input */}
-              {!targetUserId && (
-                <div style={{ position: 'relative' }}>
-                  <Search size={14} color="rgba(255,255,255,0.40)" style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
-                  <input
-                    value={clientSearch}
-                    onChange={e => setClientSearch(e.target.value)}
-                    placeholder="Rechercher un client par nom ou email…"
-                    className="input-glow"
-                    style={{
-                      width: '100%',
-                      borderRadius: 10,
-                      border: '2px solid rgba(201,168,76,0.30)',
-                      background: 'rgba(15,26,46,0.80)',
-                      padding: '9px 10px 9px 32px',
-                      fontSize: 13.5,
-                      color: '#e8ecf2',
-                      outline: 'none',
-                    }}
-                  />
-                </div>
-              )}
-
-              {/* Dropdown results */}
-              {!targetUserId && clientMatches.length > 0 && (
-                <div style={{
-                  position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 20,
-                  background: 'rgba(22,34,54,0.95)', border: '1px solid rgba(201,168,76,0.25)',
-                  borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.25)',
-                  overflow: 'hidden', marginTop: 4,
-                  backdropFilter: 'blur(16px)',
-                }}>
-                  {clientMatches.map(client => (
-                    <button
-                      key={client.id}
-                      type="button"
-                      onClick={() => selectClient(client)}
-                      style={{
-                        width: '100%', textAlign: 'left', background: 'none',
-                        border: 'none', borderBottom: '1px solid rgba(201,168,76,0.10)',
-                        padding: '9px 12px', cursor: 'pointer',
-                        display: 'flex', alignItems: 'center', gap: 8,
-                      }}
-                      onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(201,168,76,0.08)'; }}
-                      onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'none'; }}
-                    >
-                      <UserRound size={13} color="#D4AF37" style={{ flexShrink: 0 }} />
-                      <span style={{ fontSize: 13.5, fontWeight: 600, color: '#e8ecf2', flex: 1 }}>
-                        {client.full_name?.trim() || '—'}
-                      </span>
-                      <span style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.45)', whiteSpace: 'nowrap' }}>
-                        {client.email}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {!targetUserId && clientSearching && (
-                <p style={{ marginTop: 4, fontSize: 11.5, color: 'rgba(255,255,255,0.40)' }}>Recherche…</p>
-              )}
-
-              <p style={{ marginTop: 5, fontSize: 11, color: 'rgba(255,255,255,0.35)' }}>
-                {t('assistant.linkedNote', 'Si sélectionné, la réponse sera liée à ce client dans le journal.')}
-              </p>
-            </div>
-
-            <textarea
-              value={query}
-              onChange={e => setQuery(e.target.value)}
-              placeholder="Posez une question interne..."
-              className="input-glow"
-              style={{
-                width: '100%',
-                minHeight: 106,
-                resize: 'vertical',
-                borderRadius: 10,
-                border: '1px solid rgba(201,168,76,0.20)',
-                background: 'rgba(15,26,46,0.80)',
-                padding: 12,
-                color: '#e8ecf2',
-                fontFamily: 'var(--font-body)',
-                fontSize: 15,
-                outline: 'none',
+            {/* Spatial Input Card */}
+            <motion.div 
+              variants={fadeUp}
+              whileHover={{ rotateX: 1, rotateY: -0.5 }}
+              style={{ 
+                background: 'rgba(255, 255, 255, 0.8)', 
+                backdropFilter: 'blur(30px)', 
+                borderRadius: 32, 
+                border: '1px solid rgba(255,255,255,0.4)', 
+                padding: 32, 
+                boxShadow: '0 40px 100px rgba(0,0,0,0.06)',
+                transformStyle: 'preserve-3d',
+                transform: 'translateZ(20px)'
               }}
-            />
-          </div>
+            >
+              
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 28, transform: 'translateZ(10px)' }}>
+                <div style={{ position: 'relative' }}>
+                  <label style={{ display: 'block', color: '#1e3a8a', fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 10 }}>Périmètre d&apos;analyse</label>
+                  <div style={{ position: 'relative' }}>
+                    <Search size={16} style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)', color: 'rgba(0,0,0,0.2)' }} />
+                    <input 
+                        value={clientSearch} 
+                        onChange={e => { setClientSearch(e.target.value); if (targetUserId) setTargetUserId(''); }} 
+                        placeholder="Rechercher un dossier client..." 
+                        style={{ width: '100%', padding: '14px 16px 14px 44px', background: '#fff', border: '1px solid rgba(0,0,0,0.05)', borderRadius: 14, color: '#1e293b', fontSize: 15, outline: 'none', boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.02)' }} 
+                    />
+                    {targetUserId && <X size={16} onClick={() => { setTargetUserId(''); setClientSearch(''); }} style={{ position: 'absolute', right: 16, top: '50%', transform: 'translateY(-50%)', color: '#c9a84c', cursor: 'pointer' }} />}
+                  </div>
+                  
+                  {/* Dropdown results */}
+                  <AnimatePresence>
+                    {clientMatches.length > 0 && (
+                        <motion.div 
+                          initial={{ opacity: 0, y: -10, rotateX: -20 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} exit={{ opacity: 0, y: -10 }} 
+                          style={{ position: 'absolute', top: '105%', left: 0, right: 0, zIndex: 50, background: '#fff', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 16, overflow: 'hidden', boxShadow: '0 20px 40px rgba(0,0,0,0.1)' }}
+                        >
+                            {clientMatches.map(c => (
+                                <div key={c.id} onClick={() => { setTargetUserId(c.id); setClientSearch(c.full_name || ''); setClientMatches([]); }} style={{ padding: '14px 16px', cursor: 'pointer', borderBottom: '1px solid rgba(0,0,0,0.04)', color: '#1e293b', fontSize: 14, transition: 'background 0.2s' }} onMouseEnter={e => e.currentTarget.style.background = 'rgba(30, 58, 138, 0.04)'} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                                    <div style={{ fontWeight: 700 }}>{c.full_name}</div>
+                                    <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{c.email}</div>
+                                </div>
+                            ))}
+                        </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+                
+                <div>
+                  <label style={{ display: 'block', color: '#1e3a8a', fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 10 }}>Mode de traitement IA</label>
+                  <div style={{ display: 'flex', gap: 10 }}>
+                    {['Standard', 'Audit', 'Stratégique'].map(m => (
+                        <button key={m} style={{ flex: 1, padding: '14px', borderRadius: 14, background: m === 'Standard' ? 'rgba(30, 58, 138, 0.08)' : 'rgba(0,0,0,0.02)', border: `1px solid ${m === 'Standard' ? '#1e3a8a' : 'rgba(0,0,0,0.05)'}`, color: m === 'Standard' ? '#1e3a8a' : '#94a3b8', fontSize: 14, fontWeight: 700, transition: 'all 0.3s cubic-bezier(0.23, 1, 0.32, 1)' }}>{m}</button>
+                    ))}
+                  </div>
+                </div>
+              </div>
 
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate="visible"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-              gap: 16,
-              alignItems: 'start',
-            }}
-          >
-            {getPromptGroups(t).map(group => (
-              <motion.div key={group.title} variants={fadeUp}>
-                <p style={{ marginBottom: 8, fontSize: 18, color: '#e8ecf2', fontWeight: 600 }}>{group.title}</p>
-                <div style={{ display: 'grid', gap: 8 }}>
-                  {group.prompts.map(prompt => (
-                    <button
-                      key={prompt}
-                      onClick={() => setQuery(prompt)}
-                      style={{
-                        borderRadius: 999,
-                        border: '1px solid rgba(201,168,76,0.25)',
-                        background: 'rgba(201,168,76,0.08)',
-                        color: '#e8ecf2',
-                        fontSize: 14,
-                        textAlign: 'left',
-                        padding: '8px 12px',
-                        cursor: 'pointer',
-                        lineHeight: 1.2,
-                        transition: 'all 0.2s',
-                      }}
-                      onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(201,168,76,0.15)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(201,168,76,0.40)'; }}
-                      onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(201,168,76,0.08)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(201,168,76,0.25)'; }}
+              <div style={{ position: 'relative', transform: 'translateZ(15px)' }}>
+                <textarea 
+                    value={query} 
+                    onChange={e => setQuery(e.target.value)} 
+                    placeholder="Posez une question sur l&apos;activité ou un dossier spécifique..." 
+                    style={{ width: '100%', minHeight: 160, padding: 24, background: '#fff', border: '1px solid rgba(30, 58, 138, 0.15)', borderRadius: 24, color: '#1e293b', fontSize: 18, fontFamily: 'inherit', resize: 'none', outline: 'none', boxShadow: 'inset 0 4px 10px rgba(0,0,0,0.02)', lineHeight: 1.5 }} 
+                />
+                <motion.button 
+                    whileHover={{ scale: 1.05, y: -2 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={handleAsk} 
+                    disabled={loading || !query.trim()}
+                    style={{ position: 'absolute', bottom: 20, right: 20, padding: '14px 32px', borderRadius: 16, background: loading ? 'rgba(30, 58, 138, 0.2)' : 'linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%)', color: '#fff', fontWeight: 800, fontSize: 16, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10, boxShadow: '0 15px 35px rgba(30, 58, 138, 0.25)' }}
+                >
+                  {loading ? 'Analyse systémique...' : <><Sparkles size={20} /> Lancer l&apos;audit IA</>}
+                </motion.button>
+              </div>
+
+              {/* Staggered Suggestions */}
+              <div style={{ display: 'flex', gap: 32, marginTop: 40, transform: 'translateZ(5px)' }}>
+                {getPromptGroups(t).map((group, idx) => (
+                    <motion.div 
+                      key={group.title} 
+                      variants={fadeUp}
+                      custom={idx}
+                      style={{ flex: 1 }}
                     >
-                      {prompt}
-                    </button>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#1e3a8a', fontSize: 13, fontWeight: 800, marginBottom: 16, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                            {group.icon} {group.title}
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                            {group.prompts.map(p => (
+                                <motion.button 
+                                  key={p} 
+                                  whileHover={{ x: 4, backgroundColor: 'rgba(30, 58, 138, 0.05)', borderColor: '#1e3a8a' }}
+                                  onClick={() => setQuery(p)} 
+                                  style={{ textAlign: 'left', padding: '12px 16px', borderRadius: 12, background: '#fff', border: '1px solid rgba(0,0,0,0.05)', color: '#4b5563', fontSize: 14, fontWeight: 500, cursor: 'pointer', transition: 'all 0.3s ease', boxShadow: '0 4px 10px rgba(0,0,0,0.02)' }}
+                                >
+                                    {p}
+                                </motion.button>
+                            ))}
+                        </div>
+                    </motion.div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Results Area with Entrance Animation */}
+            <AnimatePresence mode="wait">
+              {(loading || response) && (
+                <motion.div initial={{ opacity: 0, y: 30, rotateX: 10 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} exit={{ opacity: 0, y: -30 }} style={{ display: 'flex', flexDirection: 'column', gap: 32, transformStyle: 'preserve-3d' }}>
+                  
+                  {loading ? (
+                    <div style={{ padding: 60, textAlign: 'center', background: '#fff', borderRadius: 32, border: '1px solid rgba(30, 58, 138, 0.1)', boxShadow: '0 20px 50px rgba(0,0,0,0.04)' }}>
+                        <div className="shimmer" style={{ width: 80, height: 80, borderRadius: '50%', background: 'rgba(30, 58, 138, 0.05)', margin: '0 auto 24px' }} />
+                        <div style={{ color: '#1e3a8a', fontSize: 22, fontFamily: "'Playfair Display', serif", fontWeight: 700 }}>Analyse structurelle en cours...</div>
+                        <p style={{ color: '#94a3b8', marginTop: 12, fontSize: 15 }}>L&apos;IA Lexia parcourt les données opérationnelles et le corpus légal.</p>
+                    </div>
+                  ) : (
+                    <>
+                      {/* Analysis Text Card (Spatial) */}
+                      <motion.div 
+                        whileHover={{ y: -4 }}
+                        style={{ background: '#fff', borderRadius: 32, border: '1px solid rgba(0,0,0,0.04)', padding: 40, boxShadow: '0 30px 80px rgba(0,0,0,0.05)', transform: 'translateZ(10px)' }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 24, alignItems: 'center' }}>
+                            <div style={{ color: '#1e3a8a', fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.15em' }}>Rapport d&apos;analyse IA</div>
+                            {responseMeta && <div style={{ fontSize: 12, padding: '6px 14px', borderRadius: 8, background: 'rgba(0,0,0,0.03)', color: '#64748b', fontWeight: 600 }}>{responseMeta.model}</div>}
+                        </div>
+                        <div style={{ color: '#334155', lineHeight: 1.7, fontSize: 17, whiteSpace: 'pre-wrap', fontFamily: "'DM Sans', sans-serif" }}>
+                          {response}
+                        </div>
+                      </motion.div>
+
+                      {/* Actions Grid (Antigravity Floating) */}
+                      {actions.length > 0 && (
+                        <div>
+                          <div style={{ color: '#1e3a8a', fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: 20, paddingLeft: 8 }}>Actions stratégiques automatisées</div>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 24 }}>
+                            {actions.map((act, i) => (
+                              <motion.div 
+                                key={i} 
+                                initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                transition={{ delay: i * 0.1 }}
+                                whileHover={{ y: -8, boxShadow: '0 30px 60px rgba(30,58,138,0.15)' }} 
+                                style={{ background: 'linear-gradient(135deg, #fff 0%, #f8faff 100%)', borderRadius: 24, border: '1px solid rgba(30, 58, 138, 0.12)', padding: 24, display: 'flex', gap: 20, boxShadow: '0 15px 35px rgba(0,0,0,0.03)' }}
+                              >
+                                <div style={{ width: 48, height: 48, borderRadius: 14, background: '#1e3a8a', display: 'grid', placeItems: 'center', flexShrink: 0, boxShadow: '0 8px 20px rgba(30,58,138,0.3)' }}>
+                                    <Calendar size={24} color="#fff" />
+                                </div>
+                                <div>
+                                    <div style={{ color: '#1e293b', fontSize: 16, fontWeight: 800 }}>{act.title}</div>
+                                    <div style={{ color: '#64748b', fontSize: 14, marginTop: 6, fontWeight: 500 }}>{act.reminder_at ? new Date(act.reminder_at).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }) : 'Date à préciser'}</div>
+                                    <div style={{ display: 'inline-block', marginTop: 12, padding: '4px 12px', borderRadius: 6, background: 'rgba(30, 58, 138, 0.08)', color: '#1e3a8a', fontSize: 11, fontWeight: 800 }}>PROGRAMMÉ</div>
+                                </div>
+                              </motion.div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+          <div style={{ height: 60 }} />
+        </div>
+
+        {/* Sidebar History (Spatial Overlay) */}
+        <AnimatePresence>
+          {showHistory && (
+            <>
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowHistory(false)} style={{ position: 'absolute', inset: 0, zIndex: 100, background: 'rgba(30,58,138,0.05)', backdropFilter: 'blur(8px)' }} />
+              <motion.div 
+                initial={{ x: '100%', rotateY: -10 }} animate={{ x: 0, rotateY: 0 }} exit={{ x: '100%', rotateY: -10 }} 
+                transition={{ type: 'spring', damping: 25, stiffness: 200 }} 
+                style={{ position: 'absolute', top: 0, right: 0, bottom: 0, width: 460, zIndex: 101, background: '#fff', borderLeft: '1px solid rgba(0,0,0,0.06)', display: 'flex', flexDirection: 'column', boxShadow: '-30px 0 60px rgba(0,0,0,0.05)', transformStyle: 'preserve-3d' }}
+              >
+                <div style={{ padding: 32, borderBottom: '1px solid rgba(0,0,0,0.04)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <h3 style={{ color: '#1e293b', fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 700 }}>Logs Opérationnels</h3>
+                  <button onClick={() => setShowHistory(false)} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: 8 }}><X size={24} /></button>
+                </div>
+                <div style={{ flex: 1, overflowY: 'auto', padding: 16 }} className="chat-scroll">
+                  {logs.map((log, idx) => (
+                    <motion.div 
+                      key={log.id} 
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: idx * 0.05 }}
+                      onClick={() => selectLog(log)} 
+                      style={{ padding: 20, borderRadius: 20, border: '1px solid transparent', cursor: 'pointer', transition: 'all 0.3s ease', marginBottom: 12, background: 'transparent' }} 
+                      onMouseEnter={e => { e.currentTarget.style.background = 'rgba(30, 58, 138, 0.04)'; e.currentTarget.style.borderColor = 'rgba(30, 58, 138, 0.08)'; }} 
+                      onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'transparent'; }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
+                        <div style={{ fontSize: 12, color: '#c9a84c', fontWeight: 800, letterSpacing: '0.05em' }}>{new Date(log.created_at).toLocaleDateString('fr-FR')}</div>
+                        {log.user_id && <div style={{ fontSize: 10, padding: '4px 10px', background: 'rgba(30, 58, 138, 0.06)', color: '#1e3a8a', borderRadius: 6, fontWeight: 700 }}>SCOPE: CLIENT</div>}
+                      </div>
+                      <div style={{ color: '#1e293b', fontSize: 15, fontWeight: 700, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.4 }}>{log.query}</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 12, color: '#64748b', fontSize: 13, fontWeight: 500 }}>
+                        <MessageSquare size={14} /> Réponse: {log.response.substring(0, 50)}...
+                      </div>
+                    </motion.div>
                   ))}
                 </div>
               </motion.div>
-            ))}
-          </motion.div>
-
-          <div
-            style={{
-              borderTop: '1px solid rgba(201,168,76,0.15)',
-              paddingTop: 10,
-              display: 'flex',
-              gap: 8,
-              flexWrap: 'wrap',
-            }}
-          >
-            <button
-              onClick={handleAsk}
-              disabled={loading || !query.trim()}
-              className="shimmer-btn"
-              style={{
-                padding: '9px 15px',
-                borderRadius: 10,
-                border: '1px solid rgba(201,168,76,0.60)',
-                background: loading ? 'rgba(201,168,76,0.30)' : 'linear-gradient(140deg, #D4AF37, #a88632)',
-                color: '#fff',
-                fontSize: 16,
-                fontWeight: 600,
-                cursor: loading ? 'not-allowed' : 'pointer',
-                boxShadow: loading ? 'none' : '0 4px 16px rgba(201,168,76,0.25)',
-                transition: 'all 0.2s',
-              }}
-            >
-              {loading ? t('assistant.loading', 'Analyse...') : t('assistant.askAssistant', 'Demander a l\'assistant')}
-            </button>
-
-            <button
-              onClick={() => {
-                setQuery('');
-                setResponse('');
-                setResponseMeta(null);
-                setError(null);
-                setShowMeta(false);
-              }}
-              style={{
-                padding: '9px 15px',
-                borderRadius: 10,
-                border: '1px solid rgba(255,255,255,0.12)',
-                background: 'rgba(22,34,54,0.60)',
-                color: 'rgba(255,255,255,0.70)',
-                fontSize: 16,
-                fontWeight: 500,
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-              }}
-            >
-              {t('assistant.clear', 'Effacer')}
-            </button>
-          </div>
-
-          {error && (
-            <div style={{
-              padding: '10px 14px', borderRadius: 10,
-              background: 'rgba(239,68,68,0.10)', border: '1px solid rgba(239,68,68,0.25)',
-              color: '#f87171', fontSize: 13,
-            }}>
-              ⚠ {error}
-            </div>
+            </>
           )}
+        </AnimatePresence>
 
-          <div
-            style={{
-              border: '1px solid rgba(201,168,76,0.15)',
-              borderRadius: 12,
-              background: 'rgba(15,26,46,0.60)',
-              padding: '12px 12px 14px',
-            }}
-          >
-            <p style={{ marginBottom: 8, fontSize: 16, color: '#e8ecf2', fontWeight: 600 }}>{t('assistant.response', 'Reponse')}</p>
-            <pre
-              style={{
-                margin: 0,
-                whiteSpace: 'pre-wrap',
-                wordBreak: 'break-word',
-                color: 'rgba(255,255,255,0.80)',
-                fontFamily: 'var(--font-body)',
-                fontSize: 14,
-                lineHeight: 1.52,
-              }}
-            >
-              {response || t('assistant.responsePlaceholder', 'La reponse de l\'assistant s\'affichera ici.')}
-            </pre>
-          </div>
-
-        </motion.div>
       </div>
+      
+      <style jsx global>{`
+        .shimmer {
+          background: linear-gradient(90deg, rgba(30, 58, 138, 0.05) 0%, rgba(30, 58, 138, 0.1) 50%, rgba(30, 58, 138, 0.05) 100%);
+          background-size: 200% 100%;
+          animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+          0% { background-position: -200% 0; }
+          100% { background-position: 200% 0; }
+        }
+      `}</style>
     </AppShell>
   );
 }

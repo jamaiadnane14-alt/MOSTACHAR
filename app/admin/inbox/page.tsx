@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell';
@@ -12,6 +12,7 @@ import {
 import { motion } from 'framer-motion';
 import { fadeUp, staggerContainer } from '@/lib/animations';
 import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
+import { Inbox, RefreshCw, User } from 'lucide-react';
 
 function getStatusFilters(t: (key: string, fallback: string) => string): Array<{ value: 'all' | HandoffStatus; label: string }> {
   return [
@@ -23,12 +24,16 @@ function getStatusFilters(t: (key: string, fallback: string) => string): Array<{
   ];
 }
 
+const STATUS_THEME: Record<HandoffStatus, { bg: string; text: string }> = {
+  requested: { bg: 'rgba(234, 179, 8, 0.08)',  text: '#854d0e' },
+  in_review: { bg: 'rgba(59, 130, 246, 0.08)', text: '#1e40af' },
+  resolved:  { bg: 'rgba(16, 185, 129, 0.08)', text: '#065f46' },
+  closed:    { bg: 'rgba(100, 116, 139, 0.08)', text: '#475569' },
+};
+
 function formatDate(date: string) {
   return new Date(date).toLocaleString('fr-FR', {
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
+    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit',
   });
 }
 
@@ -38,192 +43,136 @@ export default function AdminInboxPage() {
   const [items, setItems] = useState<AdminHandoffItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
-  const [lastSync, setLastSync] = useState<Date | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<'all' | HandoffStatus>('all');
 
-  const load = async (silent = false) => {
-    if (!silent) setLoading(true);
-    else setSyncing(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true); else setSyncing(true);
     try {
       const rows = await listAdminHandoffs(statusFilter === 'all' ? undefined : [statusFilter]);
       setItems(rows);
-      setLastSync(new Date());
-    } finally {
-      setLoading(false);
-      setSyncing(false);
-    }
-  };
-
-  /* Mark all current messages as seen whenever this page is open */
-  useEffect(() => {
-    localStorage.setItem('inbox_last_seen', new Date().toISOString());
-  }, []);
-
-  /* Initial load + filter changes */
-  useEffect(() => {
-    load(false).catch(() => setLoading(false));
+    } finally { setLoading(false); setSyncing(false); }
   }, [statusFilter]);
 
-  /* 5 s auto-refresh (silent — no loading spinner) */
+  useEffect(() => { localStorage.setItem('inbox_last_seen', new Date().toISOString()); }, []);
+  useEffect(() => { load(false).catch(() => setLoading(false)); }, [load]);
   useEffect(() => {
-    const id = setInterval(() => {
-      load(true).catch(() => setSyncing(false));
-    }, 5000);
+    const id = setInterval(() => { load(true).catch(() => setSyncing(false)); }, 5000);
     return () => clearInterval(id);
-  }, [statusFilter]);
+  }, [load]);
 
   const changeStatus = async (id: string, status: HandoffStatus) => {
     setSavingId(id);
     try {
       await updateHandoffStatus(id, status);
       setItems(prev => prev.map(item => (item.id === id ? { ...item, status } : item)));
-    } finally {
-      setSavingId(null);
-    }
+    } finally { setSavingId(null); }
   };
 
   return (
     <AppShell>
-      <div className="page-shell">
-        <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+      <div className="page-shell" style={{ padding: '32px 48px', transformStyle: 'preserve-3d', perspective: '1200px' }}>
+        
+        {/* Header */}
+        <motion.div variants={fadeUp} initial="hidden" animate="visible" style={{ marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', transform: 'translateZ(20px)' }}>
           <div>
-            <AnimatedTitle text={t('inbox.title', 'Inbox avocat')} className="text-gradient" style={{ fontFamily: 'var(--font-display)', fontSize: '24px', fontWeight: 400, letterSpacing: '0.04em', marginBottom: '4px' }} />
-            <p style={{ fontSize: '12.5px', color: 'rgba(201,168,76,0.55)', display: 'flex', alignItems: 'center', gap: 6 }}>
-              {t('inbox.subtitle', 'Demandes de suivi client en attente de traitement')}
-              {syncing && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'rgba(201,168,76,0.45)' }}>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
-                    style={{ animation: 'spin 0.8s linear infinite' }}>
-                    <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-                  </svg>
-                  Synchronisation…
-                </span>
-              )}
-              {!syncing && lastSync && (
-                <span style={{ fontSize: 11, color: 'rgba(201,168,76,0.35)' }}>
-                  · Mis à jour {lastSync.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-                </span>
-              )}
-            </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+              <div style={{ width: 32, height: 32, borderRadius: 10, background: 'rgba(30, 58, 138, 0.05)', display: 'grid', placeItems: 'center' }}>
+                <Inbox size={18} color="#1e3a8a" />
+              </div>
+              <AnimatedTitle text={t('inbox.title', 'Inbox avocat')} style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', fontWeight: 700, color: '#1e293b' }} />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+               <p style={{ fontSize: '14px', color: '#64748b' }}>Demandes de suivi client en attente de traitement.</p>
+               {syncing && <RefreshCw size={12} className="animate-spin" color="#1e3a8a" />}
+            </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', background: 'rgba(0,0,0,0.03)', padding: 4, borderRadius: 12, gap: 2 }}>
             {getStatusFilters(t).map(filter => (
               <button
                 key={filter.value}
                 onClick={() => setStatusFilter(filter.value)}
                 style={{
-                  padding: '6px 12px',
-                  borderRadius: '8px',
-                  border: `1px solid ${statusFilter === filter.value ? 'rgba(201,168,76,0.45)' : 'rgba(201,168,76,0.18)'}`,
-                  background: statusFilter === filter.value ? 'rgba(201,168,76,0.18)' : 'rgba(22,34,54,0.60)',
-                  color: statusFilter === filter.value ? '#C9A84C' : 'rgba(255,255,255,0.85)',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'all 0.15s',
+                  padding: '6px 14px', borderRadius: 9, cursor: 'pointer', border: 'none',
+                  background: statusFilter === filter.value ? '#fff' : 'transparent',
+                  color: statusFilter === filter.value ? '#1e3a8a' : '#64748b',
+                  fontSize: '11px', fontWeight: 700, boxShadow: statusFilter === filter.value ? '0 2px 6px rgba(0,0,0,0.05)' : 'none',
+                  transition: 'all 0.2s',
                 }}
               >
-                {filter.label}
+                {filter.label.toUpperCase()}
               </button>
             ))}
           </div>
         </motion.div>
 
+        {/* Requests List */}
         <motion.div variants={staggerContainer} initial="hidden" animate="visible" style={{
-          background: 'rgba(22,34,54,0.70)',
-          border: '1px solid rgba(201,168,76,0.12)',
-          borderRadius: '16px',
-          backdropFilter: 'blur(20px)',
-          overflow: 'hidden',
+          background: '#ffffff',
+          border: '1px solid rgba(0,0,0,0.05)', borderRadius: '24px', 
+          overflow: 'hidden', boxShadow: '0 20px 50px rgba(0,0,0,0.03)',
+          transform: 'translateZ(10px)'
         }}>
-          {loading && (
-            <div style={{ padding: '40px', textAlign: 'center', color: 'rgba(201,168,76,0.45)' }}>
-              {t('clientInbox.loading', 'Chargement…')}
-            </div>
-          )}
-
-          {!loading && items.length === 0 && (
-            <div style={{ padding: '40px', textAlign: 'center', color: 'rgba(13,27,62,0.45)' }}>
-              {t('clientInbox.noRequests', 'Aucune demande pour ce filtre.')}
-            </div>
-          )}
-
-          {!loading && items.map((item, index) => (
+          {loading ? (
+            <div style={{ padding: '60px', textAlign: 'center', color: '#94a3b8' }}>Chargement des demandes…</div>
+          ) : items.length === 0 ? (
+            <div style={{ padding: '60px', textAlign: 'center', color: '#94a3b8' }}>Aucune demande en attente.</div>
+          ) : items.map((item) => (
             <motion.div
-              variants={fadeUp}
               key={item.id}
+              variants={fadeUp}
+              whileHover={{ backgroundColor: '#f8fafc' }}
               style={{
-                padding: '16px 18px',
-                borderBottom: index < items.length - 1 ? '1px solid rgba(201,168,76,0.08)' : 'none',
-                display: 'grid',
-                gridTemplateColumns: '1.6fr 1fr auto',
-                gap: '14px',
-                alignItems: 'center',
-                transition: 'background 0.15s',
+                padding: '24px 28px', borderBottom: '1px solid rgba(0,0,0,0.02)',
+                display: 'grid', gridTemplateColumns: '2fr 1fr auto', gap: '24px', alignItems: 'center',
+                background: '#ffffff'
               }}
-              onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'rgba(212,175,55,0.04)'}
-              onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}
             >
-              <div style={{ minWidth: 0 }}>
-                <p style={{ fontSize: '13px', color: '#e8ecf2', fontWeight: 600, marginBottom: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {item.client_name || 'Client'} • {item.conversation_title || 'Conversation'}
-                </p>
-                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.50)', marginBottom: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {item.client_email || 'Email non renseigné'} {item.client_phone ? `• ${item.client_phone}` : ''}
-                </p>
-                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.70)', marginBottom: '6px' }}>
-                  {item.reason}
-                </p>
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '11px', borderRadius: '99px', padding: '2px 8px', background: item.priority === 'urgent' ? 'rgba(220,38,38,0.18)' : 'rgba(201,168,76,0.18)', color: item.priority === 'urgent' ? '#FCA5A5' : '#C9A84C' }}>
-                    {item.priority === 'urgent' ? t('inbox.status.urgent', 'Urgente') : t('inbox.status.normal', 'Normale')}
-                  </span>
-                  <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)' }}>
-                    {formatDate(item.requested_at)}
-                  </span>
+              <div style={{ display: 'flex', gap: 16 }}>
+                <div style={{ width: 44, height: 44, borderRadius: 14, background: 'rgba(30,58,138,0.05)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                  <User size={20} color="#1e3a8a" />
+                </div>
+                <div>
+                  <div style={{ fontSize: '15px', fontWeight: 800, color: '#1e293b' }}>{item.client_name || 'Client'}</div>
+                  <div style={{ fontSize: '12px', color: '#64748b', marginBottom: 8 }}>{item.conversation_title} • {formatDate(item.requested_at)}</div>
+                  <p style={{ fontSize: '14px', color: '#334155', lineHeight: 1.5, background: '#fff', padding: '10px 14px', borderRadius: 10, border: '1px solid rgba(0,0,0,0.04)' }}>{item.reason}</p>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                   <span style={{ fontSize: '10px', fontWeight: 800, padding: '2px 8px', borderRadius: 6, background: item.priority === 'urgent' ? 'rgba(239,68,68,0.08)' : 'rgba(30,58,138,0.08)', color: item.priority === 'urgent' ? '#ef4444' : '#1e3a8a' }}>
+                     {item.priority.toUpperCase()}
+                   </span>
+                   <span style={{ fontSize: '10px', fontWeight: 800, padding: '2px 8px', borderRadius: 6, background: STATUS_THEME[item.status].bg, color: STATUS_THEME[item.status].text }}>
+                     {item.status.toUpperCase()}
+                   </span>
+                </div>
                 <select
                   value={item.status}
                   disabled={savingId === item.id}
                   onChange={e => changeStatus(item.id, e.target.value as HandoffStatus)}
                   style={{
-                    padding: '8px 10px',
-                    borderRadius: '8px',
-                    border: '1px solid rgba(201,168,76,0.20)',
-                    background: 'rgba(22,34,54,0.80)',
-                    color: '#e8ecf2',
-                    fontSize: '12px',
-                    outline: 'none',
+                    padding: '8px 12px', borderRadius: 10, border: '1px solid rgba(0,0,0,0.08)',
+                    background: '#fff', color: '#1e293b', fontSize: '13px', fontWeight: 600, outline: 'none'
                   }}
                 >
-                  <option value="requested">{t('inbox.status.requested', 'Demandée')}</option>
-                  <option value="in_review">{t('inbox.filters.inProgress', 'En cours')}</option>
-                  <option value="resolved">Traitée</option>
+                  <option value="requested">Nouvelle demande</option>
+                  <option value="in_review">En cours de traitement</option>
+                  <option value="resolved">Résolue</option>
                   <option value="closed">Clôturée</option>
                 </select>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <div style={{ display: 'flex', gap: 10 }}>
                 <button
                   onClick={() => router.push(`/admin/users/${item.client_id}`)}
-                  style={{
-                    padding: '8px 10px',
-                    borderRadius: '8px',
-                    border: '1px solid rgba(201,168,76,0.28)',
-                    background: 'rgba(201,168,76,0.12)',
-                    color: '#C9A84C',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap',
-                  }}
+                  style={{ padding: '10px 16px', borderRadius: 10, border: '1px solid #1e3a8a', background: 'transparent', color: '#1e3a8a', fontSize: '12px', fontWeight: 700, cursor: 'pointer', transition: 'all 0.2s' }}
+                  onMouseEnter={e => { e.currentTarget.style.background = '#1e3a8a'; e.currentTarget.style.color = '#fff'; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#1e3a8a'; }}
                 >
-                  {t('inbox.openClient', 'Ouvrir le client')}
+                  Voir dossier
                 </button>
               </div>
             </motion.div>

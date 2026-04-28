@@ -1,5 +1,6 @@
 "use client";
 
+import Image from 'next/image';
 import { motion } from "framer-motion";
 import { fadeUp, scaleIn, staggerContainer } from "@/lib/animations";
 
@@ -16,122 +17,143 @@ interface WelcomeBlockProps {
 }
 
 export default function WelcomeBlock({ onChipClick }: WelcomeBlockProps) {
-  const titleWords = "Bonjour, comment puis-je vous aider ?".split(" ");
-  const titleArabicWords = "كيف يمكنني مساعدتك؟".split(" ");
-
   return (
     <motion.div 
       variants={staggerContainer}
       initial="hidden"
       animate="visible"
       style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        padding: '40px 20px 30px',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        width: '100%',
+        maxWidth: 860,
+        padding: '8px 10px',
         textAlign: 'center',
       }}
     >
-      {/* Logo */}
-      <motion.div 
-        className="animate-bob" 
-        style={{ marginBottom: 28 }}
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1, transition: { duration: 0.5 } }}
-      >
-        <img
-          src="/images/app-logo.svg"
-          alt="Al Moustachaar"
-          style={{ height: 160, width: 'auto', display: 'block' }}
+      <div style={{ position: 'relative', marginBottom: 16 }}>
+        <motion.div 
+          animate={{ scale: [1, 1.08, 1], opacity: [0.18, 0.28, 0.18] }}
+          transition={{ duration: 5, repeat: Infinity }}
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: 150,
+            height: 150,
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(201,168,76,0.24) 0%, transparent 70%)',
+            filter: 'blur(24px)',
+            zIndex: 0,
+          }}
         />
+        <motion.div 
+          animate={{ y: [0, -6, 0] }}
+          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+          style={{
+            width: 86,
+            height: 86,
+            borderRadius: '50%',
+            background: 'linear-gradient(135deg, #c9a84c 0%, #f5d060 50%, #8a6d25 100%)',
+            boxShadow: '0 10px 24px rgba(201,168,76,0.28), inset 0 0 18px rgba(255,255,255,0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            position: 'relative',
+            zIndex: 1,
+            border: '1px solid rgba(255,255,255,0.4)',
+          }}
+        >
+          <Image
+            src="/images/app-logo.svg"
+            alt="Logo"
+            width={6528}
+            height={2724}
+            priority
+            style={{ height: 48, width: 'auto', filter: 'brightness(0) contrast(2) invert(1)' }}
+          />
+        </motion.div>
+      </div>
+
+      <motion.div
+        variants={fadeUp}
+        style={{ marginBottom: 8 }}
+      >
+        <h1 style={{
+          fontFamily: "'Playfair Display', serif",
+          fontSize: '2rem',
+          fontWeight: 700,
+          background: 'linear-gradient(to bottom, #1e3a8a 0%, #c9a84c 100%)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+          lineHeight: 1.1,
+          letterSpacing: '-0.01em',
+        }}>
+          Lexia AI Assistant
+        </h1>
       </motion.div>
-
-      {/* Main heading */}
-      <h1 style={{
-        fontFamily: "'Playfair Display', serif",
-        fontSize: 32, fontWeight: 600,
-        color: '#c9a84c',
-        lineHeight: 1.25, marginBottom: 6,
-        textShadow: '0 0 8px rgba(201,168,76,0.95), 0 0 24px rgba(201,168,76,0.65), 0 0 48px rgba(201,168,76,0.35)',
-      }}>
-        {titleWords.map((word, i) => (
-          <motion.span
-            key={i}
-            variants={fadeUp}
-            custom={i}
-            className="text-gradient hover:text-white transition-colors duration-300"
-            style={{ display: 'inline-block', marginRight: '6px' }}
-          >
-            {word}
-          </motion.span>
-        ))}
-      </h1>
-      <span style={{
-        display: 'block',
-        fontFamily: "'Playfair Display', serif",
-        fontSize: 22, fontWeight: 500,
-        color: '#c9a84c',
-        textShadow: '0 0 6px rgba(201,168,76,1), 0 0 18px rgba(201,168,76,0.85), 0 0 36px rgba(201,168,76,0.55)',
-        marginTop: 4,
-      }}>
-        {titleArabicWords.map((word, i) => (
-          <motion.span
-            key={i}
-            variants={fadeUp}
-            custom={i + titleWords.length}
-            className="text-gradient hover:text-white transition-colors duration-300"
-            style={{ display: 'inline-block', marginLeft: '6px' }}
-          >
-            {word}
-          </motion.span>
-        ))}
-      </span>
-
-      {/* Subtitle */}
+      
       <motion.p
         variants={fadeUp}
-        custom={titleWords.length + titleArabicWords.length}
         style={{
-          fontFamily: "'Cormorant Garamond', serif",
-          fontSize: 17, color: '#909090', maxWidth: 420,
-          lineHeight: 1.6, marginTop: 16,
-          textShadow: '0 0 10px rgba(0,0,0,0.5)',
+          fontFamily: "'DM Sans', sans-serif",
+          fontSize: 14,
+          color: 'rgba(30, 58, 138, 0.65)',
+          maxWidth: 580,
+          lineHeight: 1.45,
+          marginBottom: 16,
         }}
       >
-        Posez votre question juridique. Je réponds avec références aux textes de loi marocains.
+        L&apos;intelligence juridique augmentée.
       </motion.p>
 
-      {/* Quick action chips */}
       <motion.div
         variants={staggerContainer}
         style={{
-          display: 'flex', flexWrap: 'wrap', justifyContent: 'center',
-          gap: 10, marginTop: 24,
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+          gap: 8,
+          width: '100%',
+          maxWidth: 760,
         }}
       >
         {CHIPS.map((chip, i) => (
           <motion.button
             key={i}
             variants={scaleIn}
-            custom={titleWords.length + titleArabicWords.length + 2 + i}
             onClick={() => onChipClick(chip.label)}
             style={{
-              display: 'flex', alignItems: 'center', gap: 8,
-              padding: '10px 20px', borderRadius: 50,
-              border: '1px solid rgba(201,168,76,0.2)',
-              background: 'rgba(22,34,54,0.85)', backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
-              fontSize: 13, fontFamily: "'DM Sans', sans-serif",
-              fontWeight: 500, color: '#f0f4f8',
-              cursor: 'pointer', whiteSpace: 'nowrap',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+              padding: '9px 12px',
+              borderRadius: 12,
+              border: '1px solid rgba(30,58,138,0.12)',
+              background: 'rgba(255,255,255,0.84)',
+              backdropFilter: 'blur(8px)',
+              fontSize: 12,
+              fontFamily: "'DM Sans', sans-serif",
+              fontWeight: 700,
+              color: '#1e293b',
+              cursor: 'pointer',
+              transition: 'all 0.22s ease',
+              boxShadow: '0 6px 14px rgba(0,0,0,0.03)',
             }}
             whileHover={{
               y: -2,
-              borderColor: '#c9a84c',
-              backgroundColor: 'rgba(212,175,55,0.1)',
-              boxShadow: '0 6px 20px rgba(201,168,76,0.15)'
+              borderColor: 'rgba(30, 58, 138, 0.3)',
+              backgroundColor: '#fff',
+              boxShadow: '0 10px 20px rgba(30, 58, 138, 0.08)',
             }}
-            whileTap={{ scale: 0.95 }}
           >
-            <motion.span className="animate-bob">{chip.emoji}</motion.span>
+            <motion.span 
+              animate={{ y: [0, -2, 0] }}
+              transition={{ duration: 3, repeat: Infinity, delay: i * 0.2 }}
+              style={{ fontSize: 16 }}
+            >{chip.emoji}</motion.span>
             <span>{chip.label}</span>
           </motion.button>
         ))}
@@ -139,3 +161,4 @@ export default function WelcomeBlock({ onChipClick }: WelcomeBlockProps) {
     </motion.div>
   );
 }
+

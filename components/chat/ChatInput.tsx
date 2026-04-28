@@ -1,16 +1,7 @@
 'use client';
-import { useRef, useState } from 'react';
-import { Paperclip, Mic, Send } from 'lucide-react';
-
-/* Text-format T icon (custom, no lucide equivalent) */
-function TextFormatIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-      <text x="2" y="17" fontSize="14" fontWeight="700" fill="currentColor" fontFamily="serif">T</text>
-      <text x="13" y="20" fontSize="10" fontWeight="700" fill="currentColor" fontFamily="serif">t</text>
-    </svg>
-  );
-}
+import { useRef, useState, useEffect } from 'react';
+import { Paperclip, Mic, Send, MoreHorizontal } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 interface ChatInputProps {
   value: string;
@@ -25,7 +16,10 @@ export default function ChatInput({ value, onChange, onSend, loading, placeholde
   const [focused, setFocused] = useState(false);
 
   const handleKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onSend(); }
+    if (e.key === 'Enter' && !e.shiftKey) { 
+      e.preventDefault(); 
+      if (value.trim() && !loading) onSend(); 
+    }
   };
 
   const handleInput = () => {
@@ -35,106 +29,127 @@ export default function ChatInput({ value, onChange, onSend, loading, placeholde
     ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
   };
 
-  const ICON_BTN: React.CSSProperties = {
-    width: 38, height: 38, borderRadius: 12, border: 'none',
-    background: 'rgba(201,168,76,0.08)', cursor: 'pointer',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    color: 'rgba(255,255,255,0.45)', transition: 'all 0.22s ease',
-  };
+  // Restore height on send
+  useEffect(() => {
+    if (value === '' && textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+    }
+  }, [value]);
 
   return (
-    <div style={{ padding: '16px 60px 24px' }} className="chat-input-wrap">
-      <div
-        style={{
-          display: 'flex', alignItems: 'flex-end', gap: 12,
-          background: 'rgba(22,34,54,0.85)',
-          backdropFilter: 'saturate(160%) blur(24px)', WebkitBackdropFilter: 'saturate(160%) blur(24px)',
-          border: `1px solid ${focused ? 'rgba(201,168,76,0.45)' : 'rgba(201,168,76,0.15)'}`,
-          borderRadius: 24, padding: '10px 10px 10px 22px',
-          boxShadow: focused
-            ? '0 14px 34px rgba(0,0,0,0.20), 0 0 0 1px rgba(201,168,76,0.15)'
-            : '0 10px 28px rgba(0,0,0,0.12)',
-          transition: 'border-color 0.24s ease, box-shadow 0.24s ease, background-color 0.24s ease',
-        }}
+    <>
+      <div 
+        style={{ 
+          padding: '10px 20px 12px', 
+          position: 'relative', 
+          zIndex: 50, 
+          width: '100%',
+          maxWidth: '980px',
+          margin: '0 auto'
+        }} 
+        className="chat-input-wrap"
       >
-        {/* Textarea */}
-        <textarea
-          ref={textareaRef}
-          value={value}
-          onChange={e => { onChange(e.target.value); handleInput(); }}
-          onKeyDown={handleKey}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          placeholder={placeholder ?? 'Posez une question juridique...'}
-          rows={1}
+        <motion.div
+          initial={{ y: 10, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           style={{
-            flex: 1, border: 'none', background: 'transparent', outline: 'none',
-            fontSize: 16,
-            fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif",
-            color: '#e8ecf2', letterSpacing: '-0.01em',
-            lineHeight: 1.45, resize: 'none',
-            minHeight: 24, maxHeight: 120, padding: 0,
+            display: 'flex', alignItems: 'flex-end', gap: 8,
+            background: 'rgba(255, 255, 255, 0.95)',
+            backdropFilter: 'blur(14px) saturate(160%)',
+            WebkitBackdropFilter: 'blur(14px) saturate(160%)',
+            border: `1px solid ${focused ? '#1e3a8a' : 'rgba(0,0,0,0.08)'}`,
+            borderRadius: 18, padding: '8px 8px 8px 14px',
+            boxShadow: focused 
+              ? '0 10px 24px rgba(30, 58, 138, 0.08), 0 0 0 1px rgba(30, 58, 138, 0.04)' 
+              : '0 8px 20px rgba(0,0,0,0.03)',
+            transition: 'all 0.2s ease',
+            position: 'relative', zIndex: 1,
           }}
-          style-placeholder-color="#d4ccc0"
-        />
+        >
+          <textarea
+            ref={textareaRef}
+            value={value}
+            onChange={e => { onChange(e.target.value); handleInput(); }}
+            onKeyDown={handleKey}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            placeholder={placeholder ?? 'Comment puis-je vous aider ?'}
+            rows={1}
+            style={{
+              flex: 1, border: 'none', background: 'transparent', outline: 'none',
+              fontSize: 14, fontFamily: "'DM Sans', sans-serif",
+              color: '#1e293b', lineHeight: 1.45, resize: 'none',
+              minHeight: 20, maxHeight: 92, padding: '3px 0',
+            }}
+          />
 
-        {/* Action buttons */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
-          {[
-            { icon: <TextFormatIcon /> },
-            { icon: <Paperclip size={20} strokeWidth={1.8} /> },
-            { icon: <Mic size={20} strokeWidth={1.8} /> },
-          ].map((btn, i) => (
-            <button key={i} style={ICON_BTN}
-              onMouseEnter={e => {
-                const el = e.currentTarget as HTMLButtonElement;
-                el.style.background = 'rgba(201,168,76,0.18)';
-                el.style.color = '#e4cf8e';
-              }}
-              onMouseLeave={e => {
-                const el = e.currentTarget as HTMLButtonElement;
-                el.style.background = 'rgba(201,168,76,0.08)';
-                el.style.color = 'rgba(255,255,255,0.45)';
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4, paddingBottom: 1 }}>
+             <motion.button 
+              whileHover={{ scale: 1.05, backgroundColor: 'rgba(0,0,0,0.05)' }}
+              whileTap={{ scale: 0.9 }}
+              type="button"
+              title="Options"
+              style={{
+                width: 32, height: 32, borderRadius: '50%', border: 'none',
+                background: 'transparent', color: 'rgba(0,0,0,0.4)',
+                cursor: 'pointer', display: 'grid', placeItems: 'center', transition: 'all 0.2s'
               }}
             >
-              {btn.icon}
-            </button>
-          ))}
+              <MoreHorizontal size={16} />
+            </motion.button>
 
-          {/* Send button */}
-          <button
-            onClick={onSend}
-            disabled={!value.trim() || loading}
-            style={{
-              width: 42, height: 42, borderRadius: 14, border: 'none',
-              background: !value.trim() || loading
-                ? 'rgba(142,142,147,0.25)'
-                : 'linear-gradient(140deg, #D4AF37, #a88632)',
-              cursor: !value.trim() || loading ? 'not-allowed' : 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              boxShadow: !value.trim() || loading
-                ? 'none'
-                : '0 8px 18px rgba(201,168,76,0.30)',
-              transition: 'all 0.22s ease', flexShrink: 0,
-            }}
-            onMouseEnter={e => {
-              if (!value.trim() || loading) return;
-              const el = e.currentTarget as HTMLButtonElement;
-              el.style.transform = 'translateY(-1px)';
-              el.style.boxShadow = '0 12px 24px rgba(201,168,76,0.35)';
-            }}
-            onMouseLeave={e => {
-              const el = e.currentTarget as HTMLButtonElement;
-              el.style.transform = 'translateY(0)';
-              el.style.boxShadow = !value.trim() || loading
-                ? 'none'
-                : '0 8px 18px rgba(201,168,76,0.30)';
-            }}
-          >
-            <Send size={19} strokeWidth={2.2} color="#ffffff" />
-          </button>
-        </div>
+            <motion.button 
+              whileHover={{ scale: 1.05, backgroundColor: 'rgba(0,0,0,0.05)' }}
+              whileTap={{ scale: 0.9 }}
+              type="button"
+              title="Joindre un fichier"
+              style={{
+                width: 32, height: 32, borderRadius: '50%', border: 'none',
+                background: 'transparent', color: 'rgba(0,0,0,0.4)',
+                cursor: 'pointer', display: 'grid', placeItems: 'center', transition: 'all 0.2s'
+              }}
+            >
+              <Paperclip size={16} />
+            </motion.button>
+
+            <motion.button 
+              whileHover={{ scale: 1.05, backgroundColor: 'rgba(30, 58, 138, 0.05)', color: '#1e3a8a' }}
+              whileTap={{ scale: 0.9 }}
+              type="button"
+              title="Message vocal"
+              style={{
+                width: 32, height: 32, borderRadius: '50%', border: 'none',
+                background: 'transparent', color: 'rgba(0,0,0,0.4)',
+                cursor: 'pointer', display: 'grid', placeItems: 'center', transition: 'all 0.2s'
+              }}
+            >
+              <Mic size={16} />
+            </motion.button>
+
+            <motion.button
+              whileHover={{ scale: 1.03, y: -1 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={onSend}
+              disabled={!value.trim() || loading}
+              type="button"
+              style={{
+                width: 40, height: 34, borderRadius: 17, border: 'none',
+                background: !value.trim() || loading
+                  ? 'rgba(0,0,0,0.05)'
+                  : 'linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%)',
+                cursor: !value.trim() || loading ? 'not-allowed' : 'pointer',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                boxShadow: !value.trim() || loading ? 'none' : '0 6px 14px rgba(30, 58, 138, 0.2)',
+                transition: 'all 0.25s ease',
+                marginLeft: 2,
+              }}
+            >
+              <Send size={16} strokeWidth={2.5} color={!value.trim() || loading ? 'rgba(0,0,0,0.15)' : '#ffffff'} />
+            </motion.button>
+          </div>
+        </motion.div>
       </div>
-    </div>
+    </>
   );
 }

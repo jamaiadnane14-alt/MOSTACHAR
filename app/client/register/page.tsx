@@ -1,10 +1,10 @@
 'use client';
 import { useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { signUp } from '@/lib/auth';
-import ScalesOfJustice from '@/components/icons/ScalesOfJustice';
 
 export default function ClientRegisterPage() {
   const router    = useRouter();
@@ -43,8 +43,9 @@ export default function ClientRegisterPage() {
         primaryLegalNeed,
       });
       setSuccess(true);
-    } catch (err: any) {
-      setError(err.message || t('register.errors.generic', "Erreur lors de l'inscription."));
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : '';
+      setError(message || t('register.errors.generic', "Erreur lors de l'inscription."));
     } finally {
       setLoading(false);
     }
@@ -68,7 +69,7 @@ export default function ClientRegisterPage() {
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: '36px' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
-            <img src="/images/app-logo.svg" alt="Al Moustachaar" style={{ height: 64, width: 'auto' }} />
+            <Image src="/images/app-logo.svg" alt="Al Moustachaar" width={6528} height={2724} priority style={{ height: 64, width: 'auto' }} />
           </div>
           <p style={{ fontSize: '13.5px', color: 'rgba(255,255,255,0.75)', marginTop: '12px' }}>
             {t('register.subtitle', 'Créez votre compte personnel pour poser vos questions juridiques')}

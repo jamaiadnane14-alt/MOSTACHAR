@@ -1,9 +1,14 @@
+import Image from 'next/image';
+
 interface ScalesOfJusticeProps {
   size?: number;
   className?: string;
+  color?: string;
 }
 
-export default function ScalesOfJustice({ size = 80, className }: ScalesOfJusticeProps) {
+export default function ScalesOfJustice({ size = 80, className, color }: ScalesOfJusticeProps) {
+  const shouldInvertToWhite = color === '#fff' || color === '#ffffff' || color === 'white';
+
   return (
     <div
       className={className}
@@ -21,16 +26,15 @@ export default function ScalesOfJustice({ size = 80, className }: ScalesOfJustic
         (a natural square). By setting height=100% and width=auto with left anchor,
         only the emblem square is visible — no explicit crop needed.
       */}
-      <img
+      <Image
         src="/images/app-logo.svg"
         alt="Al Moustachaar"
+        fill
+        sizes={`${size}px`}
         style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          height: '100%',
-          width: 'auto',
-          display: 'block',
+          objectFit: 'cover',
+          objectPosition: 'left top',
+          filter: shouldInvertToWhite ? 'brightness(0) invert(1)' : undefined,
         }}
       />
     </div>

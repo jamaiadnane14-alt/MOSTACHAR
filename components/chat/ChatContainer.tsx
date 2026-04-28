@@ -1,5 +1,4 @@
 'use client';
-import { useRef } from 'react';
 import ChatMessage from '@/components/chat/ChatMessage';
 import WelcomeBlock from '@/components/chat/WelcomeBlock';
 import type { Message } from '@/lib/types';
@@ -16,19 +15,25 @@ export default function ChatContainer({ messages, onChipClick, bottomRef }: Chat
   return (
     <div
       style={{
-        flex: 1, overflowY: 'auto',
-        padding: '40px 60px 20px',
-        display: 'flex', flexDirection: 'column', gap: 24,
+        flex: 1,
+        minHeight: 0,
+        overflowY: hasMessages ? 'auto' : 'hidden',
+        padding: hasMessages ? '16px 24px 8px' : '10px 18px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 12,
       }}
       className="chat-scroll"
     >
-      {/* Welcome block — shown when no messages */}
-      {!hasMessages && <WelcomeBlock onChipClick={onChipClick} />}
-
-      {/* Message list */}
-      {messages.map(msg => (
-        <ChatMessage key={msg.id} msg={msg} />
-      ))}
+      {!hasMessages ? (
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <WelcomeBlock onChipClick={onChipClick} />
+        </div>
+      ) : (
+        messages.map(msg => (
+          <ChatMessage key={msg.id} msg={msg} />
+        ))
+      )}
 
       <div ref={bottomRef} style={{ height: 1 }} />
     </div>

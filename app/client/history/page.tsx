@@ -1,6 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useConversations } from '@/hooks/useConversations';
@@ -46,9 +47,12 @@ export default function ClientHistoryPage() {
         boxShadow: '0 1px 8px rgba(0,0,0,0.06)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <img
+          <Image
             src="/images/app-logo.svg"
             alt="Al Moustachaar"
+            width={6528}
+            height={2724}
+            priority
             style={{ height: 46, width: 'auto', display: 'block' }}
           />
         </div>

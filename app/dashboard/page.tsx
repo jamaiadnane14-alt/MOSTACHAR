@@ -10,7 +10,7 @@ import { motion } from 'framer-motion';
 import { AnimatedCard } from '@/components/ui/AnimatedCard';
 import { AnimatedCounter } from '@/components/ui/AnimatedCounter';
 import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
-import { staggerContainer, fadeUp, scaleIn } from '@/lib/animations';
+import { staggerContainer, fadeUp } from '@/lib/animations';
 
 interface Stats {
   total_users: number;
@@ -40,6 +40,16 @@ interface Appointment {
   scheduled_at: string;
   status: string;
   client?: { full_name?: string };
+}
+
+interface CustomTooltipPayloadItem {
+  value: number;
+}
+
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: CustomTooltipPayloadItem[];
+  label?: string;
 }
 
 function StatCard({ value, label, sub, color, icon }: { value: string | number; label: string; sub?: string; color: string; icon: string }) {
@@ -82,7 +92,7 @@ function KpiCard({ label, value, sub }: { label: string; value: string | number;
   );
 }
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
   if (!active || !payload?.length) return null;
   return (
     <div style={{
@@ -344,7 +354,7 @@ export default function DashboardPage() {
               </p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {appointments.map((appt, idx) => {
+                {appointments.map((appt) => {
                   const time = new Date(appt.scheduled_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
                   const statusColor = appt.status === 'confirmed' ? '#10B981' : appt.status === 'cancelled' ? '#EF4444' : '#F97316';
                   const statusLabel = appt.status === 'confirmed' ? 'Confirmé' : appt.status === 'cancelled' ? 'Annulé' : t('dashboard.pending', 'En attente');

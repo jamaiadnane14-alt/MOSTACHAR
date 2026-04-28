@@ -9,6 +9,10 @@ import {
   loadConversation,
 } from '@/lib/conversations';
 
+type ResponseWithCitations = {
+  cited_articles?: Message['cited_articles'];
+};
+
 export function useChat(initialConversationId?: string) {
   const [messages,       setMessages]       = useState<Message[]>([]);
   const [loading,        setLoading]        = useState(false);
@@ -35,7 +39,7 @@ export function useChat(initialConversationId?: string) {
       })
       .catch(err => console.error('[useChat] load failed:', err))
       .finally(() => setConvLoading(false));
-  }, []);
+  }, [initialConversationId]);
 
   const scrollToBottom = () =>
     setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
@@ -43,10 +47,13 @@ export function useChat(initialConversationId?: string) {
   const sendMessage = useCallback(async (question: string) => {
     if (!question.trim() || loading) return;
 
-    const history = messages
+    const history: Array<{ role: 'user' | 'assistant'; content: string }> = messages
       .filter(msg => !msg.loading && (msg.role === 'user' || msg.role === 'assistant') && msg.content.trim())
       .slice(-8)
-      .map(msg => ({ role: msg.role, content: msg.content }));
+      .map(msg => ({
+        role: msg.role === 'assistant' ? 'assistant' : 'user',
+        content: msg.content,
+      }));
 
     // ── 1. Ensure a conversation row exists ──────────────────────
     let convId = conversationId;
@@ -109,7 +116,9 @@ export function useChat(initialConversationId?: string) {
         role:           'assistant',
         content:        res.response || 'Aucune réponse reçue.',
         metadata:       res.metadata,
-        cited_articles: (res as any).cited_articles,
+        cited_articles: Array.isArray((res as ResponseWithCitations).cited_articles)
+          ? (res as ResponseWithCitations).cited_articles
+          : undefined,
         timestamp:      new Date(),
       };
 

@@ -33,8 +33,9 @@ export default function LoginPage() {
       await signIn(email, password);
       const next = new URLSearchParams(window.location.search).get('next') || '/chat';
       router.replace(next);
-    } catch (err: any) {
-      setError(err.message || 'Identifiants incorrects.');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Identifiants incorrects.';
+      setError(message || 'Identifiants incorrects.');
     } finally {
       setLoading(false);
     }

@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { listClientHandoffs, type ClientHandoffItem, type HandoffStatus } from '@/lib/case-management';
@@ -67,16 +68,16 @@ export default function ClientInboxPage() {
   const displayName = profile?.full_name || user?.email?.split('@')[0] || '';
   const initials = displayName ? displayName.split(' ').map((w: string) => w[0]).join('').toUpperCase().slice(0, 2) : 'U';
 
-  const loadHandoffs = async () => {
+  const loadHandoffs = useCallback(async () => {
     try {
       const rows = await listClientHandoffs();
       setItems(rows);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const loadAppointments = async () => {
+  const loadAppointments = useCallback(async () => {
     if (!user?.id) return;
     setAppointmentsLoading(true);
     try {
@@ -88,9 +89,9 @@ export default function ClientInboxPage() {
     } finally {
       setAppointmentsLoading(false);
     }
-  };
+  }, [user?.id]);
 
-  const loadUnavailableSlots = async () => {
+  const loadUnavailableSlots = useCallback(async () => {
     if (!user?.id) return;
     try {
       const res = await fetch('/api/client/appointments?view=unavailable');
@@ -101,18 +102,18 @@ export default function ClientInboxPage() {
       // Keep empty slots list on network errors.
       setKnownUnavailableSlots([]);
     }
-  };
+  }, [user?.id]);
 
   useEffect(() => {
     loadHandoffs();
     loadAppointments();
     loadUnavailableSlots();
-  }, [user?.id]);
+  }, [loadHandoffs, loadAppointments, loadUnavailableSlots]);
 
   useEffect(() => {
     if (!showBookingModal) return;
     loadUnavailableSlots();
-  }, [showBookingModal]);
+  }, [showBookingModal, loadUnavailableSlots]);
 
   const isSlotUnavailable = (dateText: string, timeText: string, slots: UnavailableSlot[]) => {
     if (!dateText || !timeText) return false;
@@ -257,9 +258,12 @@ export default function ClientInboxPage() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <img
+          <Image
             src="/images/app-logo.svg"
             alt="Al Moustachaar"
+            width={6528}
+            height={2724}
+            priority
             style={{ height: 46, width: 'auto', display: 'block' }}
           />
         </div>
