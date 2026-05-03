@@ -695,28 +695,66 @@ SUPABASE_SERVICE_ROLE_KEY=<service-role-key-for-server>
 NEXT_PUBLIC_N8N_WEBHOOK_URL=https://<n8n-host>/webhook/legal-query
 ```
 
-### LLM Providers (Internal Assistant)
+### LLM Providers & Models (Assistant + Chat)
 
 ```env
-# Provider Selection (determines which LLM to use)
-ASSISTANT_LLM_PROVIDER=openrouter   # Options: openrouter | groq
+# Provider Selection (assistant only)
+ASSISTANT_LLM_PROVIDER=groq   # Options: openrouter | groq | openai | deepseek
 
-# OpenRouter Configuration (Primary)
+# Global Assistant Model Override (locks the model for /api/assistant)
+ASSISTANT_MODEL_NAME=
+
+# Provider-scoped Assistant Models (only used if ASSISTANT_MODEL_NAME is empty)
+ASSISTANT_OPENROUTER_MODEL=qwen/qwen3.6-plus:free
+ASSISTANT_GROQ_MODEL=llama-3.3-70b-versatile
+ASSISTANT_OPENAI_MODEL=gpt-4o-mini
+ASSISTANT_DEEPSEEK_MODEL=deepseek-chat
+
+# Chat Provider Selection (client/admin chat via /api/query)
+CHAT_LLM_PROVIDER=groq
+ADMIN_CHAT_LLM_PROVIDER=groq
+USER_CHAT_LLM_PROVIDER=groq
+
+# Provider Defaults (used when provider-scoped assistant model is not set)
+OPENROUTER_MODEL=qwen/qwen3.6-plus:free
+GROQ_MODEL=llama-3.3-70b-versatile
+OPENAI_MODEL=gpt-4o-mini
+DEEPSEEK_MODEL=deepseek-chat
+
+# Provider Keys & Endpoints
 OPENROUTER_API_KEY=sk-or-...
-OPENROUTER_MODEL=qwen/qwen3.6-plus:free    # Can use multiple models
 OPENROUTER_BASE_URL=https://openrouter.ai/api/v1/chat/completions
 OPENROUTER_APP_NAME=Lawyer-Agent
 OPENROUTER_SITE_URL=https://lexia-maroc.vercel.app
 
-# Groq Configuration (Fallback / Alternative)
 GROQ_API_KEY=gsk-...
-GROQ_MODEL=mixtral-8x7b-32768
 GROQ_BASE_URL=https://api.groq.com/openai/v1/chat/completions
+
+OPENAI_API_KEY=sk-...
+OPENAI_BASE_URL=https://api.openai.com/v1/chat/completions
+
+DEEPSEEK_API_KEY=sk-...
+DEEPSEEK_BASE_URL=https://api.deepseek.com/chat/completions
 
 # LLM Behavior Tuning
 ASSISTANT_TEMPERATURE=0.3       # Lower = more deterministic, higher = more creative
-ASSISTANT_MODEL=               # Optional: override model selection
+CHAT_TEMPERATURE=0.1
 ```
+
+#### Model Registry (Where Each Model Is Used)
+
+- **/api/assistant (Admin Assistant)**
+  - Uses `ASSISTANT_MODEL_NAME` if set (single-model lock).
+  - Otherwise uses provider-scoped model for the selected provider.
+  - If no scoped model is set, uses provider default (`OPENROUTER_MODEL`, `GROQ_MODEL`, etc.).
+
+- **/api/query (Client/Admin Chat routed to n8n)**
+  - Uses `CHAT_LLM_PROVIDER` (or `ADMIN_CHAT_LLM_PROVIDER` / `USER_CHAT_LLM_PROVIDER` in routing logic).
+  - Model selection happens in the n8n workflow using its configured model inputs.
+
+- **OpenRouter-only models**
+  - Model IDs like `groq/compound` are **OpenRouter catalog names** and must use `ASSISTANT_LLM_PROVIDER=openrouter`.
+  - Groq native API only accepts Groq model IDs (e.g., `llama-3.3-70b-versatile`).
 
 ### Optional: Email & Notifications
 
@@ -739,20 +777,29 @@ ASSISTANT_MODEL=               # Optional: override model selection
 # NEXT_PUBLIC_ANALYTICS_KEY=...
 ```
 
-### Provider Selection Logic (in `/api/assistant`)
+### Provider & Model Selection Logic (in `/api/assistant`)
 
 ```
-Priority order:
-1. If ASSISTANT_LLM_PROVIDER env var is set:
-   ├─ If "openrouter" → use OpenRouter
-   └─ If "groq" → use Groq (skip OpenRouter even if key exists)
+Provider selection:
+1. If ASSISTANT_LLM_PROVIDER is set:
+   ├─ "openrouter" → use OpenRouter
+   ├─ "groq" → use Groq
+   ├─ "openai" → use OpenAI
+   └─ "deepseek" → use DeepSeek
 
 2. If not explicitly set:
-   ├─ If OPENROUTER_API_KEY exists → use OpenRouter (preferred)
-   └─ Else if GROQ_API_KEY exists → use Groq
+   ├─ If OPENROUTER_API_KEY exists → use OpenRouter
+   ├─ Else if GROQ_API_KEY exists → use Groq
+   ├─ Else if OPENAI_API_KEY exists → use OpenAI
+   └─ Else if DEEPSEEK_API_KEY exists → use DeepSeek
 
-3. If neither provider available:
-   └─ Return error: "No LLM provider configured"
+Model selection (single-model lock supported):
+1. If ASSISTANT_MODEL_NAME (or ASSISTANT_MODEL) is set → always use it
+2. Else provider-scoped model (ASSISTANT_*_MODEL)
+3. Else provider default model (*_MODEL)
+
+Fallback behavior:
+- If ASSISTANT_MODEL_NAME is set, provider fallback is disabled.
 ```
 
 ---
