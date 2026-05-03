@@ -1,15 +1,14 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Bot, Cog, Search, UserRound, Calendar, History, Sparkles, X, ChevronRight, MessageSquare } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { Bot, Search, Calendar, History, Sparkles, X, MessageSquare } from 'lucide-react';
 import AppShell from '@/components/layout/AppShell';
 import { getBrowserClient } from '@/lib/supabase-browser';
 import { motion, AnimatePresence } from 'framer-motion';
 import { fadeUp, staggerContainer } from '@/lib/animations';
 import { AnimatedTitle } from '@/components/ui/AnimatedTitle';
 
-function getPromptGroups(t: (key: string, fallback: string) => string) {
+function getPromptGroups() {
   return [
     {
       title: 'Priorités',
@@ -35,14 +34,12 @@ function getPromptGroups(t: (key: string, fallback: string) => string) {
   ];
 }
 
-type ReminderStatus = 'pending' | 'done' | 'canceled';
-
 interface AssistantLogRow {
   id: string;
   user_id: string | null;
   query: string;
   response: string;
-  actions: any[];
+  actions: AssistantAction[];
   created_at: string;
 }
 
@@ -58,16 +55,20 @@ interface AssistantMeta {
   remindersCreated?: number;
 }
 
+interface AssistantAction {
+  title: string;
+  reminder_at?: string | null;
+  [key: string]: unknown;
+}
+
 export default function AssistantPage() {
-  const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [targetUserId, setTargetUserId] = useState('');
   const [clientSearch, setClientSearch] = useState('');
   const [clientMatches, setClientMatches] = useState<ClientLite[]>([]);
-  const [clientSearching, setClientSearching] = useState(false);
 
   const [response, setResponse] = useState('');
-  const [actions, setActions] = useState<any[]>([]);
+  const [actions, setActions] = useState<AssistantAction[]>([]);
   const [responseMeta, setResponseMeta] = useState<AssistantMeta | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -108,7 +109,6 @@ export default function AssistantPage() {
     const term = clientSearch.trim();
     if (term.length < 2 || targetUserId) { setClientMatches([]); return; }
     const timer = setTimeout(async () => {
-      setClientSearching(true);
       const { data } = await getBrowserClient()
         .from('profiles')
         .select('id, full_name, email')
@@ -116,7 +116,6 @@ export default function AssistantPage() {
         .or(`full_name.ilike.%${term}%,email.ilike.%${term}%`)
         .limit(5);
       setClientMatches((data ?? []) as ClientLite[]);
-      setClientSearching(false);
     }, 300);
     return () => clearTimeout(timer);
   }, [clientSearch, targetUserId]);
@@ -133,11 +132,12 @@ export default function AssistantPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Erreur assistant');
       setResponse(data.response);
-      setActions(data.actions || []);
+      setActions(Array.isArray(data.actions) ? (data.actions as AssistantAction[]) : []);
       setResponseMeta(data.meta || null);
       loadHistory();
-    } catch (err: any) { setError(err.message); }
-    finally { setLoading(false); }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Erreur assistant');
+    } finally { setLoading(false); }
   };
 
   const selectLog = (log: AssistantLogRow) => {
@@ -262,12 +262,17 @@ export default function AssistantPage() {
                 >
                   {loading ? 'Analyse systémique...' : <><Sparkles size={20} /> Lancer l&apos;audit IA</>}
                 </motion.button>
+                {error && (
+                  <div style={{ marginTop: 12, color: '#b91c1c', fontSize: 14, fontWeight: 600 }}>
+                    {error}
+                  </div>
+                )}
               </div>
 
               {/* Staggered Suggestions */}
               <div style={{ display: 'flex', gap: 32, marginTop: 40, transform: 'translateZ(5px)' }}>
-                {getPromptGroups(t).map((group, idx) => (
-                    <motion.div 
+                {getPromptGroups().map((group, idx) => (
+                    <motion.div
                       key={group.title} 
                       variants={fadeUp}
                       custom={idx}

@@ -176,6 +176,9 @@ function getEnvTrim(name: string) {
 }
 
 function getAssistantModel(provider: LlmProvider, providerModelEnv: string, fallbackModel: string) {
+  const assistantGlobalModel = getEnvTrim('ASSISTANT_MODEL_NAME') || getEnvTrim('ASSISTANT_MODEL');
+  if (assistantGlobalModel) return assistantGlobalModel;
+
   const assistantScopedModel =
     provider === 'openrouter'
       ? getEnvTrim('ASSISTANT_OPENROUTER_MODEL')
@@ -189,9 +192,6 @@ function getAssistantModel(provider: LlmProvider, providerModelEnv: string, fall
 
   const providerModel = getEnvTrim(providerModelEnv);
   if (providerModel) return providerModel;
-
-  const assistantGlobalModel = getEnvTrim('ASSISTANT_MODEL_NAME') || getEnvTrim('ASSISTANT_MODEL');
-  if (assistantGlobalModel) return assistantGlobalModel;
 
   return fallbackModel;
 }
@@ -299,6 +299,9 @@ function getLlmConfig(): { ok: true; config: LlmConfig } | { ok: false; error: s
 }
 
 function getFallbackLlmConfig(primaryProvider: LlmProvider): LlmConfig | null {
+  const assistantGlobalModel = (process.env.ASSISTANT_MODEL_NAME || process.env.ASSISTANT_MODEL || '').trim();
+  if (assistantGlobalModel) return null;
+
   const fallbackOrder: LlmProvider[] = ['openrouter', 'groq', 'openai', 'deepseek'];
   for (const provider of fallbackOrder) {
     if (provider === primaryProvider || !hasProviderKey(provider)) continue;

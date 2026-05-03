@@ -16,7 +16,7 @@ export default function TopBar({ leftContent, centerContent, rightContent, hideL
       style={{
         gridColumn: '1 / -1',
         gridRow: '1',
-        height: 64,
+        height: 80,
         background: 'rgba(255, 255, 255, 0.65)',
         backdropFilter: 'blur(24px) saturate(160%)',
         WebkitBackdropFilter: 'blur(24px) saturate(160%)',
@@ -42,12 +42,12 @@ export default function TopBar({ leftContent, centerContent, rightContent, hideL
         {!hideLogo && (
           <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0 }}>
             <Image
-              src="/images/app-logo.svg"
-              alt="Al Moustachaar"
-              width={6528}
-              height={2724}
+              src="/images/logo.svg"
+              alt="Bureau de Avocat Jamai"
+              width={240}
+              height={70}
               priority
-              style={{ height: 54, width: 'auto', display: 'block', filter: 'brightness(0.2)' }}
+              style={{ height: 70, width: 'auto', display: 'block' }}
             />
           </Link>
         )}

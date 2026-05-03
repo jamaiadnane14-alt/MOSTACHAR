@@ -21,19 +21,14 @@ export default function ScalesOfJustice({ size = 80, className, color }: ScalesO
         flexShrink: 0,
       }}
     >
-      {/*
-        The SVG viewBox is 6528 × 2724. The emblem occupies the leftmost ~2724px
-        (a natural square). By setting height=100% and width=auto with left anchor,
-        only the emblem square is visible — no explicit crop needed.
-      */}
       <Image
-        src="/images/app-logo.svg"
-        alt="Al Moustachaar"
+        src="/images/logo.png"
+        alt="Bureau de Avocat Jamai"
         fill
         sizes={`${size}px`}
         style={{
-          objectFit: 'cover',
-          objectPosition: 'left top',
+          objectFit: 'contain',
+          objectPosition: 'center',
           filter: shouldInvertToWhite ? 'brightness(0) invert(1)' : undefined,
         }}
       />

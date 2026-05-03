@@ -42,6 +42,12 @@ export default function UploadPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  interface UploadResponse {
+    chunks?: number;
+    law_name?: string;
+    error?: string;
+  }
+
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
@@ -51,6 +57,12 @@ export default function UploadPage() {
 
   const handleUpload = async () => {
     if (!file || !lawName || !domain) return;
+
+    const fail = (message: string) => {
+      setStatus('error');
+      setErrorMsg(message);
+      setProgress(0);
+    };
 
     setStatus('uploading');
     setProgress(10);
@@ -76,21 +88,26 @@ export default function UploadPage() {
     try {
       const res = await fetch('/api/upload', { method: 'POST', body: formData });
       const raw = await res.text();
-      let data: any = null;
+      let data: UploadResponse | null = null;
 
       try {
         data = raw ? JSON.parse(raw) : null;
       } catch {
         const snippet = raw.slice(0, 160).replace(/\s+/g, ' ').trim();
-        throw new Error(
-          `Upload API returned non-JSON response (status ${res.status}). ${snippet || 'Empty response.'}`
-        );
+        fail(`Upload API returned non-JSON response (status ${res.status}). ${snippet || 'Empty response.'}`);
+        return;
       }
 
       clearInterval(progressInterval);
 
       if (!res.ok) {
-        throw new Error(data?.error || `Upload failed with status ${res.status}`);
+        fail(data?.error || `Upload failed with status ${res.status}`);
+        return;
+      }
+
+      if (!data || typeof data.chunks !== 'number' || typeof data.law_name !== 'string') {
+        fail('Upload API returned an invalid success payload.');
+        return;
       }
 
       setProgress(100);
@@ -100,10 +117,10 @@ export default function UploadPage() {
       setLawName('');
       setDomain('');
       setSourceUrl('');
-    } catch (err: any) {
+    } catch (err: unknown) {
       clearInterval(progressInterval);
       setStatus('error');
-      setErrorMsg(err.message);
+      setErrorMsg(err instanceof Error ? err.message : 'Upload failed');
       setProgress(0);
     }
   };

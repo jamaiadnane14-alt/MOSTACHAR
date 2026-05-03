@@ -53,47 +53,26 @@ export default function WelcomeBlock({ onChipClick }: WelcomeBlockProps) {
           animate={{ y: [0, -6, 0] }}
           transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
           style={{
-            width: 86,
-            height: 86,
-            borderRadius: '50%',
-            background: 'linear-gradient(135deg, #c9a84c 0%, #f5d060 50%, #8a6d25 100%)',
-            boxShadow: '0 10px 24px rgba(201,168,76,0.28), inset 0 0 18px rgba(255,255,255,0.5)',
+            width: 250,
+            height: 250,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             position: 'relative',
             zIndex: 1,
-            border: '1px solid rgba(255,255,255,0.4)',
           }}
         >
           <Image
-            src="/images/app-logo.svg"
-            alt="Logo"
-            width={6528}
-            height={2724}
+            src="/images/logo.png"
+            alt="Bureau de Avocat Jamai Logo"
+            width={250}
+            height={250}
             priority
-            style={{ height: 48, width: 'auto', filter: 'brightness(0) contrast(2) invert(1)' }}
+            style={{ width: '100%', height: '100%', objectFit: 'contain' }}
           />
         </motion.div>
       </div>
 
-      <motion.div
-        variants={fadeUp}
-        style={{ marginBottom: 8 }}
-      >
-        <h1 style={{
-          fontFamily: "'Playfair Display', serif",
-          fontSize: '2rem',
-          fontWeight: 700,
-          background: 'linear-gradient(to bottom, #1e3a8a 0%, #c9a84c 100%)',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          lineHeight: 1.1,
-          letterSpacing: '-0.01em',
-        }}>
-          Lexia AI Assistant
-        </h1>
-      </motion.div>
       
       <motion.p
         variants={fadeUp}

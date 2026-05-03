@@ -261,9 +261,8 @@ export default function ClientInboxPage() {
           <Image
             src="/images/app-logo.svg"
             alt="Al Moustachaar"
-            width={6528}
-            height={2724}
-            priority
+            width={160}
+            height={46}
             style={{ height: 46, width: 'auto', display: 'block' }}
           />
         </div>
