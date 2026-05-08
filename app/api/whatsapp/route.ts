@@ -82,10 +82,12 @@ async function findOrCreateUserByPhone(phone: string) {
 
   if (existing?.id) return existing.id as string;
 
+  const email = `wa-${phone}@temp.lexia`;
+
   const { data: created, error: createError } = await supabase.auth.admin.createUser({
-    phone,
-    phone_confirm: true,
-    user_metadata: { channel: 'whatsapp' },
+    email,
+    email_confirm: true,
+    user_metadata: { channel: 'whatsapp', phone },
   });
 
   if (createError || !created?.user?.id) {
@@ -217,6 +219,11 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => null);
+
+    if (!body || body.object !== 'whatsapp_business_account') {
+      return NextResponse.json({ ok: true });
+    }
+
     const message = extractMessage(body);
 
     if (!message) {
