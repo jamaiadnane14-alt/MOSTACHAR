@@ -1,4 +1,5 @@
 'use client';
+export const dynamic = 'force-dynamic';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import AppShell from '@/components/layout/AppShell';

@@ -1,4 +1,5 @@
 'use client';
+export const dynamic = 'force-dynamic';
 
 import { useState, useEffect, useCallback } from 'react';
 import { Bot, Search, Calendar, History, Sparkles, X, MessageSquare } from 'lucide-react';
