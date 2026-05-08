@@ -22,8 +22,8 @@ export async function handleHandoff(input: AgentInput): Promise<AgentResult> {
     conversation_id: conversation.id,
     client_id: input.userId,
     reason: input.message,
-    priority: 'high',
-    status: 'pending',
+    priority: 'urgent',
+    status: 'requested',
   });
 
   if (error) {

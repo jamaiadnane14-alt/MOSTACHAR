@@ -97,7 +97,7 @@ async function findOrCreateUserByPhone(phone: string) {
   const { error: profileError } = await supabase.from('profiles').insert({
     id: userId,
     phone,
-    role: 'client',
+    role: 'user',
     preferred_language: 'fr',
   });
 
@@ -274,6 +274,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unexpected WhatsApp error.';
+    console.error('[whatsapp] Error:', err);
     return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
 }
