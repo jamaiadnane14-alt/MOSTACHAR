@@ -13,7 +13,7 @@ export async function handleLegal(input: AgentInput): Promise<AgentResult> {
       body: JSON.stringify({
         question: input.message,
         user_id: input.userId,
-        channel: input.channel || 'whatsapp',
+        channel: input.channel || 'telegram',
         language: 'fr',
       }),
       signal: controller.signal,
@@ -33,4 +33,3 @@ export async function handleLegal(input: AgentInput): Promise<AgentResult> {
     clearTimeout(timeout);
   }
 }
-

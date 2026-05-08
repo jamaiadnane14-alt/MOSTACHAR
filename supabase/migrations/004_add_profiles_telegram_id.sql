@@ -1,0 +1,3 @@
+ALTER TABLE profiles
+ADD COLUMN IF NOT EXISTS telegram_id TEXT UNIQUE;
+

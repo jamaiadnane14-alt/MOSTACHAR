@@ -8,7 +8,7 @@ export async function handleHandoff(input: AgentInput): Promise<AgentResult> {
     .from('conversations')
     .insert({
       user_id: input.userId,
-      title: 'Demande avocat WhatsApp',
+      title: 'Demande avocat Telegram',
       language: 'fr',
     })
     .select('id')
@@ -32,4 +32,3 @@ export async function handleHandoff(input: AgentInput): Promise<AgentResult> {
 
   return { text: 'Votre demande a ete transmise a un avocat.' };
 }
-

@@ -1,20 +1,20 @@
-# WhatsApp Agent Integration
+# Telegram Agent Integration
 
-This document describes the WhatsApp integration flow introduced in updates v2.
+This document describes the Telegram integration flow introduced in updates v2.
 
 ## Flow
 
 ```
-WhatsApp webhook -> /api/whatsapp -> /api/agent -> handlers -> response
+Telegram webhook -> /api/telegram -> /api/agent -> handlers -> response
 ```
 
 ## Endpoints
 
-- `POST /api/whatsapp`
-  - Extracts the message and user phone.
-  - Maps phone to a Supabase user.
+- `POST /api/telegram`
+  - Extracts the message and Telegram user id.
+  - Maps Telegram id to a Supabase user.
   - Calls `/api/agent`.
-  - Sends the response back to WhatsApp.
+  - Sends the response back to Telegram.
 
 - `POST /api/agent`
   - Runs intent detection.
@@ -23,8 +23,7 @@ WhatsApp webhook -> /api/whatsapp -> /api/agent -> handlers -> response
 ## Environment Variables
 
 ```
-WHATSAPP_TOKEN=
-WHATSAPP_PHONE_NUMBER_ID=
+TELEGRAM_TOKEN=
 BASE_URL=
 ```
 

@@ -1,5 +1,5 @@
 'use client';
-import { MessageSquare, FileText, Grid2x2, Users, Settings, Calendar } from 'lucide-react';
+import { MessageSquare, FileText, Grid2x2, Users, Settings, Calendar, MessageCircle } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -58,11 +58,12 @@ export default function Sidebar() {
   const { t } = useTranslation();
 
   const TOP_ITEMS = [
-    { icon: <MessageSquare size={20} strokeWidth={2.2} />, href: '/chat',             label: t('sidebar.chat', 'Chat') },
-    { icon: <FileText      size={20} strokeWidth={2.2} />, href: '/laws',             label: t('sidebar.documents', 'Documents') },
-    { icon: <Grid2x2       size={20} strokeWidth={2.2} />, href: '/dashboard',        label: t('sidebar.dashboard', 'Tableau de bord') },
-    { icon: <Users         size={20} strokeWidth={2.2} />, href: '/admin/users',      label: t('sidebar.users', 'Utilisateurs') },
-    { icon: <Calendar      size={20} strokeWidth={2.2} />, href: '/admin/availability', label: t('sidebar.availability', 'Disponibilités') },
+    { icon: <MessageSquare size={20} strokeWidth={2.2} />, href: '/chat',                label: t('sidebar.chat', 'Chat') },
+    { icon: <MessageCircle size={20} strokeWidth={2.2} />, href: '/dashboard/messages',  label: t('sidebar.messages', 'Messagerie') },
+    { icon: <FileText      size={20} strokeWidth={2.2} />, href: '/laws',                label: t('sidebar.documents', 'Documents') },
+    { icon: <Grid2x2       size={20} strokeWidth={2.2} />, href: '/dashboard',           label: t('sidebar.dashboard', 'Tableau de bord') },
+    { icon: <Users         size={20} strokeWidth={2.2} />, href: '/admin/users',         label: t('sidebar.users', 'Utilisateurs') },
+    { icon: <Calendar      size={20} strokeWidth={2.2} />, href: '/admin/availability',  label: t('sidebar.availability', 'Disponibilités') },
   ];
 
   const BOTTOM_ITEMS = [

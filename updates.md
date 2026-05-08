@@ -1,6 +1,4 @@
-# 🧠 MEGA PROMPT v2 — WhatsApp + Assistant Agent + n8n (LEXIA MAROC)
-
-## 🎯 OBJECTIVE
+## 🎯 OBJECTIVE (WhatsApp + Assistant Agent + n8n)
 
 Integrate WhatsApp into the system with a **central AI agent (backend)** that:
 
@@ -8,8 +6,8 @@ Integrate WhatsApp into the system with a **central AI agent (backend)** that:
 * Detects user intent
 * Decides between:
 
-    * Legal query → forward to `/api/query` (n8n RAG)
-    * Action → handle internally (appointments, handoffs, etc.)
+  * Legal query → forward to `/api/query` (n8n RAG)
+  * Action → handle internally (appointments, handoffs, etc.)
 * Returns response to WhatsApp
 
 ---
@@ -36,8 +34,8 @@ Send back to WhatsApp
 
 1. DO NOT modify:
 
-    * `/api/query`
-    * n8n workflow
+   * `/api/query`
+   * n8n workflow
 2. DO NOT move logic into n8n
 3. DO NOT duplicate assistant logic
 4. All decisions MUST happen in `/api/agent`
@@ -140,16 +138,16 @@ type IntentType =
 
 * appointment:
 
-    * keywords: rdv, rendez-vous, appointment
+  * keywords: rdv, rendez-vous, appointment
 * handoff:
 
-    * avocat, lawyer, urgent, help
+  * avocat, lawyer, urgent, help
 * document:
 
-    * plainte, write, document
+  * plainte, write, document
 * default:
 
-    * legal_question
+  * legal_question
 
 ---
 
