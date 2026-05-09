@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
     const body = (await req.json()) as { message?: string; user_id?: string; channel?: string };
     const message = typeof body.message === 'string' ? body.message.trim() : '';
     const userId = typeof body.user_id === 'string' ? body.user_id.trim() : '';
-    const channel = typeof body.channel === 'string' ? body.channel.trim() : 'telegram';
+    const channel = typeof body.channel === 'string' ? body.channel.trim() : 'whatsapp';
 
     if (!message || !userId) {
       return NextResponse.json({ error: 'message and user_id are required.' }, { status: 400 });

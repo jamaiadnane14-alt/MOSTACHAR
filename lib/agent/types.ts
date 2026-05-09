@@ -1,7 +1,7 @@
 export type AgentInput = {
   message: string;
   userId: string;
-  channel?: string;
+  channel: string;
   baseUrl: string;
 };
 

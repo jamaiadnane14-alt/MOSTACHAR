@@ -96,12 +96,12 @@ async function findOrCreateUserByPhone(phone: string) {
 
   const userId = created.user.id;
 
-  const { error: profileError } = await supabase.from('profiles').insert({
+  const { error: profileError } = await supabase.from('profiles').upsert({
     id: userId,
     phone,
     role: 'user',
     preferred_language: 'fr',
-  });
+  }, { onConflict: 'id' });
 
   if (profileError) {
     throw new Error(`Profile insert failed: ${profileError.message}`);

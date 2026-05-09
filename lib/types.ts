@@ -6,7 +6,7 @@ export type LegalDomain =
 export type Language = 'fr' | 'ar' | 'mixed';
 export type Confidence = 'high' | 'medium' | 'low' | 'uncertain';
 export type Urgency = 'low' | 'medium' | 'high';
-export type Channel = 'web' | 'chat' | 'webhook' | 'telegram' | 'whatsapp';
+export type Channel = 'web' | 'chat' | 'webhook' | 'whatsapp';
 
 // ── MESSAGES ─────────────────────────────────────────────────
 export interface CitedArticle {

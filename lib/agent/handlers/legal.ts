@@ -13,7 +13,7 @@ export async function handleLegal(input: AgentInput): Promise<AgentResult> {
       body: JSON.stringify({
         question: input.message,
         user_id: input.userId,
-        channel: input.channel || 'telegram',
+        channel: input.channel || 'whatsapp',
         language: 'fr',
       }),
       signal: controller.signal,

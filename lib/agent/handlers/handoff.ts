@@ -8,7 +8,7 @@ export async function handleHandoff(input: AgentInput): Promise<AgentResult> {
     .from('conversations')
     .insert({
       user_id: input.userId,
-      title: 'Demande avocat Telegram',
+      title: `Demande avocat ${input.channel === 'whatsapp' ? 'WhatsApp' : 'Web'}`,
       language: 'fr',
     })
     .select('id')
