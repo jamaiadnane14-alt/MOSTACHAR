@@ -45,7 +45,30 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing WhatsApp API configuration.' }, { status: 500 });
     }
 
-    const response = await fetch(`https://graph.facebook.com/v19.0/${phoneNumberId}/messages`, {
+    async function fetchWithTimeoutAndRetries(input: RequestInfo, init: RequestInit = {},
+      timeout = 30000, retries = 2) {
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        const controller = new AbortController();
+        const id = setTimeout(() => controller.abort(), timeout);
+        try {
+          const res = await fetch(input, { ...init, signal: controller.signal });
+          clearTimeout(id);
+          return res;
+        } catch (e) {
+          clearTimeout(id);
+          const isLast = attempt === retries;
+          console.error(`[whatsapp-send] fetch attempt ${attempt + 1} failed:`, e);
+          if (isLast) throw e;
+          // exponential backoff before retrying
+          const backoff = 500 * Math.pow(2, attempt);
+          await new Promise((r) => setTimeout(r, backoff));
+        }
+      }
+      throw new Error('Failed to fetch after retries');
+    }
+
+    const url = `https://graph.facebook.com/v19.0/${phoneNumberId}/messages`;
+    const response = await fetchWithTimeoutAndRetries(url, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -56,10 +79,11 @@ export async function POST(req: NextRequest) {
         to: waUser.phone,
         text: { body: text },
       }),
-    });
+    }, 30000, 2);
 
     if (!response.ok) {
-      const bodyText = await response.text();
+      const bodyText = await response.text().catch(() => '[unable to read response body]');
+      console.error('[whatsapp-send] Graph API responded with non-OK:', response.status, bodyText);
       return NextResponse.json({ error: bodyText }, { status: 502 });
     }
 

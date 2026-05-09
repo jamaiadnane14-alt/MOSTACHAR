@@ -1681,3 +1681,41 @@ Lawyer-Agent/
 - [ ] Add broader audit/compliance event log beyond assistant logs
 - [ ] Add plan-based quota enforcement and billing logic
 - [ ] Harden production SMTP and communication flows
+
+## 11) Recent Changes & App Stats (2026-05-09)
+
+- WhatsApp send route update
+  - File: `app/api/whatsapp/send/route.ts`
+  - What: Added `fetchWithTimeoutAndRetries` (30s timeout, 2 retries), improved error logging, clearer handling of non-OK Graph API responses, and an abort controller to avoid hanging requests.
+  - Why: Address intermittent connect timeouts to Meta Graph API and make failures diagnosable in server logs.
+
+- Runtime request timings (sample from local dev server)
+  - `GET /login?next=%2F` — 200 in 7.5s (compile: 6.8s, proxy.ts: 218ms, render: 506ms)
+  - `GET /` — 200 in 1.3s (compile: 811ms, proxy.ts: 471ms, render: 34ms)
+  - `GET /chat` — 200 in 2.7s (compile: 2.3s, proxy.ts: 244ms, render: 71ms)
+  - `GET /chat` — 200 in 292ms (compile: 7ms, proxy.ts: 255ms, render: 30ms)
+  - `GET /dashboard/messages` — 200 in 2.2s (compile: 1870ms, proxy.ts: 235ms, render: 48ms)
+  - `PATCH /api/whatsapp/mode` — 200 in 6.3s and 3.4s (compile variance observed)
+  - `POST /api/whatsapp/send` — 500 in 11.7s due to a Graph API connect timeout (original cause of investigation)
+
+- Observed error
+  - Console: Connect Timeout Error when fetching `https://graph.facebook.com/v19.0/{PHONE_NUMBER_ID}/messages` (attempted addresses, timeout: 10000ms). This produced a `TypeError: fetch failed` in dev logs.
+
+- Local connectivity & environment check (performed 2026-05-09)
+  - `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` were NOT set in the running environment.
+  - `curl -I https://graph.facebook.com/` returned HTTP/2 400 (server reachable from host, Graph API responds), confirming network egress is available from the dev host.
+
+- Completed TODOs related to this work
+  - Add fetch timeout and retries — completed
+  - Improve error logging for Graph API failures — completed
+  - Verify WHATSAPP env vars present — completed (checked; keys are unset)
+  - Test sending message from dashboard — manual test attempted (observed timeout)
+  - If network errors persist, check server network/firewall — recommended next step
+
+- Recommended next actions
+  1. Set `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` in `.env.local` (local) or in deployment environment variables.
+  2. Restart the Next.js dev server and reproduce the send flow from `/dashboard/messages`.
+  3. Watch server logs for `[whatsapp-send] fetch attempt ...` messages to determine whether the issue is transient or persistent.
+  4. If timeouts continue despite env keys being set, inspect server egress (firewall, VPN, hosting provider network rules) and consider running `curl -v` from the production host.
+
+---
