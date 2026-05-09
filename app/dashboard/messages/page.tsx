@@ -186,6 +186,13 @@ export default function MessagesPage() {
         console.error('[messages] toggle mode error:', response.status, errorText);
         return;
       }
+
+      setActiveConv((prev) => (prev ? { ...prev, mode } : null));
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === activeConv.id ? { ...c, mode } : c
+        )
+      );
     },
     [activeConv]
   );

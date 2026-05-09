@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 
 interface ConversationCardProps {
@@ -49,7 +48,7 @@ export default function ConversationCard({
   const timeLabel = formatRelativeTime(updatedAt);
 
   return (
-    <motion.div
+    <div
       onClick={onClick}
       style={{
         display: 'flex',
@@ -66,8 +65,6 @@ export default function ConversationCard({
       onMouseLeave={(e) => {
         if (!active) e.currentTarget.style.background = 'transparent';
       }}
-      whileHover={{ x: 4 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 25 }}
     >
       <div
         style={{
@@ -142,6 +139,6 @@ export default function ConversationCard({
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

@@ -57,6 +57,9 @@ create table if not exists whatsapp_messages (
 create index if not exists idx_wa_messages_conv
   on whatsapp_messages(conversation_id, created_at asc);
 
+-- Enable realtime for WhatsApp messages (needed for dashboard live updates)
+alter publication supabase_realtime add table whatsapp_messages;
+
 -- ── Trigger: update conversation stats on new WhatsApp message ─
 create or replace function update_wa_conversation_on_message()
 returns trigger language plpgsql as $$

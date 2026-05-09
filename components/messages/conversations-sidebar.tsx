@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
 import { Search, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import ConversationCard from './conversation-card';
@@ -149,7 +148,7 @@ export default function ConversationsSidebar({
               : t('messages.no_conversations', 'Aucune conversation')}
           </div>
         ) : (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+          <div>
             {filtered.map((conv) => (
               <ConversationCard
                 key={conv.id}
@@ -167,7 +166,7 @@ export default function ConversationsSidebar({
                 onClick={() => onSelect(conv)}
               />
             ))}
-          </motion.div>
+          </div>
         )}
       </div>
     </div>
