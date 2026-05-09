@@ -109,8 +109,9 @@ export async function POST(req: NextRequest) {
     const embedding = await embedText(query);
     return NextResponse.json({ embedding });
 
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[/api/embed] error:', err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    const message = err instanceof Error ? err.message : 'Unexpected embed error.';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

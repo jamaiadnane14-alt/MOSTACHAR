@@ -55,6 +55,7 @@ export default function MessagesPage() {
   useEffect(() => {
     if (authLoading || !user) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setConvLoading(true);
 
     supabase
@@ -94,6 +95,7 @@ export default function MessagesPage() {
 
   useEffect(() => {
     if (!activeConv) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadMessages(activeConv.id);
 
     const channel = supabase
@@ -129,7 +131,7 @@ export default function MessagesPage() {
       supabase.removeChannel(channel);
       channelRef.current = null;
     };
-  }, [activeConv?.id, supabase, loadMessages]);
+  }, [activeConv, supabase, loadMessages]);
 
   const handleSelectConv = useCallback((conv: Conversation) => {
     setActiveConv({ ...conv, mode: conv.mode ?? 'agent' });
@@ -273,9 +275,7 @@ export default function MessagesPage() {
               />
             </motion.div>
 
-            <motion.div
-              variants={fadeUp}
-              whileHover={{ rotateX: 1, rotateY: -0.5 }}
+            <div
               style={{
                 background: 'rgba(255, 255, 255, 0.8)',
                 backdropFilter: 'blur(30px)',
@@ -297,20 +297,19 @@ export default function MessagesPage() {
                 loading={convLoading}
               />
 
-          {activeConv ? (
-            <ChatWindow
-              conversationId={activeConv.id}
-              clientName={clientName}
-              messages={messages}
-              onSend={handleSend}
-              sending={sending}
-              mode={activeConv.mode || 'agent'}
-              onToggleMode={handleToggleMode}
-            />
-          ) : (
-            <EmptyState />
-          )}
-            </motion.div>
+              {activeConv ? (
+                <ChatWindow
+                  clientName={clientName}
+                  messages={messages}
+                  onSend={handleSend}
+                  sending={sending}
+                  mode={activeConv.mode || 'agent'}
+                  onToggleMode={handleToggleMode}
+                />
+              ) : (
+                <EmptyState />
+              )}
+            </div>
           </motion.div>
           <div style={{ height: 60 }} />
         </div>

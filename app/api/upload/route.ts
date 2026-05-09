@@ -49,6 +49,13 @@ function getSupabase() {
 
 const EMBEDDING_DIM = 384;
 
+type PdfTextItem = { str?: string };
+type PdfTextContent = { items: PdfTextItem[] };
+type PdfGlobal = typeof globalThis & {
+  DOMMatrix?: typeof DOMMatrix;
+  pdfjsWorker?: { WorkerMessageHandler?: unknown };
+};
+
 function normalizeVector(values: number[]) {
   let sumSquares = 0;
   for (const v of values) {
@@ -188,18 +195,19 @@ async function embedText(text: string) {
 
 async function extractPdfText(arrayBuffer: ArrayBuffer) {
   // Polyfill DOMMatrix for pdfjs-dist in Node environment.
-  if (!globalThis.DOMMatrix) {
-    (globalThis as any).DOMMatrix = class DOMMatrix {
+  const pdfGlobal = globalThis as PdfGlobal;
+  if (!pdfGlobal.DOMMatrix) {
+    class LocalDOMMatrix {
       a: number = 1;
       b: number = 0;
       c: number = 0;
       d: number = 1;
       e: number = 0;
       f: number = 0;
-      constructor(transform?: DOMMatrix | string | number[]) {
-        if (transform && Array.isArray(transform)) {
+      constructor(transform?: number[] | LocalDOMMatrix) {
+        if (Array.isArray(transform)) {
           [this.a, this.b, this.c, this.d, this.e, this.f] = transform;
-        } else if (transform instanceof (globalThis as any).DOMMatrix) {
+        } else if (transform) {
           Object.assign(this, transform);
         }
       }
@@ -215,12 +223,13 @@ async function extractPdfText(arrayBuffer: ArrayBuffer) {
       scaleSelf() {
         return this;
       }
-    };
+    }
+    pdfGlobal.DOMMatrix = LocalDOMMatrix as unknown as typeof DOMMatrix;
   }
 
   // Preload worker handler so pdfjs can run in fake-worker mode without resolving workerSrc from bundled chunks.
   const workerModule = await import('pdfjs-dist/legacy/build/pdf.worker.mjs');
-  (globalThis as typeof globalThis & { pdfjsWorker?: { WorkerMessageHandler?: unknown } }).pdfjsWorker = {
+  pdfGlobal.pdfjsWorker = {
     WorkerMessageHandler: workerModule.WorkerMessageHandler,
   };
 
@@ -229,17 +238,17 @@ async function extractPdfText(arrayBuffer: ArrayBuffer) {
   const pdf = pdfjs.getDocument({
     data: new Uint8Array(arrayBuffer),
     disableWorker: true,
-  } as any);
+  } as { data: Uint8Array; disableWorker: boolean });
   const doc = await pdf.promise;
   const texts: string[] = [];
 
   for (let i = 1; i <= doc.numPages; i++) {
     try {
       const page = await doc.getPage(i);
-      const content = await page.getTextContent();
+      const content = (await page.getTextContent()) as PdfTextContent;
       const pageText = content.items
-        .filter((item: any) => 'str' in item)
-        .map((item: any) => item.str)
+        .filter((item) => typeof item.str === 'string')
+        .map((item) => item.str ?? '')
         .join(' ');
       if (pageText.trim()) {
         texts.push(pageText);
@@ -347,9 +356,9 @@ export async function POST(req: NextRequest) {
       chunks:   chunks.length,
     });
 
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[/api/upload] Error:', err);
-    const message = err?.message || 'An unexpected error occurred.';
+    const message = err instanceof Error ? err.message : 'An unexpected error occurred.';
     return NextResponse.json(
       {
         error: message,

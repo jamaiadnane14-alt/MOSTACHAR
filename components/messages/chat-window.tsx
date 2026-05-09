@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import ChatHeader from './chat-header';
 import MessageBubble from './message-bubble';
@@ -16,7 +16,6 @@ interface Message {
 }
 
 interface ChatWindowProps {
-  conversationId: string;
   clientName: string;
   messages: Message[];
   onSend: (text: string) => void;
@@ -36,7 +35,6 @@ function groupMessages(messages: Message[]): { message: Message; grouped: boolea
 }
 
 export default function ChatWindow({
-  conversationId,
   clientName,
   messages,
   onSend,

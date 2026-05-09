@@ -3,6 +3,13 @@ import { NextRequest, NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
+type PdfTextItem = { str?: string };
+type PdfTextContent = { items: PdfTextItem[] };
+type PdfGlobal = typeof globalThis & {
+  DOMMatrix?: typeof DOMMatrix;
+  pdfjsWorker?: { WorkerMessageHandler?: unknown };
+};
+
 const STOP_WORDS = new Set([
   // Arabic
   'في', 'من', 'إلى', 'على', 'عن', 'مع', 'هل', 'ما', 'ماذا', 'كيف', 'متى', 'أين',
@@ -19,13 +26,19 @@ const STOP_WORDS = new Set([
 ]);
 
 async function extractPdfText(arrayBuffer: ArrayBuffer): Promise<string> {
-  if (!globalThis.DOMMatrix) {
-    (globalThis as any).DOMMatrix = class DOMMatrix {
-      a = 1; b = 0; c = 0; d = 1; e = 0; f = 0;
-      constructor(transform?: any) {
-        if (transform && Array.isArray(transform)) {
+  const pdfGlobal = globalThis as PdfGlobal;
+  if (!pdfGlobal.DOMMatrix) {
+    class LocalDOMMatrix {
+      a = 1;
+      b = 0;
+      c = 0;
+      d = 1;
+      e = 0;
+      f = 0;
+      constructor(transform?: number[] | LocalDOMMatrix) {
+        if (Array.isArray(transform)) {
           [this.a, this.b, this.c, this.d, this.e, this.f] = transform;
-        } else if (transform instanceof (globalThis as any).DOMMatrix) {
+        } else if (transform) {
           Object.assign(this, transform);
         }
       }
@@ -33,11 +46,12 @@ async function extractPdfText(arrayBuffer: ArrayBuffer): Promise<string> {
       preMultiplySelf() { return this; }
       translateSelf() { return this; }
       scaleSelf() { return this; }
-    };
+    }
+    pdfGlobal.DOMMatrix = LocalDOMMatrix as unknown as typeof DOMMatrix;
   }
 
   const workerModule = await import('pdfjs-dist/legacy/build/pdf.worker.mjs');
-  (globalThis as any).pdfjsWorker = {
+  pdfGlobal.pdfjsWorker = {
     WorkerMessageHandler: workerModule.WorkerMessageHandler,
   };
 
@@ -45,7 +59,7 @@ async function extractPdfText(arrayBuffer: ArrayBuffer): Promise<string> {
   const pdf = pdfjs.getDocument({
     data: new Uint8Array(arrayBuffer),
     disableWorker: true,
-  } as any);
+  } as { data: Uint8Array; disableWorker: boolean });
 
   const doc = await pdf.promise;
   const texts: string[] = [];
@@ -53,10 +67,10 @@ async function extractPdfText(arrayBuffer: ArrayBuffer): Promise<string> {
   for (let i = 1; i <= doc.numPages; i++) {
     try {
       const page = await doc.getPage(i);
-      const content = await page.getTextContent();
+      const content = (await page.getTextContent()) as PdfTextContent;
       const pageText = content.items
-        .filter((item: any) => 'str' in item)
-        .map((item: any) => item.str)
+        .filter((item) => typeof item.str === 'string')
+        .map((item) => item.str ?? '')
         .join(' ');
       if (pageText.trim()) texts.push(pageText);
     } catch {
@@ -156,8 +170,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ chunks: finalChunks, keywords });
 
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[/api/fetch-law] Error:', err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    const message = err instanceof Error ? err.message : 'Unexpected fetch-law error.';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

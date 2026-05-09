@@ -9,7 +9,6 @@ interface ChatHeaderProps {
   clientName: string;
   isTyping?: boolean;
   lastSeen?: string;
-  onMenuClick?: () => void;
   mode: 'agent' | 'human';
   onToggleMode: (mode: 'agent' | 'human') => void;
 }
@@ -40,7 +39,6 @@ export default function ChatHeader({
   clientName,
   isTyping,
   lastSeen,
-  onMenuClick,
   mode,
   onToggleMode,
 }: ChatHeaderProps) {
