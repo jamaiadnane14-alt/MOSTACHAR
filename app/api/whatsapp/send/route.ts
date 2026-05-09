@@ -67,6 +67,17 @@ export async function POST(req: NextRequest) {
       throw new Error('Failed to fetch after retries');
     }
 
+    await supabase.from('whatsapp_messages').insert({
+      conversation_id: conversationId,
+      role: 'assistant',
+      content: text,
+    });
+
+    await supabase
+      .from('whatsapp_conversations')
+      .update({ last_message: text, updated_at: new Date().toISOString() })
+      .eq('id', conversationId);
+
     const url = `https://graph.facebook.com/v19.0/${phoneNumberId}/messages`;
     const response = await fetchWithTimeoutAndRetries(url, {
       method: 'POST',
@@ -86,17 +97,6 @@ export async function POST(req: NextRequest) {
       console.error('[whatsapp-send] Graph API responded with non-OK:', response.status, bodyText);
       return NextResponse.json({ error: bodyText }, { status: 502 });
     }
-
-    await supabase.from('whatsapp_messages').insert({
-      conversation_id: conversationId,
-      role: 'assistant',
-      content: text,
-    });
-
-    await supabase
-      .from('whatsapp_conversations')
-      .update({ last_message: text, updated_at: new Date().toISOString() })
-      .eq('id', conversationId);
 
     return NextResponse.json({ ok: true });
   } catch (err) {
