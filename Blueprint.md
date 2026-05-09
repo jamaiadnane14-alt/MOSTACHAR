@@ -2,7 +2,7 @@
 
 **AI-powered legal consulting platform for the Moroccan market**
 
-**Blueprint v3.1** - Comprehensive documentation with full feature set, app structure, n8n workflow, WhatsApp integration, and Agent system (May 2026)
+**Blueprint v3.2** - Comprehensive documentation with full feature set, app structure, n8n workflow, WhatsApp integration, and Agent system (May 2026)
 
 ---
 
@@ -80,7 +80,10 @@ Client Portal
    │  │  ├─ Look up profiles.phone → get user_id
    │  │  └─ If not found:
    │  │     ├─ supabase.auth.admin.createUser({ email: wa-{phone}@temp.lexia })
-   │  │     └─ Insert profile with role='user', phone, preferred_language='fr'
+   │  │     │  └─ user_metadata includes: phone, id_number='WA-{phone}', preferred_language='fr'
+   │  │     │     (id_number required by profiles_client_cin_required constraint)
+   │  │     ├─ If createUser fails (user already exists): recover via profiles.email lookup
+   │  │     └─ Upsert profile with role='client', phone, id_number, preferred_language='fr'
    │  ├─ findOrCreateConversation(userId):
    │  │  ├─ Find existing conversation by user_id (latest)
    │  │  └─ Create new with title='WhatsApp' if none exists
@@ -104,7 +107,7 @@ Client Portal
 1. POST /api/agent receives:
    ├─ message: string
    ├─ user_id: uuid
-   ├─ channel: 'whatsapp' | 'telegram' | 'web'
+   ├─ channel: 'whatsapp' | 'web' (required, defaults to 'whatsapp')
    └─ baseUrl: string (for internal API calls)
 
 2. runAgent(input) → detectIntent(message):
@@ -126,6 +129,7 @@ Client Portal
    │  └─ Status: pending
    │
    ├─ handleHandoff → Create conversation + conversation_handoff
+   │  ├─ Title: dynamic per channel ('Demande avocat WhatsApp' or 'Demande avocat Web')
    │  ├─ Priority: urgent
    │  ├─ Status: requested
    │  └─ Links to new conversation
@@ -637,9 +641,9 @@ Failure Scenarios:
   - Login URL: /client/login
   - Default post-login redirect: /client/chat
   - Access: /client/chat, /client/history, /client/inbox
-- User (WhatsApp/Telegram clients)
+- Client (WhatsApp)
   - No login (created automatically via phone/email)
-  - Access: via WhatsApp or Telegram bot only (no web portal) 
+  - Access: via WhatsApp only (no web portal)
 
 Route enforcement is implemented in proxy.ts.
 
@@ -673,15 +677,16 @@ First-run setup:
 │         │ - Can upload law documents & manage corpus              │
 │         │ - Can view & reply to WhatsApp messages in dashboard   │
 ├─────────┼──────────────────────────────────────────────────────────┤
-│ LAWYER  │ Lawyers with same permissions as admin                  │
-├─────────┼──────────────────────────────────────────────────────────┤
-│ USER    │ End users seeking legal advice                          │
+│ CLIENT  │ End users seeking legal advice                          │
 │         │ - Can only access own conversation history             │
 │         │ - Can request handoff to lawyer (escalation)           │
 │         │ - Cannot see other users' data                         │
 │         │ - Cannot access admin tools                            │
-│         │ - Created automatically via WhatsApp/Telegram/register │
+│         │ - Created automatically via WhatsApp or /client/register│
 └─────────┴──────────────────────────────────────────────────────────┘
+
+NOTE: DB constraint is CHECK (role IN ('admin','client')). There is no
+'user' or 'lawyer' role — all non-admin users are 'client'.
 ```
 
 ### Route Access Matrix
@@ -927,32 +932,36 @@ CREATE TABLE profiles (
   -- Client Onboarding Fields (communication & context)
   phone           text,              -- Client phone for direct contact
   city            text,              -- Client city (legal jurisdiction)
-  id_number       text,              -- National ID or CIN
+  id_number       text,              -- National ID or CIN (required for non-admin, see constraint below)
   profession      text,              -- Client profession
   
   -- Admin Fields
   business_context text,             -- Firm name, lawyer background, etc.
-  firm_name       text,              -- Firm/company name
   
   -- Preferences
   preferred_language text CHECK (preferred_language IN ('fr','ar')),
   primary_legal_need text,           -- e.g., "employment dispute", "family matter"
   
   -- Role & Plan
-  role            text NOT NULL DEFAULT 'user' CHECK (role IN ('admin','lawyer','user')),
+  role            text NOT NULL DEFAULT 'client' CHECK (role IN ('admin','client')),
   plan            text NOT NULL DEFAULT 'free' CHECK (plan IN ('free','pro','enterprise')),
-  
-  -- Channel IDs
-  telegram_id     text UNIQUE,       -- Telegram chat ID for bot integration
   
   -- Timestamps
   created_at      timestamptz DEFAULT NOW(),
   updated_at      timestamptz DEFAULT NOW()
 );
 
+-- CIN constraint: non-admin profiles must have a non-empty id_number
+ALTER TABLE profiles ADD CONSTRAINT profiles_client_cin_required
+  CHECK (role = 'admin' OR nullif(btrim(coalesce(id_number, '')), '') IS NOT NULL)
+  NOT VALID;
+
 CREATE INDEX idx_profiles_role ON profiles(role);
 CREATE INDEX idx_profiles_updated_at ON profiles(updated_at);
 ```
+
+**WhatsApp user profiles** are created with `id_number = 'WA-{phone}'` as a placeholder
+to satisfy the CIN constraint. These can be updated later with a real CIN by admin.
 
 ### Conversations & Messaging
 
@@ -1344,12 +1353,12 @@ FOR EACH ROW EXECUTE FUNCTION update_conversation_on_message();
 ### /api/agent
 
 - Central intent detection & routing engine.
-- Receives: `{ message, user_id, channel, baseUrl }`
+- Receives: `{ message, user_id, channel }` — channel is required, defaults to `'whatsapp'`
 - Detects intent: `legal_question | appointment | handoff | document_request | unknown`
 - Routes to appropriate handler:
   - legal → forwards to `/api/query` (n8n)
   - appointment → inserts `user_reminders`
-  - handoff → creates `conversation` + `conversation_handoffs`
+  - handoff → creates `conversation` + `conversation_handoffs` (title varies by channel)
   - document → reuses legal handler
 - Returns: `{ text: "response string" }`
 
@@ -1403,6 +1412,10 @@ Behavior:
 
 - Lists stored PDFs from storage bucket.
 
+### /api/client/appointments
+
+- Client appointment management endpoint.
+
 ---
 
 ## 6) Admin and Client Features
@@ -1455,14 +1468,17 @@ Lawyer-Agent/
 ├── README.md
 ├── proxy.ts
 ├── supabase-migration.sql
+├── system-prompt.md
 ├── updates.md
 │
 ├── app/
+│   ├── icon.png
 │   ├── layout.tsx
 │   ├── page.tsx
 │   ├── login/page.tsx
 │   ├── register/page.tsx
 │   ├── setup/page.tsx
+│   ├── settings/page.tsx
 │   ├── chat/page.tsx
 │   ├── dashboard/
 │   │   ├── page.tsx
@@ -1474,7 +1490,6 @@ Lawyer-Agent/
 │   │   ├── availability/page.tsx
 │   │   ├── reminders/page.tsx
 │   │   ├── inbox/page.tsx
-│   │   ├── analytics/page.tsx
 │   │   ├── upload/page.tsx
 │   │   └── users/
 │   │       ├── page.tsx
@@ -1489,15 +1504,16 @@ Lawyer-Agent/
 │   └── api/
 │       ├── agent/route.ts           # Intent detection & routing engine
 │       ├── assistant/route.ts
+│       ├── client/appointments/route.ts
 │       ├── query/route.ts
 │       ├── upload/route.ts
 │       ├── embed/route.ts
 │       ├── fetch-law/route.ts
 │       ├── storage/pdfs/route.ts
-│       ├── telegram/route.ts
 │       └── whatsapp/route.ts        # Meta WhatsApp webhook (GET verify + POST receive)
 │
 ├── components/
+│   ├── I18nProvider.tsx
 │   ├── chat/
 │   │   ├── ChatContainer.tsx
 │   │   ├── ChatInput.tsx
@@ -1536,10 +1552,11 @@ Lawyer-Agent/
 │   ├── useConversations.ts
 │   ├── useDashboard.ts
 │   ├── useHistory.ts
-│   └── useLaws.ts
+│   ├── useLaws.ts
+│   └── useStoragePDFs.ts
 │
 ├── lib/
-│   ├── agent/                       # AI agent system (WhatsApp, Telegram)
+│   ├── agent/                       # AI agent system (WhatsApp)
 │   │   ├── agent-core.ts            # runAgent() routing logic
 │   │   ├── intent-detector.ts       # Keyword-based intent detection
 │   │   ├── types.ts                 # AgentInput, AgentResult, IntentType
@@ -1559,8 +1576,21 @@ Lawyer-Agent/
 │   ├── supabase-server.ts
 │   └── types.ts
 │
-└── styles/
-    └── globals.css
+├── locales/                         # i18n translation files (FR, AR)
+│
+├── public/
+│   └── images/
+│       ├── app-logo.svg
+│       ├── favicon.svg
+│       ├── logo_agent.png
+│       ├── logo.png
+│       └── logo.svg
+│
+├── styles/
+│   └── globals.css
+│
+└── types/
+    └── pdfjs-worker.d.ts
 ```
 
 ---
@@ -1574,9 +1604,15 @@ Lawyer-Agent/
 - Server-side service-role writes logs/reminders regardless of client RLS constraints.
 - auth_is_admin() security definer avoids RLS recursion issues.
 - WhatsApp users created via email (wa-{phone}@temp.lexia) instead of phone auth — avoids requiring Supabase phone auth to be enabled.
-- Agent system (/lib/agent/) is channel-agnostic — same intent detection & routing works for WhatsApp, Telegram, or web.
+- WhatsApp users get `id_number = 'WA-{phone}'` as CIN placeholder to satisfy `profiles_client_cin_required` DB constraint.
+- `handle_new_user()` trigger reads `user_metadata` fields (phone, id_number, preferred_language) — WhatsApp createUser passes these.
+- Profile creation uses upsert (ON CONFLICT id DO NOTHING in trigger, onConflict: 'id' in code) to handle race conditions between trigger and explicit insert.
+- Only two DB roles exist: `'admin'` and `'client'` — the code never uses `'user'` or `'lawyer'`.
+- Agent system (/lib/agent/) is channel-aware — `channel` is a required field in AgentInput. Currently supports WhatsApp and Web.
 - Dynamic rendering (force-dynamic) on all pages using Supabase to prevent prerender failures when env vars are unavailable at build time.
-- n8n = knowledge, agent = decisions, WhatsApp/Telegram = interface (separation of concerns).
+- n8n = knowledge, agent = decisions, WhatsApp = interface (separation of concerns).
+- `BASE_URL` env var must be set for production so internal agent calls resolve correctly.
+- Channel type: `'web' | 'chat' | 'webhook' | 'whatsapp'` — Telegram was removed.
 
 ---
 
@@ -1590,11 +1626,13 @@ Lawyer-Agent/
    - /admin/assistant general query
    - /admin/assistant query with target user ID
    - /admin/users/[id] shows journal + reminders
-6. Validate WhatsApp webhook:
+6. Set `BASE_URL` to the production domain (e.g., `https://lexia-maroc.vercel.app`).
+7. Validate WhatsApp webhook:
    - Configure Meta webhook URL → https://domain.com/api/whatsapp
    - Verify token matches WHATSAPP_VERIFY_TOKEN
    - Subscribe to "messages" field
    - Send test message, verify row appears in conversations + conversation_messages
+   - Verify profile created with role='client' and id_number='WA-{phone}'
 
 ---
 

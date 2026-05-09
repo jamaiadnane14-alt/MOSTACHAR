@@ -39,6 +39,10 @@ function parseReminderAt(message: string) {
 }
 
 export async function handleAppointment(input: AgentInput): Promise<AgentResult> {
+  if (input.channel === 'whatsapp') {
+    return { text: "Pour prendre un rendez-vous, veuillez creer un compte sur notre plateforme web a l'adresse https://lexia-maroc.vercel.app/client/register" };
+  }
+
   const supabase = createServerClient();
   const reminderAt = parseReminderAt(input.message);
 

@@ -70,80 +70,25 @@ function formatWhatsAppResponse(text: string) {
 async function findOrCreateUserByPhone(phone: string) {
   const supabase = createServerClient();
 
-  // 1. Check if a profile with this phone already exists
-  const { data: existing, error: lookupError } = await supabase
-    .from('profiles')
-    .select('id, phone')
-    .eq('phone', phone)
-    .maybeSingle();
+  // Simple upsert into whatsapp_users (no auth.users dependency)
+  const { data, error } = await supabase
+    .from('whatsapp_users')
+    .upsert({ phone }, { onConflict: 'phone' })
+    .select('id')
+    .single();
 
-  if (lookupError) {
-    throw new Error(`Phone lookup failed: ${lookupError.message}`);
+  if (error || !data) {
+    throw new Error(`WhatsApp user creation failed: ${error?.message}`);
   }
 
-  if (existing?.id) return existing.id as string;
-
-  // 2. No profile found — try to create a new auth user
-  //    IMPORTANT: user_metadata fields are read by the handle_new_user() trigger.
-  //    The DB requires: role in ('admin','client') and non-admin must have id_number (CIN constraint).
-  const email = `wa-${phone}@temp.lexia`;
-  let userId: string | null = null;
-
-  const { data: created, error: createError } = await supabase.auth.admin.createUser({
-    email,
-    email_confirm: true,
-    user_metadata: {
-      channel: 'whatsapp',
-      phone,
-      id_number: `WA-${phone}`,
-      preferred_language: 'fr',
-    },
-  });
-
-  if (created?.user?.id) {
-    userId = created.user.id;
-  }
-
-  // 3. If createUser failed, the auth user may already exist from a prior attempt.
-  //    The handle_new_user() trigger stored its email in profiles, so look up by email.
-  if (!userId) {
-    const { data: byEmail } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('email', email)
-      .maybeSingle();
-
-    if (byEmail?.id) {
-      userId = byEmail.id as string;
-    }
-  }
-
-  if (!userId) {
-    throw new Error(createError?.message || 'Unable to create or find auth user.');
-  }
-
-  // 4. Upsert profile — sets phone/role/id_number whether the row was trigger-created or not
-  //    role must be 'client' (DB constraint: only 'admin' or 'client' allowed)
-  const { error: profileError } = await supabase.from('profiles').upsert({
-    id: userId,
-    phone,
-    role: 'client',
-    id_number: `WA-${phone}`,
-    preferred_language: 'fr',
-  }, { onConflict: 'id' });
-
-  if (profileError) {
-    throw new Error(`Profile upsert failed: ${profileError.message}`);
-  }
-
-  return userId;
+  return data.id as string;
 }
 
-async function findOrCreateConversation(supabase: ReturnType<typeof createServerClient>, userId: string) {
+async function findOrCreateConversation(supabase: ReturnType<typeof createServerClient>, waUserId: string) {
   const { data: existing } = await supabase
-    .from('conversations')
+    .from('whatsapp_conversations')
     .select('id')
-    .eq('user_id', userId)
+    .eq('wa_user_id', waUserId)
     .order('updated_at', { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -151,9 +96,9 @@ async function findOrCreateConversation(supabase: ReturnType<typeof createServer
   if (existing?.id) return existing.id as string;
 
   const { data, error } = await supabase
-    .from('conversations')
+    .from('whatsapp_conversations')
     .insert({
-      user_id: userId,
+      wa_user_id: waUserId,
       title: 'WhatsApp',
       language: 'fr',
     })
@@ -170,7 +115,7 @@ async function persistMessage(
   role: 'user' | 'assistant',
   content: string,
 ) {
-  await supabase.from('conversation_messages').insert({
+  await supabase.from('whatsapp_messages').insert({
     conversation_id: conversationId,
     role,
     content,
@@ -183,7 +128,7 @@ async function updateConversationMeta(
   lastMessage: string,
 ) {
   await supabase
-    .from('conversations')
+    .from('whatsapp_conversations')
     .update({ last_message: lastMessage, updated_at: new Date().toISOString() })
     .eq('id', conversationId);
 }

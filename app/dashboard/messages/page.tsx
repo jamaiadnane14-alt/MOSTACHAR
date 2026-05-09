@@ -55,16 +55,48 @@ export default function MessagesPage() {
     if (authLoading || !user) return;
 
     setConvLoading(true);
-    supabase
-      .from('conversations')
-      .select('id, user_id, title, last_message, updated_at, message_count, profiles(full_name, email)')
-      .order('updated_at', { ascending: false })
-      .then((result: { data: unknown; error: PostgrestError | null }) => {
-        if (!result.error && result.data) {
-          setConversations(result.data as unknown as Conversation[]);
-        }
+
+    (async () => {
+      // Step 1: Fetch conversations (no embedded join — FK points to auth.users, not profiles)
+      const { data: convRows, error: convError } = await supabase
+        .from('conversations')
+        .select('id, user_id, title, last_message, updated_at, message_count')
+        .order('updated_at', { ascending: false });
+
+      if (convError || !convRows) {
         setConvLoading(false);
-      });
+        return;
+      }
+
+      // Step 2: Batch-fetch profiles for the user_ids
+      const userIds = [...new Set(convRows.map((c: { user_id: string }) => c.user_id))];
+      let profileMap: Record<string, ClientProfile> = {};
+
+      if (userIds.length > 0) {
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('id, full_name, email')
+          .in('id', userIds);
+
+        if (profiles) {
+          profileMap = Object.fromEntries(
+            profiles.map((p: { id: string; full_name: string | null; email: string | null }) => [
+              p.id,
+              { full_name: p.full_name, email: p.email },
+            ])
+          );
+        }
+      }
+
+      // Step 3: Merge profiles into conversations
+      const merged = convRows.map((c: Record<string, unknown>) => ({
+        ...c,
+        profiles: profileMap[c.user_id as string] || { full_name: null, email: null },
+      })) as unknown as Conversation[];
+
+      setConversations(merged);
+      setConvLoading(false);
+    })();
   }, [user, authLoading, supabase]);
 
   const loadMessages = useCallback(

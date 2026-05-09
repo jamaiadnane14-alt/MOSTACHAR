@@ -2,6 +2,10 @@ import type { AgentInput, AgentResult } from '../types';
 import { createServerClient } from '@/lib/supabase-server';
 
 export async function handleHandoff(input: AgentInput): Promise<AgentResult> {
+  if (input.channel === 'whatsapp') {
+    return { text: "Pour etre mis en relation avec un avocat, veuillez creer un compte sur notre plateforme web a l'adresse https://lexia-maroc.vercel.app/client/register" };
+  }
+
   const supabase = createServerClient();
 
   const { data: conversation, error: conversationError } = await supabase
