@@ -10,6 +10,8 @@ interface ChatHeaderProps {
   isTyping?: boolean;
   lastSeen?: string;
   onMenuClick?: () => void;
+  mode: 'agent' | 'human';
+  onToggleMode: (mode: 'agent' | 'human') => void;
 }
 
 function getInitials(name: string): string {
@@ -34,7 +36,14 @@ const iconBtnStyle: Record<string, string | number> = {
   transition: 'background 0.2s ease',
 };
 
-export default function ChatHeader({ clientName, isTyping, lastSeen, onMenuClick }: ChatHeaderProps) {
+export default function ChatHeader({
+  clientName,
+  isTyping,
+  lastSeen,
+  onMenuClick,
+  mode,
+  onToggleMode,
+}: ChatHeaderProps) {
   const { t } = useTranslation();
   const [showMenu, setShowMenu] = useState(false);
 
@@ -80,7 +89,52 @@ export default function ChatHeader({ clientName, isTyping, lastSeen, onMenuClick
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '4px',
+            background: 'rgba(30, 58, 138, 0.06)',
+            borderRadius: '999px',
+            border: '1px solid rgba(30, 58, 138, 0.12)',
+            marginRight: '6px',
+          }}
+        >
+          <button
+            onClick={() => onToggleMode('agent')}
+            style={{
+              padding: '6px 12px',
+              borderRadius: '999px',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: '12px',
+              fontWeight: 700,
+              background: mode === 'agent' ? '#1e3a8a' : 'transparent',
+              color: mode === 'agent' ? '#fff' : '#1e3a8a',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            AI
+          </button>
+          <button
+            onClick={() => onToggleMode('human')}
+            style={{
+              padding: '6px 12px',
+              borderRadius: '999px',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: '12px',
+              fontWeight: 700,
+              background: mode === 'human' ? '#1e3a8a' : 'transparent',
+              color: mode === 'human' ? '#fff' : '#1e3a8a',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            Humain
+          </button>
+        </div>
         <motion.button
           style={iconBtnStyle}
           whileHover={{ background: 'rgba(30, 58, 138, 0.08)' }}

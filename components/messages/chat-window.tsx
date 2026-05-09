@@ -21,6 +21,8 @@ interface ChatWindowProps {
   messages: Message[];
   onSend: (text: string) => void;
   sending?: boolean;
+  mode: 'agent' | 'human';
+  onToggleMode: (mode: 'agent' | 'human') => void;
 }
 
 function groupMessages(messages: Message[]): { message: Message; grouped: boolean }[] {
@@ -39,6 +41,8 @@ export default function ChatWindow({
   messages,
   onSend,
   sending,
+  mode,
+  onToggleMode,
 }: ChatWindowProps) {
   const { t } = useTranslation();
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -63,7 +67,7 @@ export default function ChatWindow({
         minWidth: 0,
       }}
     >
-      <ChatHeader clientName={clientName} />
+      <ChatHeader clientName={clientName} mode={mode} onToggleMode={onToggleMode} />
 
       <div
         style={{

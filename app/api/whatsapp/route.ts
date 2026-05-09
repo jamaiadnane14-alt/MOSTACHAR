@@ -177,6 +177,19 @@ async function callAgent(baseUrl: string, userText: string, userId: string, cont
   return { ok: queryRes.ok, text: rawResponse };
 }
 
+async function isHumanMode(
+  supabase: ReturnType<typeof createServerClient>,
+  conversationId: string
+) {
+  const { data } = await supabase
+    .from('whatsapp_conversations')
+    .select('mode')
+    .eq('id', conversationId)
+    .single();
+
+  return data?.mode === 'human';
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const mode = searchParams.get('hub.mode');
@@ -234,23 +247,27 @@ export async function POST(req: NextRequest) {
 
     await persistMessage(supabase, conversationId, 'user', userText);
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), AGENT_TIMEOUT_MS);
+    const humanMode = await isHumanMode(supabase, conversationId);
 
-    let replyText = 'Le service est temporairement indisponible. Veuillez reessayer plus tard.';
+    if (!humanMode) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), AGENT_TIMEOUT_MS);
 
-    try {
-      const result = await callAgent(baseUrl, userText, userId, controller);
-      if (result.ok && result.text) {
-        replyText = formatWhatsAppResponse(result.text);
+      let replyText = 'Le service est temporairement indisponible. Veuillez reessayer plus tard.';
+
+      try {
+        const result = await callAgent(baseUrl, userText, userId, controller);
+        if (result.ok && result.text) {
+          replyText = formatWhatsAppResponse(result.text);
+        }
+      } finally {
+        clearTimeout(timeout);
       }
-    } finally {
-      clearTimeout(timeout);
-    }
 
-    await persistMessage(supabase, conversationId, 'assistant', replyText);
-    await updateConversationMeta(supabase, conversationId, replyText);
-    await sendWhatsAppMessage(phone, replyText);
+      await persistMessage(supabase, conversationId, 'assistant', replyText);
+      await updateConversationMeta(supabase, conversationId, replyText);
+      await sendWhatsAppMessage(phone, replyText);
+    }
 
     return NextResponse.json({ ok: true });
   } catch (err) {

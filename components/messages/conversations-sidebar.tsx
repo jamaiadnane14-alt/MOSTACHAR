@@ -18,6 +18,7 @@ interface ConversationItem {
   last_message: string | null;
   updated_at: string;
   message_count: number;
+  mode: 'agent' | 'human' | null;
   whatsapp_users: WhatsAppUser | null;
 }
 

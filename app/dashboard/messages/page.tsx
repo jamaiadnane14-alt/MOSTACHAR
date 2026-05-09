@@ -27,6 +27,7 @@ interface Conversation {
   last_message: string | null;
   updated_at: string;
   message_count: number;
+  mode: 'agent' | 'human' | null;
   whatsapp_users: WhatsAppUser | null;
 }
 
@@ -58,7 +59,7 @@ export default function MessagesPage() {
 
     supabase
       .from('whatsapp_conversations')
-      .select('id, wa_user_id, title, last_message, updated_at, message_count, whatsapp_users(full_name, phone)')
+      .select('id, wa_user_id, title, last_message, updated_at, message_count, mode, whatsapp_users(full_name, phone)')
       .order('updated_at', { ascending: false })
       .then((result: { data: unknown; error: PostgrestError | null }) => {
         if (!result.error && result.data) {
@@ -125,7 +126,7 @@ export default function MessagesPage() {
   }, [activeConv?.id, supabase, loadMessages]);
 
   const handleSelectConv = useCallback((conv: Conversation) => {
-    setActiveConv(conv);
+    setActiveConv({ ...conv, mode: conv.mode ?? 'agent' });
   }, []);
 
   const handleSend = useCallback(
@@ -153,6 +154,28 @@ export default function MessagesPage() {
       }
 
       setSending(false);
+    },
+    [activeConv]
+  );
+
+  const handleToggleMode = useCallback(
+    async (mode: 'agent' | 'human') => {
+      if (!activeConv) return;
+      const response = await fetch('/api/whatsapp/mode', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          conversation_id: activeConv.id,
+          mode,
+        }),
+      });
+
+      if (response.ok) {
+        setConversations((prev) =>
+          prev.map((c) => (c.id === activeConv.id ? { ...c, mode } : c))
+        );
+        setActiveConv((prev) => (prev ? { ...prev, mode } : prev));
+      }
     },
     [activeConv]
   );
@@ -257,17 +280,19 @@ export default function MessagesPage() {
                 loading={convLoading}
               />
 
-              {activeConv ? (
-                <ChatWindow
-                  conversationId={activeConv.id}
-                  clientName={clientName}
-                  messages={messages}
-                  onSend={handleSend}
-                  sending={sending}
-                />
-              ) : (
-                <EmptyState />
-              )}
+          {activeConv ? (
+            <ChatWindow
+              conversationId={activeConv.id}
+              clientName={clientName}
+              messages={messages}
+              onSend={handleSend}
+              sending={sending}
+              mode={activeConv.mode || 'agent'}
+              onToggleMode={handleToggleMode}
+            />
+          ) : (
+            <EmptyState />
+          )}
             </motion.div>
           </motion.div>
           <div style={{ height: 60 }} />
