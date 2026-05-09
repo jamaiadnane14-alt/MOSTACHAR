@@ -33,6 +33,11 @@ create table if not exists whatsapp_conversations (
   updated_at          timestamptz default now()
 );
 
+-- Backfill for existing installs (table created before mode column was added)
+alter table whatsapp_conversations
+  add column if not exists mode text not null default 'agent'
+  check (mode in ('agent','human'));
+
 create index if not exists idx_wa_conversations_user
   on whatsapp_conversations(wa_user_id, updated_at desc);
 
@@ -136,4 +141,7 @@ create view admin_all_conversations as
   from whatsapp_conversations wc
   join whatsapp_users wu on wu.id = wc.wa_user_id
 
-  order by updated_at desc;
+  ;
+
+-- Note: ORDER BY is not allowed inside VIEW definition in Postgres.
+-- Apply ordering at query time: SELECT * FROM admin_all_conversations ORDER BY updated_at DESC;

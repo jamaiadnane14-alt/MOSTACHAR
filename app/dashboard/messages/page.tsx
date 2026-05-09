@@ -62,6 +62,9 @@ export default function MessagesPage() {
       .select('id, wa_user_id, title, last_message, updated_at, message_count, mode, whatsapp_users(full_name, phone)')
       .order('updated_at', { ascending: false })
       .then((result: { data: unknown; error: PostgrestError | null }) => {
+        if (result.error) {
+          console.error('[messages] conversation list error:', result.error);
+        }
         if (!result.error && result.data) {
           setConversations(result.data as Conversation[]);
         }
@@ -78,6 +81,9 @@ export default function MessagesPage() {
         .eq('conversation_id', convId)
         .order('created_at', { ascending: true })
         .then((result: { data: unknown; error: PostgrestError | null }) => {
+          if (result.error) {
+            console.error('[messages] message load error:', result.error);
+          }
           if (!result.error && result.data) {
             setMessages(result.data as Message[]);
           }
@@ -143,6 +149,11 @@ export default function MessagesPage() {
         }),
       });
 
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('[messages] send message error:', response.status, errorText);
+      }
+
       if (response.ok) {
         setConversations((prev) =>
           prev.map((c) =>
@@ -170,11 +181,10 @@ export default function MessagesPage() {
         }),
       });
 
-      if (response.ok) {
-        setConversations((prev) =>
-          prev.map((c) => (c.id === activeConv.id ? { ...c, mode } : c))
-        );
-        setActiveConv((prev) => (prev ? { ...prev, mode } : prev));
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('[messages] toggle mode error:', response.status, errorText);
+        return;
       }
     },
     [activeConv]
