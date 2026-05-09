@@ -6,19 +6,19 @@ import { Search, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import ConversationCard from './conversation-card';
 
-interface ClientProfile {
+interface WhatsAppUser {
   full_name: string | null;
-  email: string | null;
+  phone: string | null;
 }
 
 interface ConversationItem {
   id: string;
-  user_id: string;
+  wa_user_id: string;
   title: string;
   last_message: string | null;
   updated_at: string;
   message_count: number;
-  profiles: ClientProfile;
+  whatsapp_users: WhatsAppUser | null;
 }
 
 interface ConversationsSidebarProps {
@@ -40,11 +40,15 @@ export default function ConversationsSidebar({
   const filtered = useMemo(() => {
     if (!search.trim()) return conversations;
     const q = search.toLowerCase();
-    return conversations.filter(
-      (c) =>
-        (c.profiles?.full_name?.toLowerCase() || '').includes(q) ||
+    return conversations.filter((c) => {
+      const name = c.whatsapp_users?.full_name || '';
+      const phone = c.whatsapp_users?.phone || '';
+      return (
+        name.toLowerCase().includes(q) ||
+        phone.toLowerCase().includes(q) ||
         (c.last_message?.toLowerCase() || '').includes(q)
-    );
+      );
+    });
   }, [conversations, search]);
 
   return (
@@ -149,7 +153,12 @@ export default function ConversationsSidebar({
               <ConversationCard
                 key={conv.id}
                 id={conv.id}
-                clientName={conv.profiles?.full_name || conv.title || 'Client'}
+                clientName={
+                  conv.whatsapp_users?.full_name ||
+                  conv.whatsapp_users?.phone ||
+                  conv.title ||
+                  'Client'
+                }
                 lastMessage={conv.last_message}
                 updatedAt={conv.updated_at}
                 unread={0}

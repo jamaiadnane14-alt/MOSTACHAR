@@ -2,7 +2,7 @@
 
 **AI-powered legal consulting platform for the Moroccan market**
 
-**Blueprint v3.2** - Comprehensive documentation with full feature set, app structure, n8n workflow, WhatsApp integration, and Agent system (May 2026)
+**Blueprint v3.3** - Comprehensive documentation with isolated WhatsApp architecture, n8n workflow, and Agent system (May 2026)
 
 ---
 
@@ -77,15 +77,9 @@ Client Portal
    │  ├─ Extract message, phone, type (text/image/document)
    │  ├─ Normalize phone (strip non-digits)
    │  ├─ findOrCreateUserByPhone(phone):
-   │  │  ├─ Look up profiles.phone → get user_id
-   │  │  └─ If not found:
-   │  │     ├─ supabase.auth.admin.createUser({ email: wa-{phone}@temp.lexia })
-   │  │     │  └─ user_metadata includes: phone, id_number='WA-{phone}', preferred_language='fr'
-   │  │     │     (id_number required by profiles_client_cin_required constraint)
-   │  │     ├─ If createUser fails (user already exists): recover via profiles.email lookup
-   │  │     └─ Upsert profile with role='client', phone, id_number, preferred_language='fr'
-   │  ├─ findOrCreateConversation(userId):
-   │  │  ├─ Find existing conversation by user_id (latest)
+   │  │  └─ Upsert into whatsapp_users (phone-only, no auth.users dependency)
+   │  ├─ findOrCreateConversation(waUserId):
+   │  │  ├─ Find existing whatsapp_conversation by wa_user_id
    │  │  └─ Create new with title='WhatsApp' if none exists
    │  ├─ persistMessage(conversationId, role='user', content)
    │  ├─ POST /api/agent (runs intent detection + routing)
@@ -124,11 +118,13 @@ Client Portal
    │  └─ Fallback error message if unavailable
    │
    ├─ handleAppointment → Insert into user_reminders
+   │  ├─ WhatsApp users: intercepted with message "Please create a web account"
    │  ├─ Parse date: "demain", ISO dates, FR format (DD/MM/YYYY)
    │  ├─ Default: 2 days from now at 10:00
    │  └─ Status: pending
    │
    ├─ handleHandoff → Create conversation + conversation_handoff
+   │  ├─ WhatsApp users: intercepted with message "Please create a web account"
    │  ├─ Title: dynamic per channel ('Demande avocat WhatsApp' or 'Demande avocat Web')
    │  ├─ Priority: urgent
    │  ├─ Status: requested
@@ -960,8 +956,50 @@ CREATE INDEX idx_profiles_role ON profiles(role);
 CREATE INDEX idx_profiles_updated_at ON profiles(updated_at);
 ```
 
-**WhatsApp user profiles** are created with `id_number = 'WA-{phone}'` as a placeholder
-to satisfy the CIN constraint. These can be updated later with a real CIN by admin.
+### Isolated WhatsApp Entities
+
+To avoid `auth.users` constraints and securely isolate external clients until they formally register, WhatsApp users live in standalone tables. Run `supabase-whatsapp-migration.sql` after the main migration.
+
+```sql
+-- Phone-based WhatsApp users
+CREATE TABLE whatsapp_users (
+  id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  phone               text UNIQUE NOT NULL,
+  full_name           text NOT NULL DEFAULT '',
+  preferred_language  text DEFAULT 'fr' CHECK (preferred_language IN ('fr','ar')),
+  linked_profile_id   uuid REFERENCES profiles(id) ON DELETE SET NULL, -- for later merging
+  created_at          timestamptz DEFAULT NOW(),
+  updated_at          timestamptz DEFAULT NOW()
+);
+
+CREATE TABLE whatsapp_conversations (
+  id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  wa_user_id          uuid NOT NULL REFERENCES whatsapp_users(id) ON DELETE CASCADE,
+  title               text NOT NULL DEFAULT 'WhatsApp',
+  language            text NOT NULL DEFAULT 'fr',
+  message_count       int NOT NULL DEFAULT 0,
+  last_message        text,
+  created_at          timestamptz DEFAULT NOW(),
+  updated_at          timestamptz DEFAULT NOW()
+);
+
+CREATE TABLE whatsapp_messages (
+  id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  conversation_id     uuid NOT NULL REFERENCES whatsapp_conversations(id) ON DELETE CASCADE,
+  role                text NOT NULL CHECK (role IN ('user','assistant')),
+  content             text NOT NULL,
+  metadata            jsonb,
+  created_at          timestamptz DEFAULT NOW()
+);
+
+-- Unified Admin View to see both web and WA conversations together
+CREATE VIEW admin_all_conversations AS
+  SELECT id, user_id, null::uuid as wa_user_id, 'web' as source, title, last_message, message_count, updated_at, created_at, p.full_name as client_name, p.email as client_email, p.phone as client_phone
+  FROM conversations c LEFT JOIN profiles p ON p.id = c.user_id
+  UNION ALL
+  SELECT wc.id, wu.linked_profile_id as user_id, wc.wa_user_id, 'whatsapp' as source, wc.title, wc.last_message, wc.message_count, wc.updated_at, wc.created_at, wu.full_name as client_name, null as client_email, wu.phone as client_phone
+  FROM whatsapp_conversations wc JOIN whatsapp_users wu ON wu.id = wc.wa_user_id;
+```
 
 ### Conversations & Messaging
 
@@ -1603,10 +1641,8 @@ Lawyer-Agent/
 - Structured assistant output makes user-linking and action extraction reliable.
 - Server-side service-role writes logs/reminders regardless of client RLS constraints.
 - auth_is_admin() security definer avoids RLS recursion issues.
-- WhatsApp users created via email (wa-{phone}@temp.lexia) instead of phone auth — avoids requiring Supabase phone auth to be enabled.
-- WhatsApp users get `id_number = 'WA-{phone}'` as CIN placeholder to satisfy `profiles_client_cin_required` DB constraint.
-- `handle_new_user()` trigger reads `user_metadata` fields (phone, id_number, preferred_language) — WhatsApp createUser passes these.
-- Profile creation uses upsert (ON CONFLICT id DO NOTHING in trigger, onConflict: 'id' in code) to handle race conditions between trigger and explicit insert.
+- WhatsApp clients are deliberately isolated into `whatsapp_users`, `whatsapp_conversations`, and `whatsapp_messages` to entirely bypass `auth.users` and DB constraints like the CIN requirement. This allows users to test the agent via phone number before formally creating a client account on the web platform.
+- When WhatsApp users request a lawyer or an appointment (which requires a registered profile), the agent instructs them to register on the web platform instead of crashing on foreign key errors.
 - Only two DB roles exist: `'admin'` and `'client'` — the code never uses `'user'` or `'lawyer'`.
 - Agent system (/lib/agent/) is channel-aware — `channel` is a required field in AgentInput. Currently supports WhatsApp and Web.
 - Dynamic rendering (force-dynamic) on all pages using Supabase to prevent prerender failures when env vars are unavailable at build time.
@@ -1620,19 +1656,19 @@ Lawyer-Agent/
 
 1. Add required env vars in platform Project Settings (see Section 4).
 2. Run supabase-migration.sql on the target Supabase environment.
-3. Add `export const dynamic = 'force-dynamic'` to any page using Supabase to prevent prerender errors.
-4. Redeploy after env updates.
-5. Validate assistant flow:
+3. Run `supabase-whatsapp-migration.sql` to create isolated WhatsApp tables.
+4. Add `export const dynamic = 'force-dynamic'` to any page using Supabase to prevent prerender errors.
+5. Redeploy after env updates.
+6. Validate assistant flow:
    - /admin/assistant general query
    - /admin/assistant query with target user ID
    - /admin/users/[id] shows journal + reminders
-6. Set `BASE_URL` to the production domain (e.g., `https://lexia-maroc.vercel.app`).
-7. Validate WhatsApp webhook:
+7. Set `BASE_URL` to the production domain (e.g., `https://lexia-maroc.vercel.app`).
+8. Validate WhatsApp webhook:
    - Configure Meta webhook URL → https://domain.com/api/whatsapp
    - Verify token matches WHATSAPP_VERIFY_TOKEN
    - Subscribe to "messages" field
-   - Send test message, verify row appears in conversations + conversation_messages
-   - Verify profile created with role='client' and id_number='WA-{phone}'
+   - Send test message, verify row appears in `whatsapp_conversations` and `whatsapp_messages`
 
 ---
 

@@ -15,19 +15,19 @@ import ConversationsSidebar from '@/components/messages/conversations-sidebar';
 import ChatWindow from '@/components/messages/chat-window';
 import EmptyState from '@/components/messages/empty-state';
 
-interface ClientProfile {
+interface WhatsAppUser {
   full_name: string | null;
-  email: string | null;
+  phone: string | null;
 }
 
 interface Conversation {
   id: string;
-  user_id: string;
+  wa_user_id: string;
   title: string;
   last_message: string | null;
   updated_at: string;
   message_count: number;
-  profiles: ClientProfile;
+  whatsapp_users: WhatsAppUser | null;
 }
 
 interface Message {
@@ -56,54 +56,23 @@ export default function MessagesPage() {
 
     setConvLoading(true);
 
-    (async () => {
-      // Step 1: Fetch conversations (no embedded join — FK points to auth.users, not profiles)
-      const { data: convRows, error: convError } = await supabase
-        .from('conversations')
-        .select('id, user_id, title, last_message, updated_at, message_count')
-        .order('updated_at', { ascending: false });
-
-      if (convError || !convRows) {
-        setConvLoading(false);
-        return;
-      }
-
-      // Step 2: Batch-fetch profiles for the user_ids
-      const userIds = [...new Set(convRows.map((c: { user_id: string }) => c.user_id))];
-      let profileMap: Record<string, ClientProfile> = {};
-
-      if (userIds.length > 0) {
-        const { data: profiles } = await supabase
-          .from('profiles')
-          .select('id, full_name, email')
-          .in('id', userIds);
-
-        if (profiles) {
-          profileMap = Object.fromEntries(
-            profiles.map((p: { id: string; full_name: string | null; email: string | null }) => [
-              p.id,
-              { full_name: p.full_name, email: p.email },
-            ])
-          );
+    supabase
+      .from('whatsapp_conversations')
+      .select('id, wa_user_id, title, last_message, updated_at, message_count, whatsapp_users(full_name, phone)')
+      .order('updated_at', { ascending: false })
+      .then((result: { data: unknown; error: PostgrestError | null }) => {
+        if (!result.error && result.data) {
+          setConversations(result.data as Conversation[]);
         }
-      }
-
-      // Step 3: Merge profiles into conversations
-      const merged = convRows.map((c: Record<string, unknown>) => ({
-        ...c,
-        profiles: profileMap[c.user_id as string] || { full_name: null, email: null },
-      })) as unknown as Conversation[];
-
-      setConversations(merged);
-      setConvLoading(false);
-    })();
+        setConvLoading(false);
+      });
   }, [user, authLoading, supabase]);
 
   const loadMessages = useCallback(
     (convId: string) => {
       setMessages([]);
       supabase
-        .from('conversation_messages')
+        .from('whatsapp_messages')
         .select('*')
         .eq('conversation_id', convId)
         .order('created_at', { ascending: true })
@@ -121,13 +90,13 @@ export default function MessagesPage() {
     loadMessages(activeConv.id);
 
     const channel = supabase
-      .channel(`messages:${activeConv.id}`)
+      .channel(`wa-messages:${activeConv.id}`)
       .on(
         'postgres_changes',
         {
           event: 'INSERT',
           schema: 'public',
-          table: 'conversation_messages',
+          table: 'whatsapp_messages',
           filter: `conversation_id=eq.${activeConv.id}`,
         },
         (payload: { new: Record<string, unknown> }) => {
@@ -161,23 +130,19 @@ export default function MessagesPage() {
 
   const handleSend = useCallback(
     async (text: string) => {
-      if (!activeConv || !user) return;
+      if (!activeConv) return;
       setSending(true);
 
-      const newMsg = {
-        conversation_id: activeConv.id,
-        role: 'assistant' as const,
-        content: text,
-      };
+      const response = await fetch('/api/whatsapp/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          conversation_id: activeConv.id,
+          text,
+        }),
+      });
 
-      const { error } = await supabase.from('conversation_messages').insert(newMsg);
-
-      if (!error) {
-        await supabase
-          .from('conversations')
-          .update({ last_message: text, updated_at: new Date().toISOString() })
-          .eq('id', activeConv.id);
-
+      if (response.ok) {
         setConversations((prev) =>
           prev.map((c) =>
             c.id === activeConv.id
@@ -189,11 +154,14 @@ export default function MessagesPage() {
 
       setSending(false);
     },
-    [activeConv, user, supabase]
+    [activeConv]
   );
 
   const clientName =
-    activeConv?.profiles?.full_name || activeConv?.title || t('messages.client', 'Client');
+    activeConv?.whatsapp_users?.full_name ||
+    activeConv?.whatsapp_users?.phone ||
+    activeConv?.title ||
+    t('messages.client', 'Client');
 
   return (
     <AppShell>
