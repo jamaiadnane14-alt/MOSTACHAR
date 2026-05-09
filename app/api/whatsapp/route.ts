@@ -70,6 +70,7 @@ function formatWhatsAppResponse(text: string) {
 async function findOrCreateUserByPhone(phone: string) {
   const supabase = createServerClient();
 
+  // 1. Check if a profile with this phone already exists
   const { data: existing, error: lookupError } = await supabase
     .from('profiles')
     .select('id, phone')
@@ -82,7 +83,9 @@ async function findOrCreateUserByPhone(phone: string) {
 
   if (existing?.id) return existing.id as string;
 
+  // 2. No profile found — try to create a new auth user
   const email = `wa-${phone}@temp.lexia`;
+  let userId: string | null = null;
 
   const { data: created, error: createError } = await supabase.auth.admin.createUser({
     email,
@@ -90,12 +93,29 @@ async function findOrCreateUserByPhone(phone: string) {
     user_metadata: { channel: 'whatsapp', phone },
   });
 
-  if (createError || !created?.user?.id) {
-    throw new Error(createError?.message || 'Unable to create auth user.');
+  if (created?.user?.id) {
+    userId = created.user.id;
   }
 
-  const userId = created.user.id;
+  // 3. If createUser failed, the auth user already exists from a prior attempt.
+  //    The handle_new_user() trigger stored its email in profiles, so look up by email.
+  if (!userId) {
+    const { data: byEmail } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('email', email)
+      .maybeSingle();
 
+    if (byEmail?.id) {
+      userId = byEmail.id as string;
+    }
+  }
+
+  if (!userId) {
+    throw new Error(createError?.message || 'Unable to create or find auth user.');
+  }
+
+  // 4. Upsert profile — sets phone/role whether the row was trigger-created or not
   const { error: profileError } = await supabase.from('profiles').upsert({
     id: userId,
     phone,
@@ -104,7 +124,7 @@ async function findOrCreateUserByPhone(phone: string) {
   }, { onConflict: 'id' });
 
   if (profileError) {
-    throw new Error(`Profile insert failed: ${profileError.message}`);
+    throw new Error(`Profile upsert failed: ${profileError.message}`);
   }
 
   return userId;
