@@ -84,20 +84,27 @@ async function findOrCreateUserByPhone(phone: string) {
   if (existing?.id) return existing.id as string;
 
   // 2. No profile found — try to create a new auth user
+  //    IMPORTANT: user_metadata fields are read by the handle_new_user() trigger.
+  //    The DB requires: role in ('admin','client') and non-admin must have id_number (CIN constraint).
   const email = `wa-${phone}@temp.lexia`;
   let userId: string | null = null;
 
   const { data: created, error: createError } = await supabase.auth.admin.createUser({
     email,
     email_confirm: true,
-    user_metadata: { channel: 'whatsapp', phone },
+    user_metadata: {
+      channel: 'whatsapp',
+      phone,
+      id_number: `WA-${phone}`,
+      preferred_language: 'fr',
+    },
   });
 
   if (created?.user?.id) {
     userId = created.user.id;
   }
 
-  // 3. If createUser failed, the auth user already exists from a prior attempt.
+  // 3. If createUser failed, the auth user may already exist from a prior attempt.
   //    The handle_new_user() trigger stored its email in profiles, so look up by email.
   if (!userId) {
     const { data: byEmail } = await supabase
@@ -115,11 +122,13 @@ async function findOrCreateUserByPhone(phone: string) {
     throw new Error(createError?.message || 'Unable to create or find auth user.');
   }
 
-  // 4. Upsert profile — sets phone/role whether the row was trigger-created or not
+  // 4. Upsert profile — sets phone/role/id_number whether the row was trigger-created or not
+  //    role must be 'client' (DB constraint: only 'admin' or 'client' allowed)
   const { error: profileError } = await supabase.from('profiles').upsert({
     id: userId,
     phone,
-    role: 'user',
+    role: 'client',
+    id_number: `WA-${phone}`,
     preferred_language: 'fr',
   }, { onConflict: 'id' });
 
